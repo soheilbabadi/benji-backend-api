@@ -1,19 +1,16 @@
 package social.benji.benji_backend_api.payment.application;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
 import social.benji.benji_backend_api.payment.application.dto.CreatePaymentRequest;
 import social.benji.benji_backend_api.payment.application.dto.PaymentResponse;
 import social.benji.benji_backend_api.payment.domain.model.*;
 import social.benji.benji_backend_api.payment.domain.repository.*;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaymentStatus;
-import social.benji.benji_backend_api.payment.domain.valueobject.PaymentEventType;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -24,144 +21,93 @@ import java.util.UUID;
 @Slf4j
 public class PaymentApplicationService implements PaymentUseCase {
 
-    private final TariffRepository tariffRepository;
     private final PaymentTransactionRepository transactionRepository;
     private final PaymentIdempotencyKeyRepository idempotencyRepository;
-    private final PaymentEventOutboxRepository outboxRepository;
+    private final PaymentWriteService paymentWriteService;
     private final PaymentGateway paymentGateway;
-    private final ObjectMapper objectMapper;
+    @Value("${app.payment.gateway-request.max-attempts:3}")
+    private int gatewayRequestMaxAttempts;
+    @Value("${app.payment.gateway-request.initial-backoff-ms:250}")
+    private long gatewayRequestInitialBackoffMs;
+    @Value("${app.payment.verify.max-attempts:3}")
+    private int gatewayVerifyMaxAttempts;
+    @Value("${app.payment.verify.initial-backoff-ms:250}")
+    private long gatewayVerifyInitialBackoffMs;
+    @Value("${app.payment.verify.claim-lease-ms:120000}")
+    private long verificationClaimLeaseMs;
 
     @Override
     public PaymentResponse createPayment(UUID userId, CreatePaymentRequest request) {
         Optional<PaymentIdempotencyKey> existing = idempotencyRepository.findById(request.idempotencyKey());
-        if (existing.isPresent()) {
-            PaymentIdempotencyKey key = existing.get();
-            if (!key.getUserId().equals(userId)
-                    || key.getServiceType() != request.serviceType()
-                    || !key.getServiceReferenceId().equals(request.serviceReferenceId())) {
-                throw new IllegalArgumentException("Idempotency key does not match payment parameters");
+        PaymentTransaction tx;
+        if (existing.isEmpty()) {
+            try {
+                tx = paymentWriteService.createTransaction(userId, request);
+            } catch (PaymentWriteService.IdempotencyConflictException conflict) {
+                existing = idempotencyRepository.findById(request.idempotencyKey());
+                if (existing.isEmpty()) {
+                    throw new IllegalArgumentException("Idempotency key is already in use", conflict);
+                }
+                tx = loadExistingIdempotentTransaction(userId, request, existing.get());
             }
-            PaymentTransaction tx = transactionRepository.findById(key.getPaymentTransactionId())
-                    .orElseThrow(() -> new IllegalArgumentException("Payment transaction not found"));
+        } else {
+            tx = loadExistingIdempotentTransaction(userId, request, existing.get());
+        }
+
+        if (tx.getGatewayAuthority() != null && !tx.getGatewayAuthority().isBlank()) {
             return toResponse(tx);
         }
-
-        PaymentTransaction tx = createTransaction(userId, request);
         PaymentGateway.GatewayRequestResult gatewayResult =
-                paymentGateway.requestPayment(tx.getId(), tx.getAmount());
-
-        PaymentTransaction updated = persistGatewayMetadata(tx.getId(), gatewayResult.authority(),
-                gatewayResult.paymentUrl());
+                requestGatewayWithRetry(tx.getId(), tx.getAmount());
+        PaymentTransaction updated = paymentWriteService.persistGatewayMetadata(
+                tx.getId(), gatewayResult.authority(), gatewayResult.paymentUrl());
         return toResponse(updated);
-    }
-
-    @Transactional
-    public PaymentTransaction createTransaction(UUID userId, CreatePaymentRequest request) {
-        Tariff tariff = tariffRepository.findByServiceTypeAndActiveTrue(request.serviceType())
-                .orElseThrow(() -> new IllegalArgumentException("No active tariff for service"));
-
-        PaymentTransaction tx = new PaymentTransaction(userId, request.serviceType(),
-                request.serviceReferenceId(), tariff);
-        PaymentTransaction saved = transactionRepository.saveAndFlush(tx);
-
-        PaymentIdempotencyKey key = new PaymentIdempotencyKey(request.idempotencyKey(),
-                userId, request.serviceType(), request.serviceReferenceId(), saved.getId());
-        try {
-            idempotencyRepository.saveAndFlush(key);
-        } catch (DataIntegrityViolationException e) {
-            throw new IllegalArgumentException("Idempotency key is already in use", e);
-        }
-        return saved;
-    }
-
-    @Transactional
-    public PaymentTransaction persistGatewayMetadata(UUID transactionId, String authority,
-                                                       String gatewayRequestId) {
-        PaymentTransaction tx = transactionRepository.findByIdForUpdate(transactionId)
-                .orElseThrow(() -> new IllegalArgumentException("Payment transaction not found"));
-        tx.setGatewayAuthority(authority);
-        tx.setGatewayRequestId(gatewayRequestId);
-        return transactionRepository.saveAndFlush(tx);
     }
 
     @Override
     public PaymentResponse verifyCallback(String authority) {
-        Optional<PaymentTransaction> initial =
-                transactionRepository.findByGatewayAuthority(authority);
+        Optional<PaymentTransaction> initial = transactionRepository.findByGatewayAuthority(authority);
         if (initial.isEmpty()) {
             throw new IllegalArgumentException("Unknown payment authority");
         }
         if (initial.get().getStatus() == PaymentStatus.SUCCESS) {
             return toResponse(initial.get());
         }
-        if (initial.get().getStatus() != PaymentStatus.PENDING) {
+        if (initial.get().getStatus() == PaymentStatus.FAILED
+                || initial.get().getStatus() == PaymentStatus.CANCELLED) {
             return toResponse(initial.get());
         }
 
-        VerificationClaim claim = claimVerification(initial.get().getId());
+        PaymentWriteService.VerificationClaim claim = paymentWriteService.claimVerification(
+                initial.get().getId(),
+                Instant.now().minusMillis(verificationClaimLeaseMs));
         if (!claim.successfulClaim()) {
             return toResponse(claim.transaction());
         }
 
-        PaymentGateway.GatewayVerificationResult result;
         try {
-            result = paymentGateway.verifyPayment(authority, claim.transaction().getAmount());
+            PaymentGateway.GatewayVerificationResult result = verifyGatewayWithRetry(
+                    authority, claim.transaction().getAmount());
+            return toResponse(paymentWriteService.persistVerification(
+                    claim.transaction().getId(), claim.claimToken(), result));
         } catch (IllegalStateException e) {
-            log.warn("Gateway verification timed out or failed for transaction {}",
-                    claim.transaction().getId(), e);
+            paymentWriteService.markVerificationUnknown(claim.transaction().getId(),
+                    claim.claimToken(),
+                    "Verification temporarily unavailable");
             throw e;
         }
-
-        return toResponse(persistVerification(claim.transaction().getId(), result));
     }
 
-    @Transactional
-    public VerificationClaim claimVerification(UUID transactionId) {
-        PaymentTransaction tx = transactionRepository.findByIdForUpdate(transactionId)
+    private PaymentTransaction loadExistingIdempotentTransaction(UUID userId,
+                                                                 CreatePaymentRequest request,
+                                                                 PaymentIdempotencyKey key) {
+        if (!key.getUserId().equals(userId)
+                || key.getServiceType() != request.serviceType()
+                || !key.getServiceReferenceId().equals(request.serviceReferenceId())) {
+            throw new IllegalArgumentException("Idempotency key does not match payment parameters");
+        }
+        return transactionRepository.findById(key.getPaymentTransactionId())
                 .orElseThrow(() -> new IllegalArgumentException("Payment transaction not found"));
-        if (tx.getStatus() != PaymentStatus.PENDING) {
-            return new VerificationClaim(false, tx);
-        }
-        return new VerificationClaim(true, tx);
-    }
-
-    @Transactional
-    public PaymentTransaction persistVerification(UUID transactionId,
-                                                   PaymentGateway.GatewayVerificationResult result) {
-        PaymentTransaction tx = transactionRepository.findByIdForUpdate(transactionId)
-                .orElseThrow(() -> new IllegalArgumentException("Payment transaction not found"));
-        if (tx.getStatus() == PaymentStatus.SUCCESS) {
-            return tx;
-        }
-        if (tx.getStatus() != PaymentStatus.PENDING) {
-            return tx;
-        }
-
-        if (result.successful()) {
-            tx.markSuccess(result.referenceId());
-            tx = transactionRepository.saveAndFlush(tx);
-            createOutbox(tx, PaymentEventType.PAYMENT_SUCCEEDED);
-        } else {
-            tx.markFailed(result.failureReason());
-            tx = transactionRepository.saveAndFlush(tx);
-            createOutbox(tx, PaymentEventType.PAYMENT_FAILED);
-        }
-        return tx;
-    }
-
-    @Transactional
-    public void createOutbox(PaymentTransaction tx, PaymentEventType eventType) {
-        try {
-            Object payload = switch (eventType) {
-                case PAYMENT_SUCCEEDED -> new PaymentSucceededPayload(tx);
-                case PAYMENT_FAILED -> new PaymentFailedPayload(tx);
-                case PAYMENT_REFUNDED -> new PaymentRefundedPayload(tx);
-            };
-            String json = objectMapper.writeValueAsString(payload);
-            outboxRepository.saveAndFlush(new PaymentEventOutbox(eventType, tx.getId(), json));
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Failed to serialize payment event", e);
-        }
     }
 
     private PaymentResponse toResponse(PaymentTransaction tx) {
@@ -169,7 +115,63 @@ public class PaymentApplicationService implements PaymentUseCase {
                 tx.getCurrency(), tx.getGatewayAuthority(), tx.getGatewayRequestId());
     }
 
-    public record VerificationClaim(boolean successfulClaim, PaymentTransaction transaction) {}
+    private PaymentGateway.GatewayRequestResult requestGatewayWithRetry(UUID transactionId,
+                                                                        Long amount) {
+        return retryGatewayCall(
+                gatewayRequestMaxAttempts,
+                gatewayRequestInitialBackoffMs,
+                () -> paymentGateway.requestPayment(transactionId, amount),
+                "payment request");
+    }
+
+    private PaymentGateway.GatewayVerificationResult verifyGatewayWithRetry(String authority,
+                                                                            Long amount) {
+        return retryGatewayCall(
+                gatewayVerifyMaxAttempts,
+                gatewayVerifyInitialBackoffMs,
+                () -> paymentGateway.verifyPayment(authority, amount),
+                "payment verification");
+    }
+
+    private <T> T retryGatewayCall(int maxAttempts,
+                                   long initialBackoffMs,
+                                   GatewayCall<T> call,
+                                   String operation) {
+        IllegalStateException lastError = null;
+        int attempts = Math.max(1, maxAttempts);
+        for (int attempt = 1; attempt <= attempts; attempt++) {
+            try {
+                return call.run();
+            } catch (IllegalStateException ex) {
+                if (!isTransientGatewayFailure(ex) || attempt == attempts) {
+                    throw ex;
+                }
+                lastError = ex;
+                sleepWithBackoff(initialBackoffMs, attempt);
+            }
+        }
+        throw lastError == null ? new IllegalStateException("Gateway " + operation + " failed") : lastError;
+    }
+
+    private boolean isTransientGatewayFailure(IllegalStateException ex) {
+        return ex.getCause() instanceof RestClientException;
+    }
+
+    private void sleepWithBackoff(long initialBackoffMs, int attempt) {
+        long base = Math.max(1L, initialBackoffMs);
+        long backoff = Math.min(5_000L, base * (1L << Math.max(0, attempt - 1)));
+        try {
+            Thread.sleep(backoff);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Gateway retry was interrupted", interrupted);
+        }
+    }
+
+    @FunctionalInterface
+    private interface GatewayCall<T> {
+        T run();
+    }
 
     public record PaymentSucceededPayload(
             UUID transactionId, UUID userId, PaidServiceType serviceType,

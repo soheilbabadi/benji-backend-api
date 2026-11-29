@@ -6,7 +6,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import social.benji.benji_backend_api.usermanagement.domain.User;
-import social.benji.benji_backend_api.usermanagement.model.LegacyUser;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 import java.util.UUID;
@@ -37,12 +36,6 @@ public class BenjiRevisionListener implements RevisionListener {
             actorId = principal.id();
         } else if (authentication.getPrincipal() instanceof User user) {
             actorId = user.getId();
-        } else if (authentication.getPrincipal() instanceof LegacyUser user) {
-            try {
-                actorId = UUID.fromString(user.getId());
-            } catch (RuntimeException ignored) {
-                actorId = null;
-            }
         }
 
         if (actorId == null) {

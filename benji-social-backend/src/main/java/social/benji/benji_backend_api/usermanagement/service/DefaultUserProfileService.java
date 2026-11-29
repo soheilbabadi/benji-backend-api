@@ -46,7 +46,7 @@ public class DefaultUserProfileService implements UserProfileService {
         User user = userRepository.findByUsernameIgnoreCaseAndDeletedAtIsNull(username)
                 .filter(User::isActive)
                 .orElseThrow(UserManagementErrors::profileNotFound);
-        return toDto(user);
+        return toPublicDto(user);
     }
 
     @Override
@@ -158,6 +158,26 @@ public class DefaultUserProfileService implements UserProfileService {
                 avatarUrl(user),
                 user.getCreatedAt(),
                 user.getUpdatedAt());
+    }
+
+    private UserProfileDto toPublicDto(User user) {
+        String name = ((user.getFirstName() == null ? "" : user.getFirstName() + " ")
+                + (user.getLastName() == null ? "" : user.getLastName())).trim();
+        return new UserProfileDto(
+                user.getId(),
+                name.isEmpty() ? null : name,
+                user.getUsername(),
+                null,
+                user.getCity(),
+                user.getCountry(),
+                user.getBio(),
+                null,
+                user.getWebsite(),
+                null,
+                null,
+                avatarUrl(user),
+                null,
+                null);
     }
 
     /** Short-lived presigned GET URL for the stored avatar; {@code null} when unset. */
