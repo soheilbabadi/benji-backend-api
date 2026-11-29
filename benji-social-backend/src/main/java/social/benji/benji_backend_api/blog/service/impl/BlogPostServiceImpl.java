@@ -47,21 +47,22 @@ public class BlogPostServiceImpl implements BlogPostService {
 
     @Override
     public BlogPostDto findById(String id) {
-        return blogPostRepository.findById(id)
+        return blogPostRepository.findByIdAndBlogPostStatus(id, BlogPostStatus.PUBLISHED)
                 .map(BlogPostMapper::toDto)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Blog post not found with id: " + id));
     }
 
     @Override
     public BlogPostDto findBySlug(String slug) {
-        return blogPostRepository.findBySlug(slug)
+        return blogPostRepository.findBySlugAndBlogPostStatus(slug, BlogPostStatus.PUBLISHED)
                 .map(BlogPostMapper::toDto)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Blog post not found with slug: " + slug));
     }
 
     @Override
     public List<BlogPostDto> findByAuthorId(String authorId) {
-        return BlogPostMapper.toDtoList(blogPostRepository.findByAuthorId(authorId));
+        return BlogPostMapper.toDtoList(
+                blogPostRepository.findByAuthorIdAndBlogPostStatus(authorId, BlogPostStatus.PUBLISHED));
     }
 
     @Override

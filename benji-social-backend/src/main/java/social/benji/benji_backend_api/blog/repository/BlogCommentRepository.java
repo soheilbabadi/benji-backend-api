@@ -12,10 +12,13 @@ import java.util.Optional;
 public interface BlogCommentRepository extends MongoRepository<BlogCommentModel, String> {
 
     Page<BlogCommentModel> findByBlogPostIdAndStatus(String blogPostId, CommentStatus status, Pageable pageable);
+    List<BlogCommentModel> findByBlogPostIdAndStatus(String blogPostId, CommentStatus status);
 
     List<BlogCommentModel> findByBlogPostId(String blogPostId);
 
     List<BlogCommentModel> findByRootCommentId(String rootCommentId);
+    List<BlogCommentModel> findByRootCommentIdAndStatus(String rootCommentId, CommentStatus status);
+    Optional<BlogCommentModel> findByIdAndStatus(String id, CommentStatus status);
 
     Optional<BlogCommentModel> findByClientRequestId(String clientRequestId);
 

@@ -104,6 +104,7 @@ public class PaymentTransaction {
         this.status = PaymentStatus.SUCCESS;
         this.paidAt = Instant.now();
         this.updatedAt = Instant.now();
+        this.failureReason = null;
     }
 
     public void markFailed(String reason) {
@@ -121,6 +122,14 @@ public class PaymentTransaction {
         }
         this.failureReason = reason;
         this.status = PaymentStatus.CANCELLED;
+        this.updatedAt = Instant.now();
+    }
+
+    public void markVerificationTemporarilyUnavailable(String reason) {
+        if (status != PaymentStatus.PENDING) {
+            throw new IllegalStateException("Only PENDING payment can keep verification pending");
+        }
+        this.failureReason = reason;
         this.updatedAt = Instant.now();
     }
 }

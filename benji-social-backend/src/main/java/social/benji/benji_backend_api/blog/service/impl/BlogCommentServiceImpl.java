@@ -11,6 +11,7 @@ import social.benji.benji_backend_api.blog.domain.BlogPostModel;
 import social.benji.benji_backend_api.blog.dto.BlogCommentDto;
 import social.benji.benji_backend_api.blog.dto.BlogCommentMapper;
 import social.benji.benji_backend_api.blog.dto.CreateBlogCommentDto;
+import social.benji.benji_backend_api.blog.enums.BlogPostStatus;
 import social.benji.benji_backend_api.blog.enums.CommentStatus;
 import social.benji.benji_backend_api.blog.repository.BlogCommentRepository;
 import social.benji.benji_backend_api.blog.repository.BlogPostRepository;
@@ -33,6 +34,7 @@ public class BlogCommentServiceImpl implements BlogCommentService {
 
     @Override
     public Page<BlogCommentDto> listByPost(String blogPostId, int page, int size) {
+        requirePublishedPost(blogPostId);
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         return blogCommentRepository.findByBlogPostIdAndStatus(blogPostId, CommentStatus.APPROVED, pageable)
                 .map(BlogCommentMapper::toDto);
@@ -40,17 +42,27 @@ public class BlogCommentServiceImpl implements BlogCommentService {
 
     @Override
     public List<BlogCommentDto> findAllByPost(String blogPostId) {
-        return BlogCommentMapper.toDtoList(blogCommentRepository.findByBlogPostId(blogPostId));
+        requirePublishedPost(blogPostId);
+        return BlogCommentMapper.toDtoList(
+                blogCommentRepository.findByBlogPostIdAndStatus(blogPostId, CommentStatus.APPROVED));
     }
 
     @Override
     public List<BlogCommentDto> findThread(String rootCommentId) {
-        return BlogCommentMapper.toDtoList(blogCommentRepository.findByRootCommentId(rootCommentId));
+        BlogCommentModel root = blogCommentRepository.findByIdAndStatus(rootCommentId, CommentStatus.APPROVED)
+                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException(
+                        "Comment not found with id: " + rootCommentId));
+        requirePublishedPost(root.getBlogPostId());
+        return BlogCommentMapper.toDtoList(
+                blogCommentRepository.findByRootCommentIdAndStatus(rootCommentId, CommentStatus.APPROVED));
     }
 
     @Override
     public BlogCommentDto findById(String id) {
-        return BlogCommentMapper.toDto(getExisting(id));
+        BlogCommentModel comment = blogCommentRepository.findByIdAndStatus(id, CommentStatus.APPROVED)
+                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Comment not found with id: " + id));
+        requirePublishedPost(comment.getBlogPostId());
+        return BlogCommentMapper.toDto(comment);
     }
 
     @Override
@@ -195,6 +207,12 @@ public class BlogCommentServiceImpl implements BlogCommentService {
     private BlogCommentModel getExisting(String id) {
         return blogCommentRepository.findById(id)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Comment not found with id: " + id));
+    }
+
+    private void requirePublishedPost(String blogPostId) {
+        if (!blogPostRepository.existsByIdAndBlogPostStatus(blogPostId, BlogPostStatus.PUBLISHED)) {
+            throw new BenjiCustomException.ResourceNotFoundException("Blog post not found with id: " + blogPostId);
+        }
     }
 
     private boolean isAdmin(UserPrincipal principal) {

@@ -12,12 +12,16 @@ import java.util.Optional;
 public interface BlogPostRepository extends MongoRepository<BlogPostModel, String> {
 
     Optional<BlogPostModel> findBySlug(String slug);
+    Optional<BlogPostModel> findBySlugAndBlogPostStatus(String slug, BlogPostStatus status);
+    Optional<BlogPostModel> findByIdAndBlogPostStatus(String id, BlogPostStatus status);
+    boolean existsByIdAndBlogPostStatus(String id, BlogPostStatus status);
 
     boolean existsBySlug(String slug);
 
     Page<BlogPostModel> findByBlogPostStatus(BlogPostStatus status, Pageable pageable);
 
     List<BlogPostModel> findByAuthorId(String authorId);
+    List<BlogPostModel> findByAuthorIdAndBlogPostStatus(String authorId, BlogPostStatus status);
 
     Page<BlogPostModel> findByTagsContaining(String tag, Pageable pageable);
 

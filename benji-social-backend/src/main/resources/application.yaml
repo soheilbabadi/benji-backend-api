@@ -106,6 +106,41 @@ logging:
     org.springframework.security: DEBUG
 
 app:
+  cors:
+    allowed-origins: []
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - PATCH
+      - OPTIONS
+    allowed-headers:
+      - Authorization
+      - Content-Type
+      - X-Requested-With
+      - Accept
+      - Origin
+      - Access-Control-Request-Method
+      - Access-Control-Request-Headers
+    exposed-headers:
+      - Access-Control-Allow-Origin
+      - Access-Control-Allow-Credentials
+      - Authorization
+    allow-credentials: ${APP_CORS_ALLOW_CREDENTIALS:true}
+    max-age-seconds: ${APP_CORS_MAX_AGE_SECONDS:3600}
+  payment:
+    gateway-request:
+      max-attempts: ${PAYMENT_GATEWAY_REQUEST_MAX_ATTEMPTS:3}
+      initial-backoff-ms: ${PAYMENT_GATEWAY_REQUEST_INITIAL_BACKOFF_MS:250}
+    verify:
+      max-attempts: ${PAYMENT_VERIFY_MAX_ATTEMPTS:3}
+      initial-backoff-ms: ${PAYMENT_VERIFY_INITIAL_BACKOFF_MS:250}
+      claim-lease-ms: ${PAYMENT_VERIFY_CLAIM_LEASE_MS:120000}
+    outbox:
+      fixed-delay-ms: ${PAYMENT_OUTBOX_FIXED_DELAY_MS:5000}
+      initial-backoff-ms: ${PAYMENT_OUTBOX_INITIAL_BACKOFF_MS:5000}
+      max-retries: ${PAYMENT_OUTBOX_MAX_RETRIES:10}
   # Default administrator seeded at startup (idempotent; set enabled=false to skip).
   # Sign-in happens through the normal OTP flow on this mobile number.
   admin-bootstrap:

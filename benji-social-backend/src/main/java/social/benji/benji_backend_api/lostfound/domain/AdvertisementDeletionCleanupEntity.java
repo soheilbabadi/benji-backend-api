@@ -46,7 +46,7 @@ public class AdvertisementDeletionCleanupEntity {
     @Version
     @Column(name = "version", nullable = false)
     @Builder.Default
-    private long version;
+    private long version = 0L;
 
     public void markProcessing() {
         status = AdvertisementDeletionStatus.PROCESSING;
