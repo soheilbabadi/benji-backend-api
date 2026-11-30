@@ -4,7 +4,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.time.Instant;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,16 +40,22 @@ import social.benji.benji_backend_api.pet.repository.PetPhotoRepository;
 import social.benji.benji_backend_api.pet.service.PetPhotoService;
 import social.benji.benji_backend_api.pet.service.PetProfileService;
 import social.benji.benji_backend_api.pet.service.PetService;
+import social.benji.benji_backend_api.pet.service.PetLifeRecordService;
 import social.benji.benji_backend_api.pet.controller.dto.BreedResponse;
 import social.benji.benji_backend_api.pet.controller.dto.CreatePetRequest;
 import social.benji.benji_backend_api.pet.controller.dto.PetResponse;
 import social.benji.benji_backend_api.pet.controller.dto.PetSummary;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.CreateRequest;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.EntryResponse;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.TimelineResponse;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.UpdateRequest;
 import social.benji.benji_backend_api.pet.controller.dto.UpdateBasicInfoRequest;
 import social.benji.benji_backend_api.pet.controller.dto.UpdateBehaviorRequest;
 import social.benji.benji_backend_api.pet.controller.dto.UpdateIdentificationRequest;
 import social.benji.benji_backend_api.pet.controller.dto.UpdateNutritionRequest;
 import social.benji.benji_backend_api.pet.controller.dto.UpdatePetRequest;
 import social.benji.benji_backend_api.pet.controller.dto.UpdatePhysicalRequest;
+import social.benji.benji_backend_api.pet.valueobject.PetLifeRecordEventType;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 /**
@@ -63,17 +74,20 @@ public class PetController {
     private final PetPhotoService petPhotoService;
     private final BreedRepository breedRepository;
     private final PetPhotoRepository petPhotoRepository;
+    private final PetLifeRecordService petLifeRecordService;
 
     public PetController(PetService petService,
                          PetProfileService petProfileService,
                          PetPhotoService petPhotoService,
                          BreedRepository breedRepository,
-                         PetPhotoRepository petPhotoRepository) {
+                         PetPhotoRepository petPhotoRepository,
+                         PetLifeRecordService petLifeRecordService) {
         this.petService = petService;
         this.petProfileService = petProfileService;
         this.petPhotoService = petPhotoService;
         this.breedRepository = breedRepository;
         this.petPhotoRepository = petPhotoRepository;
+        this.petLifeRecordService = petLifeRecordService;
     }
 
     @Operation(summary = "Create a pet profile",
@@ -112,6 +126,63 @@ public class PetController {
     public PetResponse get(@Parameter(description = "Pet id") @PathVariable UUID petId,
                            @AuthenticationPrincipal UserPrincipal principal) {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
+    }
+
+    @Operation(summary = "Create a pet life record entry",
+            description = "The entry is owned by the path pet and created by the authenticated principal.")
+    @PostMapping("/{petId}/life-record/entries")
+    public ResponseEntity<EntryResponse> createLifeRecordEntry(
+            @PathVariable UUID petId,
+            @Valid @RequestBody CreateRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        EntryResponse response = petLifeRecordService.create(petId, principal.id(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(summary = "List pet life record entries")
+    @GetMapping("/{petId}/life-record/entries")
+    public Page<EntryResponse> listLifeRecordEntries(
+            @PathVariable UUID petId,
+            @RequestParam(required = false) PetLifeRecordEventType eventType,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+            @PageableDefault(size = 20) Pageable pageable,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return petLifeRecordService.list(petId, principal.id(), eventType, from, to, pageable);
+    }
+
+    @Operation(summary = "Update a pet life record entry")
+    @PatchMapping("/{petId}/life-record/entries/{entryId}")
+    public EntryResponse updateLifeRecordEntry(
+            @PathVariable UUID petId,
+            @PathVariable UUID entryId,
+            @Valid @RequestBody UpdateRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return petLifeRecordService.update(petId, entryId, principal.id(), request);
+    }
+
+    @Operation(summary = "Delete a pet life record entry")
+    @DeleteMapping("/{petId}/life-record/entries/{entryId}")
+    public ResponseEntity<Void> deleteLifeRecordEntry(
+            @PathVariable UUID petId,
+            @PathVariable UUID entryId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        petLifeRecordService.delete(petId, entryId, principal.id());
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Get a pet timeline",
+            description = "Combines persisted life records with derived events from the pet profile. "
+                    + "Profile events are marked with source=PROFILE and are not persisted.")
+    @GetMapping("/{petId}/timeline")
+    public Page<TimelineResponse> timeline(
+            @PathVariable UUID petId,
+            @RequestParam(required = false) PetLifeRecordEventType eventType,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+            @PageableDefault(size = 20) Pageable pageable,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return petLifeRecordService.timeline(petId, principal.id(), eventType, from, to, pageable);
     }
 
     /**
