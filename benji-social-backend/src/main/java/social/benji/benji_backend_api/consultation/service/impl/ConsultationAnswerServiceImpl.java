@@ -9,11 +9,12 @@ import social.benji.benji_backend_api.consultation.service.ConsultationAnswerSer
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
 import social.benji.benji_backend_api.consultation.domain.model.ConsultationAnswer;
-import social.benji.benji_backend_api.consultation.repository.ExpertProfileRepository;
+import social.benji.benji_backend_api.consultation.infrastructure.persistence.repository.ExpertProfileJpaRepository;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ExpertVerificationStatus;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +23,7 @@ public class ConsultationAnswerServiceImpl implements ConsultationAnswerService 
     private final ConsultationAnswerRepository consultationAnswerRepository;
     private final ConsultationAnswerMapper consultationAnswerMapper;
     private final ConsultationAuthorizationService authorization;
-    private final ExpertProfileRepository expertProfileRepository;
+    private final ExpertProfileJpaRepository expertProfileJpaRepository;
     private final ConsultationRepository consultationRepository;
 
     @Override
@@ -38,7 +39,13 @@ public class ConsultationAnswerServiceImpl implements ConsultationAnswerService 
             throw new BenjiCustomException.ResourceForbiddenException(
                     "Only the assigned expert can submit an answer");
         }
-        expertProfileRepository.findByUserId(callerId)
+        UUID callerUuid;
+        try {
+            callerUuid = UUID.fromString(callerId);
+        } catch (IllegalArgumentException ex) {
+            throw new BenjiCustomException.ResourceForbiddenException("A verified expert profile is required");
+        }
+        expertProfileJpaRepository.findByUserId(callerUuid)
                 .filter(profile -> profile.getVerificationStatus() == ExpertVerificationStatus.VERIFIED
                         && profile.isActive())
                 .orElseThrow(() -> new BenjiCustomException.ResourceForbiddenException(
@@ -77,7 +84,13 @@ public class ConsultationAnswerServiceImpl implements ConsultationAnswerService 
                 throw new BenjiCustomException.ResourceForbiddenException(
                         "Only the expert or an administrator can query these answers");
             }
-            expertProfileRepository.findByUserId(expertId)
+            UUID expertUuid;
+            try {
+                expertUuid = UUID.fromString(expertId);
+            } catch (IllegalArgumentException ex) {
+                throw new BenjiCustomException.ResourceForbiddenException("An expert profile is required");
+            }
+            expertProfileJpaRepository.findByUserId(expertUuid)
                     .orElseThrow(() -> new BenjiCustomException.ResourceForbiddenException(
                             "An expert profile is required"));
         }

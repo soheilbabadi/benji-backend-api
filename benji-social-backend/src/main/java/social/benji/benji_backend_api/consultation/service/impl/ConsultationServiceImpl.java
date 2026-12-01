@@ -44,6 +44,7 @@ public class ConsultationServiceImpl implements ConsultationService {
         consultation.setAnswer(null);
         consultation.setAttachmentIds(null);
         consultation.setSharedPetDataTypes(null);
+        consultation.getPublicId();
         return consultationMapper.toDto(consultationRepository.save(consultation));
     }
 
