@@ -3,6 +3,7 @@ package social.benji.benji_backend_api.consultation.domain.model;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import social.benji.benji_backend_api.consultation.domain.valueobject.*;
 
@@ -24,16 +25,23 @@ import java.util.*;
 @Builder
 public class Consultation {
 
+    /** External cross-store identifier; MongoDB ObjectId remains an internal storage identifier. */
+    @Indexed(unique = true)
+    private String publicId;
+
     @Id
     private String id;
+    @Indexed
     private String ownerId;
     private String petId;
     private ConsultationCategory category;
     private String subject;
     private String question;
+    @Indexed
     private ConsultationStatus status;
     private BigDecimal price;
     private boolean emergencyDisclaimerAccepted;
+    @Indexed
     private String assignedExpertId;
     private Instant createdAt;
     private Instant updatedAt;
@@ -45,6 +53,45 @@ public class Consultation {
     private Set<PetDataType> sharedPetDataTypes;
     private List<String> attachmentIds;
     private ConsultationAnswer answer;
+
+    @org.springframework.data.annotation.PersistenceCreator
+    public Consultation(String id, String ownerId, String petId, ConsultationCategory category,
+                        String subject, String question, ConsultationStatus status, BigDecimal price,
+                        boolean emergencyDisclaimerAccepted, String assignedExpertId,
+                        Instant createdAt, Instant updatedAt, Instant closedAt, Instant answeredAt,
+                        long version, Set<PetDataType> sharedPetDataTypes,
+                        List<String> attachmentIds, ConsultationAnswer answer, String publicId) {
+        this.id = id;
+        this.ownerId = ownerId;
+        this.petId = petId;
+        this.category = category;
+        this.subject = subject;
+        this.question = question;
+        this.status = status;
+        this.price = price;
+        this.emergencyDisclaimerAccepted = emergencyDisclaimerAccepted;
+        this.assignedExpertId = assignedExpertId;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.closedAt = closedAt;
+        this.answeredAt = answeredAt;
+        this.version = version;
+        this.sharedPetDataTypes = sharedPetDataTypes;
+        this.attachmentIds = attachmentIds;
+        this.answer = answer;
+        this.publicId = publicId == null ? UUID.randomUUID().toString() : publicId;
+    }
+
+    public String getPublicId() {
+        if (publicId == null) {
+            publicId = UUID.randomUUID().toString();
+        }
+        return publicId;
+    }
+
+    public boolean hasPublicId() {
+        return publicId != null;
+    }
 
     // Valid state transitions map
     private static final Map<ConsultationStatus, Set<ConsultationStatus>> VALID_TRANSITIONS = new HashMap<>();

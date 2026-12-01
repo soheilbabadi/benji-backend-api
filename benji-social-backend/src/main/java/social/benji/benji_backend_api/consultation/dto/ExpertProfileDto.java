@@ -22,6 +22,7 @@ public class ExpertProfileDto {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private boolean active;
     private String bio;
+    /** Order is not guaranteed; clients should treat this as a set. */
     private Set<String> specialties;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Instant createdAt;

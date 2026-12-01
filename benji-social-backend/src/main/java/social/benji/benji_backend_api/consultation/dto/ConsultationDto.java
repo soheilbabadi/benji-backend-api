@@ -1,6 +1,7 @@
 package social.benji.benji_backend_api.consultation.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ConsultationCategory;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ConsultationStatus;
@@ -18,8 +19,10 @@ import java.util.Set;
 @Builder
 public class ConsultationDto {
 
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @JsonIgnore
     private String id;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String publicId;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String ownerId;
     private String petId;

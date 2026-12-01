@@ -4,7 +4,6 @@ import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ExpertVerificationStatus;
-import social.benji.benji_backend_api.lookup.LookupModel;
 
 import java.time.Instant;
 import java.util.*;
@@ -19,6 +18,7 @@ import java.util.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+// TODO: Deprecated - to be removed after Story 2b verification. Do not add new code that uses this.
 public class ExpertProfile {
 
     @Id
