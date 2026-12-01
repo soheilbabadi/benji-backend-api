@@ -129,4 +129,32 @@ public final class PetErrors {
                 "Pet photo storage operation failed.",
                 HttpStatus.SERVICE_UNAVAILABLE);
     }
+
+    public static PetException lifeRecordEntryNotFound() {
+        return new PetException(
+                "LIFE_RECORD_ENTRY_NOT_FOUND",
+                "Pet life record entry not found.",
+                HttpStatus.NOT_FOUND);
+    }
+
+    public static PetException invalidLifeRecordMetadata() {
+        return new PetException(
+                "INVALID_LIFE_RECORD_METADATA",
+                "Life record metadata must be a valid JSON object.",
+                HttpStatus.BAD_REQUEST);
+    }
+
+    public static PetException invalidLifeRecordDateRange() {
+        return new PetException(
+                "INVALID_LIFE_RECORD_DATE_RANGE",
+                "The life record date range is invalid.",
+                HttpStatus.BAD_REQUEST);
+    }
+
+    public static PetException invalidLifeRecordWeight() {
+        return new PetException(
+                "INVALID_LIFE_RECORD_WEIGHT",
+                "The life record weight must be greater than 0 and at most 200 kg.",
+                HttpStatus.BAD_REQUEST);
+    }
 }
