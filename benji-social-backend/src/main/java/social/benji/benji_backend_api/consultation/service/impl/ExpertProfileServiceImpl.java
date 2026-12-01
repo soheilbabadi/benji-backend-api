@@ -4,74 +4,87 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ExpertVerificationStatus;
 import social.benji.benji_backend_api.consultation.dto.ExpertProfileDto;
-import social.benji.benji_backend_api.consultation.mapper.ExpertProfileMapper;
-import social.benji.benji_backend_api.consultation.repository.ExpertProfileRepository;
+import social.benji.benji_backend_api.consultation.infrastructure.persistence.entity.ExpertProfileEntity;
+import social.benji.benji_backend_api.consultation.infrastructure.persistence.entity.ExpertSpecialtyLookupEntity;
+import social.benji.benji_backend_api.consultation.infrastructure.persistence.repository.ExpertProfileJpaRepository;
+import social.benji.benji_backend_api.consultation.infrastructure.persistence.repository.ExpertSpecialtyLookupJpaRepository;
 import social.benji.benji_backend_api.consultation.service.ExpertProfileService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
-import social.benji.benji_backend_api.consultation.domain.model.ExpertProfile;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ExpertProfileServiceImpl implements ExpertProfileService {
 
-    private final ExpertProfileRepository expertProfileRepository;
-    private final ExpertProfileMapper expertProfileMapper;
+    private final ExpertProfileJpaRepository expertProfileJpaRepository;
+    private final ExpertSpecialtyLookupJpaRepository expertSpecialtyLookupJpaRepository;
     private final ConsultationAuthorizationService authorization;
 
     @Override
     public ExpertProfileDto create(ExpertProfileDto expertProfileDto) {
-        String callerId = authorization.callerId();
-        if (expertProfileRepository.findByUserId(callerId).isPresent()) {
+        UUID callerId = parseUuid(authorization.callerId(), "Authenticated user ID is not a valid UUID");
+        if (expertProfileJpaRepository.findByUserId(callerId).isPresent()) {
             throw new BenjiCustomException.DuplicateEntityException("Expert profile already exists");
         }
-        ExpertProfile profile = expertProfileMapper.toModel(expertProfileDto);
-        profile.setUserId(callerId);
-        profile.setVerificationStatus(ExpertVerificationStatus.PENDING);
-        profile.setActive(false);
-        java.time.Instant now = java.time.Instant.now();
-        profile.setCreatedAt(now);
-        profile.setUpdatedAt(now);
-        return expertProfileMapper.toDto(expertProfileRepository.save(profile));
+
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        ExpertProfileEntity profile = ExpertProfileEntity.builder()
+                .userId(callerId)
+                .verificationStatus(ExpertVerificationStatus.PENDING)
+                .isActive(false)
+                .bio(expertProfileDto == null ? null : expertProfileDto.getBio())
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+        profile.setSpecialties(resolveSpecialties(expertProfileDto == null ? null : expertProfileDto.getSpecialties()));
+        return toDto(expertProfileJpaRepository.save(profile));
     }
 
     @Override
     public ExpertProfileDto findById(String id) {
-        return expertProfileRepository.findById(id)
+        UUID profileId = parseUuid(id, "Expert profile ID is not a valid UUID");
+        return expertProfileJpaRepository.findById(profileId)
                 .map(this::toPublicDto)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("ExpertProfile not found with id: " + id));
     }
 
     @Override
     public List<ExpertProfileDto> findAll() {
-        return expertProfileRepository.findAll().stream().map(this::toPublicDto).toList();
+        return expertProfileJpaRepository.findAll().stream().map(this::toPublicDto).toList();
     }
 
     @Override
     public ExpertProfileDto findByUserId(String userId) {
         authorization.requireOwnerOrAdminForUserId(userId);
-        return expertProfileRepository.findByUserId(userId)
-                .map(expertProfileMapper::toDto)
+        UUID parsedUserId = parseUuid(userId, "User ID is not a valid UUID");
+        return expertProfileJpaRepository.findByUserId(parsedUserId)
+                .map(this::toDto)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("ExpertProfile not found for userId: " + userId));
     }
 
     @Override
     public List<ExpertProfileDto> findByVerificationStatus(ExpertVerificationStatus verificationStatus) {
-        return expertProfileRepository.findByVerificationStatus(verificationStatus).stream()
+        return expertProfileJpaRepository.findByVerificationStatus(verificationStatus).stream()
                 .map(this::toPublicDto)
                 .toList();
     }
 
     @Override
     public List<ExpertProfileDto> findAllActive() {
-        return expertProfileRepository.findByIsActiveTrue().stream().map(this::toPublicDto).toList();
+        return expertProfileJpaRepository.findByIsActiveTrue().stream().map(this::toPublicDto).toList();
     }
 
     @Override
     public List<ExpertProfileDto> findBySpecialty(String specialty) {
-        return expertProfileRepository.findBySpecialtiesContaining(specialty).stream()
+        return expertProfileJpaRepository.findDistinctBySpecialties_CodeIgnoreCase(specialty).stream()
                 .map(this::toPublicDto)
                 .toList();
     }
@@ -81,41 +94,86 @@ public class ExpertProfileServiceImpl implements ExpertProfileService {
         if (expertProfileDto == null || expertProfileDto.getId() == null) {
             throw new BenjiCustomException.ValidationException("Expert profile ID is required");
         }
-        ExpertProfile existing = expertProfileRepository.findById(expertProfileDto.getId())
+        UUID profileId = parseUuid(expertProfileDto.getId(), "Expert profile ID is not a valid UUID");
+        ExpertProfileEntity existing = expertProfileJpaRepository.findById(profileId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("ExpertProfile not found"));
-        if (!authorization.isAdmin() && !authorization.callerId().equals(existing.getUserId())) {
+        if (!authorization.isAdmin() && !authorization.callerId().equals(existing.getUserId().toString())) {
             throw new BenjiCustomException.ResourceForbiddenException(
                     "Only the profile owner or an administrator can update this expert profile");
         }
         if (expertProfileDto.getBio() != null) existing.setBio(expertProfileDto.getBio());
-        if (expertProfileDto.getSpecialties() != null) existing.setSpecialties(expertProfileDto.getSpecialties());
+        if (expertProfileDto.getSpecialties() != null) {
+            existing.setSpecialties(resolveSpecialties(expertProfileDto.getSpecialties()));
+        }
         if (authorization.isAdmin()) {
             if (expertProfileDto.getVerificationStatus() != null) {
                 existing.setVerificationStatus(expertProfileDto.getVerificationStatus());
             }
         }
-        existing.setUpdatedAt(java.time.Instant.now());
-        ExpertProfileDto dto = expertProfileMapper.toDto(expertProfileRepository.save(existing));
+        existing.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        ExpertProfileDto dto = toDto(expertProfileJpaRepository.save(existing));
         dto.setUserId(null);
         return dto;
     }
 
     @Override
     public void deleteById(String id) {
-        ExpertProfile existing = expertProfileRepository.findById(id)
+        UUID profileId = parseUuid(id, "Expert profile ID is not a valid UUID");
+        ExpertProfileEntity existing = expertProfileJpaRepository.findById(profileId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("ExpertProfile not found"));
-        if (!authorization.isAdmin() && !authorization.callerId().equals(existing.getUserId())) {
+        if (!authorization.isAdmin() && !authorization.callerId().equals(existing.getUserId().toString())) {
             throw new BenjiCustomException.ResourceForbiddenException(
                     "Only the profile owner or an administrator can delete this expert profile");
         }
-        expertProfileRepository.deleteById(id);
+        expertProfileJpaRepository.deleteById(profileId);
     }
 
-    private ExpertProfileDto toPublicDto(ExpertProfile profile) {
-        ExpertProfileDto dto = expertProfileMapper.toDto(profile);
+    private Set<ExpertSpecialtyLookupEntity> resolveSpecialties(Set<String> specialtyCodes) {
+        if (specialtyCodes == null || specialtyCodes.isEmpty()) {
+            return new LinkedHashSet<>();
+        }
+        Set<ExpertSpecialtyLookupEntity> resolved = new LinkedHashSet<>();
+        for (String code : specialtyCodes) {
+            if (code == null || code.isBlank()) {
+                continue;
+            }
+            ExpertSpecialtyLookupEntity specialty = expertSpecialtyLookupJpaRepository.findByCodeIgnoreCase(code.trim())
+                    .filter(ExpertSpecialtyLookupEntity::isActive)
+                    .orElseThrow(() -> new BenjiCustomException.ValidationException(
+                            "INVALID_SPECIALTY: " + code));
+            resolved.add(specialty);
+        }
+        return resolved;
+    }
+
+    private ExpertProfileDto toPublicDto(ExpertProfileEntity profile) {
+        ExpertProfileDto dto = toDto(profile);
         dto.setUserId(null);
         dto.setCreatedAt(null);
         dto.setUpdatedAt(null);
         return dto;
+    }
+
+    private ExpertProfileDto toDto(ExpertProfileEntity profile) {
+        return ExpertProfileDto.builder()
+                .id(profile.getId() == null ? null : profile.getId().toString())
+                .userId(profile.getUserId() == null ? null : profile.getUserId().toString())
+                .verificationStatus(profile.getVerificationStatus())
+                .active(profile.isActive())
+                .bio(profile.getBio())
+                .specialties(profile.getSpecialties().stream()
+                        .map(ExpertSpecialtyLookupEntity::getCode)
+                        .collect(Collectors.toCollection(LinkedHashSet::new)))
+                .createdAt(profile.getCreatedAt() == null ? null : profile.getCreatedAt().toInstant())
+                .updatedAt(profile.getUpdatedAt() == null ? null : profile.getUpdatedAt().toInstant())
+                .build();
+    }
+
+    private UUID parseUuid(String value, String message) {
+        try {
+            return UUID.fromString(value);
+        } catch (RuntimeException ex) {
+            throw new BenjiCustomException.ValidationException(message);
+        }
     }
 }

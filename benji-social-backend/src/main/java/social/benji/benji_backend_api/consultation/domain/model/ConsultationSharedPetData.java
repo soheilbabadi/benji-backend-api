@@ -2,6 +2,7 @@ package social.benji.benji_backend_api.consultation.domain.model;
 
 import lombok.*;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import social.benji.benji_backend_api.consultation.domain.valueobject.PetDataType;
 
@@ -21,6 +22,7 @@ public class ConsultationSharedPetData {
 
     @Id
     private String id;
+    @Indexed
     private String consultationId;
     private PetDataType dataType;
     private String contentSnapshot; // JSON representation of the data at time of sharing

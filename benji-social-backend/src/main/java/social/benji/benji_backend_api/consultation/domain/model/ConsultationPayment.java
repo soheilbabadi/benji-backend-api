@@ -2,6 +2,7 @@ package social.benji.benji_backend_api.consultation.domain.model;
 
 import lombok.*;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import social.benji.benji_backend_api.consultation.domain.valueobject.PaymentStatus;
 
@@ -22,6 +23,7 @@ public class ConsultationPayment {
 
     @Id
     private String id;
+    @Indexed
     private String consultationId;
     private String providerPaymentId; // ID from Stripe/PayPal/etc.
     private PaymentStatus status;
