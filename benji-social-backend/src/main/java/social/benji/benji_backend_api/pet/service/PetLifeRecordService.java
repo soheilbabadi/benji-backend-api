@@ -71,6 +71,16 @@ public class PetLifeRecordService {
         return repository.search(petId, eventType, from, to, stable).map(this::toEntry);
     }
 
+    @Transactional(readOnly = true)
+    public List<EntryResponse> findByPetIdAndEventType(
+            UUID petId,
+            PetLifeRecordEventType eventType) {
+        return repository.findByPetId(petId).stream()
+                .filter(entry -> eventType == null || entry.getEventType() == eventType)
+                .map(this::toEntry)
+                .toList();
+    }
+
     @Transactional
     public EntryResponse update(UUID petId, UUID entryId, UUID actorId, UpdateRequest request) {
         petService.requireOwnedPet(petId, actorId);

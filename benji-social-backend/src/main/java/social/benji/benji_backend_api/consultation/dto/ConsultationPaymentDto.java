@@ -23,8 +23,11 @@ public class ConsultationPaymentDto {
     private PaymentStatus status;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private BigDecimal amount;
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String idempotencyKey;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String gatewayAuthority;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String gatewayUrl;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Instant createdAt;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)

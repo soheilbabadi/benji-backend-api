@@ -21,6 +21,8 @@ public class ConsultationAttachmentDto {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String storageKey;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String bucket;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String uploadedBy;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Instant createdAt;

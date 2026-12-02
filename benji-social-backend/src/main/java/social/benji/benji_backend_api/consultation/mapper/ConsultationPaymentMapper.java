@@ -9,6 +9,8 @@ import social.benji.benji_backend_api.consultation.dto.ConsultationPaymentDto;
 @Mapper(componentModel = "spring")
 public interface ConsultationPaymentMapper {
 
+    @Mapping(target = "gatewayAuthority", ignore = true)
+    @Mapping(target = "gatewayUrl", ignore = true)
     ConsultationPaymentDto toDto(ConsultationPayment payment);
 
     @BeanMapping(ignoreByDefault = true)

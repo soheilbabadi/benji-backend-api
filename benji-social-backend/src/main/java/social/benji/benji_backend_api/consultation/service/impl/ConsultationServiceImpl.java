@@ -3,16 +3,26 @@ package social.benji.benji_backend_api.consultation.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ConsultationStatus;
+import social.benji.benji_backend_api.consultation.dto.AppendConsultationToPetLifeRecordRequest;
 import social.benji.benji_backend_api.consultation.dto.ConsultationDto;
 import social.benji.benji_backend_api.consultation.mapper.ConsultationMapper;
+import social.benji.benji_backend_api.consultation.domain.model.ConsultationAnswer;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
 import social.benji.benji_backend_api.consultation.service.ConsultationService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
 import social.benji.benji_backend_api.consultation.domain.model.Consultation;
+import social.benji.benji_backend_api.consultation.infrastructure.persistence.repository.ExpertProfileJpaRepository;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.CreateRequest;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.EntryResponse;
+import social.benji.benji_backend_api.pet.service.PetLifeRecordService;
 import social.benji.benji_backend_api.pet.service.PetService;
+import social.benji.benji_backend_api.pet.valueobject.PetLifeRecordEventType;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
 import java.util.UUID;
 
 @Service
@@ -23,6 +33,8 @@ public class ConsultationServiceImpl implements ConsultationService {
     private final ConsultationMapper consultationMapper;
     private final ConsultationAuthorizationService authorization;
     private final PetService petService;
+    private final ExpertProfileJpaRepository expertProfileJpaRepository;
+    private final PetLifeRecordService petLifeRecordService;
 
     @Override
     public ConsultationDto create(ConsultationDto consultationDto) {
@@ -61,15 +73,26 @@ public class ConsultationServiceImpl implements ConsultationService {
     }
 
     @Override
-    public List<ConsultationDto> findByOwnerId(String ownerId) {
-        authorization.requireOwnerOrAdminForUserId(ownerId);
-        return consultationRepository.findByOwnerId(ownerId).stream().map(consultationMapper::toDto).toList();
+    public List<ConsultationDto> findMyOwnerConsultations() {
+        return consultationRepository.findByOwnerId(authorization.callerId()).stream()
+                .map(consultationMapper::toDto)
+                .toList();
     }
 
     @Override
-    public List<ConsultationDto> findByAssignedExpertId(String expertId) {
-        authorization.requireOwnerOrAdminForUserId(expertId);
-        return consultationRepository.findByAssignedExpertId(expertId).stream().map(consultationMapper::toDto).toList();
+    public List<ConsultationDto> findMyAssignedExpertConsultations() {
+        final UUID expertUserId;
+        try {
+            expertUserId = UUID.fromString(authorization.callerId());
+        } catch (IllegalArgumentException ex) {
+            throw new BenjiCustomException.ResourceForbiddenException("Authenticated user ID is not a valid UUID");
+        }
+        List<Consultation> consultations = expertProfileJpaRepository.findByUserId(expertUserId)
+                .map(profile -> consultationRepository.findByAssignedExpertId(profile.getId().toString()))
+                .orElse(List.of());
+        return consultations.stream()
+                .map(consultationMapper::toDto)
+                .toList();
     }
 
     @Override
@@ -78,12 +101,6 @@ public class ConsultationServiceImpl implements ConsultationService {
                 .filter(consultation -> status == consultation.getStatus())
                 .map(consultationMapper::toDto)
                 .toList();
-    }
-
-    @Override
-    public List<ConsultationDto> findByOwnerIdAndStatus(String ownerId, ConsultationStatus status) {
-        authorization.requireOwnerOrAdminForUserId(ownerId);
-        return consultationRepository.findByOwnerIdAndStatus(ownerId, status).stream().map(consultationMapper::toDto).toList();
     }
 
     @Override
@@ -104,6 +121,100 @@ public class ConsultationServiceImpl implements ConsultationService {
         existing.setEmergencyDisclaimerAccepted(consultationDto.isEmergencyDisclaimerAccepted());
         existing.setUpdatedAt(java.time.Instant.now());
         return consultationMapper.toDto(consultationRepository.save(existing));
+    }
+
+    @Override
+    public EntryResponse appendToPetLifeRecord(
+            String consultationPublicId,
+            AppendConsultationToPetLifeRecordRequest request,
+            String callerId) {
+        if (consultationPublicId == null || consultationPublicId.isBlank()) {
+            throw new BenjiCustomException.ResourceNotFoundException("Consultation not found");
+        }
+        Consultation consultation = consultationRepository.findByPublicId(consultationPublicId)
+                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Consultation not found"));
+        authorization.requireOwner(consultation.getId());
+
+        if (consultation.getStatus() != ConsultationStatus.ANSWERED
+                && consultation.getStatus() != ConsultationStatus.CLOSED) {
+            throw new BenjiCustomException.ValidationException("Consultation is not answered yet");
+        }
+        if (consultation.getPetId() == null || consultation.getPetId().isBlank()) {
+            throw new BenjiCustomException.ValidationException("Consultation is not linked to a pet");
+        }
+        if (request == null
+                || (!request.isIncludeAssessment()
+                && !request.isIncludeRecommendedActions()
+                && !request.isIncludeWarningSigns()
+                && (request.getNotes() == null || request.getNotes().isBlank()))) {
+            throw new BenjiCustomException.ValidationException(
+                    "At least one section or notes must be selected");
+        }
+
+        // ConsultationAnswer is embedded in Consultation when the expert answer is submitted.
+        ConsultationAnswer answer = consultation.getAnswer();
+        if (answer == null) {
+            throw new BenjiCustomException.ValidationException("Consultation has no answer yet");
+        }
+
+        List<String> sections = new ArrayList<>();
+        if (request.isIncludeAssessment() && hasText(answer.getAssessment())) {
+            sections.add("Assessment: " + answer.getAssessment().strip());
+        }
+        if (request.isIncludeRecommendedActions() && hasText(answer.getRecommendedActions())) {
+            sections.add("Recommended actions: " + answer.getRecommendedActions().strip());
+        }
+        if (request.isIncludeWarningSigns() && hasText(answer.getWarningSigns())) {
+            sections.add("Warning signs: " + answer.getWarningSigns().strip());
+        }
+        if (request.getNotes() != null && !request.getNotes().isBlank()) {
+            sections.add("Owner notes: " + request.getNotes().strip());
+        }
+        if (sections.isEmpty()) {
+            throw new BenjiCustomException.ValidationException(
+                    "At least one section or notes must be selected");
+        }
+
+        UUID petId;
+        UUID actorId;
+        try {
+            petId = UUID.fromString(consultation.getPetId());
+            actorId = UUID.fromString(callerId);
+        } catch (IllegalArgumentException e) {
+            throw new BenjiCustomException.ValidationException("Pet ID and owner ID must be valid UUIDs");
+        }
+
+        String descriptionPrefix = "Consultation result [" + consultationPublicId + "]";
+        String combinedText = descriptionPrefix + "\n\n" + String.join("\n\n", sections);
+        Map<String, Object> metadata = Map.of(
+                "source", "CONSULTATION",
+                "sourceReferenceId", consultationPublicId);
+
+        for (EntryResponse existing : petLifeRecordService.findByPetIdAndEventType(
+                petId,
+                PetLifeRecordEventType.VETERINARY_VISIT)) {
+            boolean matchingReference = existing.metadata() != null
+                    && consultationPublicId.equals(existing.metadata().get("sourceReferenceId"));
+            boolean matchingPrefix = existing.notes() != null
+                    && existing.notes().startsWith(descriptionPrefix);
+            if (matchingReference || matchingPrefix) {
+                return existing;
+            }
+        }
+
+        return petLifeRecordService.create(
+                petId,
+                actorId,
+                new CreateRequest(
+                        PetLifeRecordEventType.VETERINARY_VISIT,
+                        Instant.now(),
+                        "Consultation result",
+                        combinedText,
+                        metadata));
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     @Override

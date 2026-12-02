@@ -12,7 +12,7 @@ public interface ConsultationAnswerService {
 
     List<ConsultationAnswerDto> findAll();
 
-    ConsultationAnswerDto findByExpertId(String expertId);
+    ConsultationAnswerDto findMine();
 
     ConsultationAnswerDto update(ConsultationAnswerDto answerDto);
 

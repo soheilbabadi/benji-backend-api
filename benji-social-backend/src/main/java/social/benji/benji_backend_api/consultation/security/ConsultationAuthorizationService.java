@@ -4,6 +4,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import social.benji.benji_backend_api.consultation.domain.model.Consultation;
+import social.benji.benji_backend_api.consultation.infrastructure.persistence.repository.ExpertProfileJpaRepository;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
@@ -17,9 +18,12 @@ import java.util.stream.Stream;
 @Component
 public class ConsultationAuthorizationService {
     private final ConsultationRepository consultationRepository;
+    private final ExpertProfileJpaRepository expertProfileJpaRepository;
 
-    public ConsultationAuthorizationService(ConsultationRepository consultationRepository) {
+    public ConsultationAuthorizationService(ConsultationRepository consultationRepository,
+                                            ExpertProfileJpaRepository expertProfileJpaRepository) {
         this.consultationRepository = consultationRepository;
+        this.expertProfileJpaRepository = expertProfileJpaRepository;
     }
 
     public UserPrincipal currentPrincipal() {
@@ -65,7 +69,7 @@ public class ConsultationAuthorizationService {
         }
         String callerId = callerId();
         if (callerId.equals(consultation.getOwnerId())
-                || callerId.equals(consultation.getAssignedExpertId())) {
+                || isAssignedExpert(consultation, UUID.fromString(callerId))) {
             return consultation;
         }
         throw new BenjiCustomException.ResourceForbiddenException(
@@ -86,7 +90,7 @@ public class ConsultationAuthorizationService {
         if (isAdmin()) {
             return consultation;
         }
-        if (!callerId().equals(consultation.getAssignedExpertId())) {
+        if (!isAssignedExpert(consultation, UUID.fromString(callerId()))) {
             throw new BenjiCustomException.ResourceForbiddenException(
                     "Only the assigned expert or an administrator can perform this operation");
         }
@@ -113,9 +117,17 @@ public class ConsultationAuthorizationService {
             return consultationRepository.findAll();
         }
         String callerId = callerId();
+        List<Consultation> expertConsultations = List.of();
+        try {
+            expertConsultations = expertProfileJpaRepository.findByUserId(UUID.fromString(callerId))
+                    .map(profile -> consultationRepository.findByAssignedExpertId(profile.getId().toString()))
+                    .orElse(List.of());
+        } catch (IllegalArgumentException ignored) {
+            // A malformed authenticated principal cannot resolve to an expert profile.
+        }
         return Stream.concat(
                         consultationRepository.findByOwnerId(callerId).stream(),
-                        consultationRepository.findByAssignedExpertId(callerId).stream())
+                        expertConsultations.stream())
                 .collect(java.util.stream.Collectors.toMap(
                         Consultation::getId,
                         Function.identity(),
@@ -132,6 +144,21 @@ public class ConsultationAuthorizationService {
         }
         String callerId = callerId();
         return callerId.equals(consultation.getOwnerId())
-                || callerId.equals(consultation.getAssignedExpertId());
+                || isAssignedExpert(consultation, UUID.fromString(callerId));
+    }
+
+    public boolean isAssignedExpert(Consultation consultation, UUID callerId) {
+        String assignedExpertId = consultation.getAssignedExpertId();
+        if (assignedExpertId == null || assignedExpertId.isBlank()) {
+            return false;
+        }
+        try {
+            UUID expertProfileId = UUID.fromString(assignedExpertId);
+            return expertProfileJpaRepository.findById(expertProfileId)
+                    .map(profile -> callerId.equals(profile.getUserId()))
+                    .orElse(false);
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
     }
 }

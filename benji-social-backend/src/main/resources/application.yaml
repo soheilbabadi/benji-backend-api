@@ -109,6 +109,8 @@ app:
   migration:
     consultation-public-id:
       enabled: false
+    consultation-assigned-expert:
+      enabled: false
     expert-profile:
       enabled: false
   cors:

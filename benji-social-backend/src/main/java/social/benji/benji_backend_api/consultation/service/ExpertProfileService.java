@@ -13,7 +13,7 @@ public interface ExpertProfileService {
 
     List<ExpertProfileDto> findAll();
 
-    ExpertProfileDto findByUserId(String userId);
+    ExpertProfileDto findMine();
 
     List<ExpertProfileDto> findByVerificationStatus(ExpertVerificationStatus verificationStatus);
 
@@ -22,6 +22,8 @@ public interface ExpertProfileService {
     List<ExpertProfileDto> findBySpecialty(String specialty);
 
     ExpertProfileDto update(ExpertProfileDto expertProfileDto);
+
+    ExpertProfileDto updateAdminFields(String id, ExpertVerificationStatus verificationStatus, Boolean active);
 
     void deleteById(String id);
 }

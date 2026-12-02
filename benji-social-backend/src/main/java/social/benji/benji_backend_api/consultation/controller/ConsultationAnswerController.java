@@ -55,14 +55,14 @@ public class ConsultationAnswerController {
         return ResponseEntity.ok(consultationAnswerService.findAll());
     }
 
-    @Operation(summary = "دریافت پاسخ مشاوره بر اساس شناسه متخصص")
+    @Operation(summary = "دریافت پاسخ مشاوره من")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "پاسخ با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پاسخی برای این متخصص یافت نشد")
     })
-    @GetMapping("/expert/{expertId}")
-    public ResponseEntity<ConsultationAnswerDto> findByExpertId(@PathVariable String expertId) {
-        return ResponseEntity.ok(consultationAnswerService.findByExpertId(expertId));
+    @GetMapping("/me")
+    public ResponseEntity<ConsultationAnswerDto> findMine() {
+        return ResponseEntity.ok(consultationAnswerService.findMine());
     }
 
     @Operation(summary = "به‌روزرسانی پاسخ مشاوره")

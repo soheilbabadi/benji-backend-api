@@ -41,6 +41,10 @@ public class Consultation {
     private ConsultationStatus status;
     private BigDecimal price;
     private boolean emergencyDisclaimerAccepted;
+    /**
+     * ExpertProfileEntity.id (Postgres UUID, stored as String). NOT the expert's userId.
+     * To resolve the expert user, use ExpertProfileJpaRepository.findById(UUID.fromString(assignedExpertId)).map(ExpertProfileEntity::getUserId).
+     */
     @Indexed
     private String assignedExpertId;
     private Instant createdAt;

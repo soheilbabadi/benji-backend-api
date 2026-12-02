@@ -2,16 +2,27 @@ package social.benji.benji_backend_api.consultation.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import social.benji.benji_backend_api.consultation.domain.model.Consultation;
 import social.benji.benji_backend_api.consultation.domain.valueobject.PaymentStatus;
 import social.benji.benji_backend_api.consultation.dto.ConsultationPaymentDto;
 import social.benji.benji_backend_api.consultation.mapper.ConsultationPaymentMapper;
 import social.benji.benji_backend_api.consultation.repository.ConsultationPaymentRepository;
+import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
 import social.benji.benji_backend_api.consultation.service.ConsultationPaymentService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
 import social.benji.benji_backend_api.consultation.domain.model.ConsultationPayment;
+import social.benji.benji_backend_api.consultation.domain.valueobject.ConsultationStatus;
+import social.benji.benji_backend_api.payment.application.PaymentApplicationService;
+import social.benji.benji_backend_api.payment.application.dto.CreatePaymentRequest;
+import social.benji.benji_backend_api.payment.application.dto.PaymentResponse;
+import social.benji.benji_backend_api.payment.domain.model.Tariff;
+import social.benji.benji_backend_api.payment.domain.repository.TariffRepository;
+import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,29 +31,54 @@ public class ConsultationPaymentServiceImpl implements ConsultationPaymentServic
     private final ConsultationPaymentRepository consultationPaymentRepository;
     private final ConsultationPaymentMapper consultationPaymentMapper;
     private final ConsultationAuthorizationService authorization;
+    private final ConsultationRepository consultationRepository;
+    private final TariffRepository tariffRepository;
+    private final PaymentApplicationService paymentApplicationService;
 
+    /**
+     * Resolves the active EXPERT_CONSULTATION tariff at request time and uses it as the single
+     * source of truth for both payment creation and consultation price snapshot.
+     */
     @Override
     public ConsultationPaymentDto create(ConsultationPaymentDto paymentDto) {
         if (paymentDto == null || paymentDto.getConsultationId() == null
                 || paymentDto.getConsultationId().isBlank()) {
             throw new BenjiCustomException.ValidationException("Consultation ID is required");
         }
-        social.benji.benji_backend_api.consultation.domain.model.Consultation consultation =
-                authorization.requireOwner(paymentDto.getConsultationId());
-        if (consultation.getPrice() == null) {
-            throw new BenjiCustomException.ValidationException(
-                    "Consultation price is required before payment creation");
-        }
-        ConsultationPayment payment = consultationPaymentMapper.toModel(paymentDto);
-        payment.setStatus(PaymentStatus.PENDING);
-        payment.setAmount(consultation.getPrice());
-        payment.setProviderPaymentId(null);
-        payment.setIdempotencyKey(null);
-        java.time.Instant now = java.time.Instant.now();
-        payment.setCreatedAt(now);
-        payment.setUpdatedAt(now);
-        payment.setPaidAt(null);
-        return consultationPaymentMapper.toDto(consultationPaymentRepository.save(payment));
+
+        Consultation consultation = consultationRepository.findByPublicId(paymentDto.getConsultationId())
+                .or(() -> consultationRepository.findById(paymentDto.getConsultationId()))
+                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Consultation not found"));
+        authorization.requireOwner(consultation.getId());
+
+        Tariff activeTariff = tariffRepository.findByServiceTypeAndActiveTrue(PaidServiceType.EXPERT_CONSULTATION)
+                .orElseThrow(() -> new BenjiCustomException.ValidationException("NO_ACTIVE_TARIFF"));
+
+        UUID callerId = parseUuid(authorization.callerId(), "Authenticated user ID is not a valid UUID");
+        UUID consultationPublicId = parseUuid(consultation.getPublicId(), "Consultation publicId is not a valid UUID");
+        String idempotencyKey = resolveIdempotencyKey(paymentDto.getIdempotencyKey());
+
+        PaymentResponse paymentResponse = paymentApplicationService.createPayment(
+                callerId,
+                new CreatePaymentRequest(
+                        PaidServiceType.EXPERT_CONSULTATION,
+                        consultationPublicId,
+                        idempotencyKey));
+
+        consultation.setPrice(BigDecimal.valueOf(activeTariff.getAmount()));
+        consultation.setStatus(ConsultationStatus.PAYMENT_PENDING);
+        consultation.setUpdatedAt(java.time.Instant.now());
+        consultationRepository.save(consultation);
+
+        return ConsultationPaymentDto.builder()
+                .consultationId(consultation.getPublicId())
+                .providerPaymentId(null)
+                .status(mapStatus(paymentResponse.status()))
+                .amount(paymentResponse.amount() == null ? null : BigDecimal.valueOf(paymentResponse.amount()))
+                .idempotencyKey(idempotencyKey)
+                .gatewayAuthority(paymentResponse.gatewayAuthority())
+                .gatewayUrl(paymentResponse.gatewayUrl())
+                .build();
     }
 
     @Override
@@ -108,5 +144,33 @@ public class ConsultationPaymentServiceImpl implements ConsultationPaymentServic
             throw new BenjiCustomException.ResourceNotFoundException("ConsultationPayment not found with id: " + id);
         }
         consultationPaymentRepository.deleteById(id);
+    }
+
+    private String resolveIdempotencyKey(String requestedIdempotencyKey) {
+        if (requestedIdempotencyKey == null || requestedIdempotencyKey.isBlank()) {
+            return UUID.randomUUID().toString();
+        }
+        return requestedIdempotencyKey;
+    }
+
+    private UUID parseUuid(String value, String message) {
+        try {
+            return UUID.fromString(value);
+        } catch (RuntimeException ex) {
+            throw new BenjiCustomException.ValidationException(message);
+        }
+    }
+
+    private PaymentStatus mapStatus(social.benji.benji_backend_api.payment.domain.valueobject.PaymentStatus status) {
+        if (status == null) {
+            return PaymentStatus.PENDING;
+        }
+        return switch (status) {
+            case SUCCESS -> PaymentStatus.SUCCESS;
+            case FAILED -> PaymentStatus.FAILED;
+            case CANCELLED -> PaymentStatus.CANCELLED;
+            case REFUNDED -> PaymentStatus.REFUNDED;
+            case PENDING, VERIFYING, UNKNOWN -> PaymentStatus.PENDING;
+        };
     }
 }
