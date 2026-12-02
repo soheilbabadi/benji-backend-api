@@ -20,6 +20,7 @@ import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.Entry
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Parameter;
 
 @RestController
 @RequestMapping("/api/consultations")
@@ -35,6 +36,10 @@ public class ConsultationController {
             @ApiResponse(responseCode = "201", description = "مشاوره با موفقیت ایجاد شد"),
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<ConsultationDto> create(@Valid @RequestBody ConsultationDto consultationDto) {
@@ -47,11 +52,21 @@ public class ConsultationController {
             @ApiResponse(responseCode = "200", description = "مشاوره با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
     })
+
+
+
+
     @GetMapping("/{id}")
-    public ResponseEntity<ConsultationDto> findById(@PathVariable String id) {
+    public ResponseEntity<ConsultationDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching consultation with id: {}", id);
         return ResponseEntity.ok(consultationService.findById(id));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت تمام مشاوره‌ها")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
@@ -60,12 +75,24 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.findAll());
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت مشاوره‌های من به‌عنوان صاحب حیوان")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping("/owner/me")
     public ResponseEntity<List<ConsultationDto>> findMyOwnerConsultations() {
         return ResponseEntity.ok(consultationService.findMyOwnerConsultations());
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت مشاوره‌های من به‌عنوان متخصص")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
@@ -74,10 +101,16 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.findMyAssignedExpertConsultations());
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت مشاوره‌ها بر اساس وضعیت")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<ConsultationDto>> findByStatus(@PathVariable ConsultationStatus status) {
+    public ResponseEntity<List<ConsultationDto>> findByStatus(@Parameter(description = "شناسه مورد") @PathVariable ConsultationStatus status) {
         return ResponseEntity.ok(consultationService.findByStatus(status));
     }
 
@@ -88,10 +121,14 @@ public class ConsultationController {
             @ApiResponse(responseCode = "403", description = "فقط صاحب مشاوره مجاز است"),
             @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{publicId}/append-to-pet-life-record")
     public ResponseEntity<EntryResponse> appendToPetLifeRecord(
-            @PathVariable String publicId,
+            @Parameter(description = "شناسه public") @PathVariable String publicId,
             @Valid @RequestBody AppendConsultationToPetLifeRecordRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null || principal.id() == null) {
@@ -108,10 +145,14 @@ public class ConsultationController {
             @ApiResponse(responseCode = "200", description = "مشاوره با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
     })
+
+
+
+
     @PreAuthorize("hasRole(\'ADMIN\')")
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationDto> update(
-            @PathVariable String id,
+            @Parameter(description = "شناسه مورد") @PathVariable String id,
             @Valid @RequestBody ConsultationDto consultationDto) {
         log.info("Updating consultation with id: {}", id);
         consultationDto.setId(id);
@@ -123,9 +164,13 @@ public class ConsultationController {
             @ApiResponse(responseCode = "204", description = "مشاوره با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
     })
+
+
+
+
     @PreAuthorize("hasRole(\'ADMIN\')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
+    public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Deleting consultation with id: {}", id);
         consultationService.deleteById(id);
         return ResponseEntity.noContent().build();

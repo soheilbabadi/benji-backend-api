@@ -15,6 +15,7 @@ import social.benji.benji_backend_api.consultation.dto.ConsultationMessageDto;
 import social.benji.benji_backend_api.consultation.service.ConsultationMessageService;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Parameter;
 
 @RestController
 @RequestMapping("/api/consultation-messages")
@@ -30,6 +31,10 @@ public class ConsultationMessageController {
             @ApiResponse(responseCode = "201", description = "پیام با موفقیت ارسال شد"),
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<ConsultationMessageDto> create(@Valid @RequestBody ConsultationMessageDto messageDto) {
@@ -42,11 +47,21 @@ public class ConsultationMessageController {
             @ApiResponse(responseCode = "200", description = "پیام با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پیام یافت نشد")
     })
+
+
+
+
     @GetMapping("/{id}")
-    public ResponseEntity<ConsultationMessageDto> findById(@PathVariable String id) {
+    public ResponseEntity<ConsultationMessageDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching message with id: {}", id);
         return ResponseEntity.ok(consultationMessageService.findById(id));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت تمام پیام‌ها")
     @ApiResponse(responseCode = "200", description = "لیست پیام‌ها با موفقیت دریافت شد")
@@ -55,18 +70,30 @@ public class ConsultationMessageController {
         return ResponseEntity.ok(consultationMessageService.findAll());
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت پیام‌های یک مشاوره (مرتب‌شده بر اساس زمان)")
     @ApiResponse(responseCode = "200", description = "لیست پیام‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}")
-    public ResponseEntity<List<ConsultationMessageDto>> findByConsultationId(@PathVariable String consultationId) {
+    public ResponseEntity<List<ConsultationMessageDto>> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationMessageService.findByConsultationId(consultationId));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت پیام‌های من در یک مشاوره")
     @ApiResponse(responseCode = "200", description = "لیست پیام‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}/me")
     public ResponseEntity<List<ConsultationMessageDto>> findMyMessagesByConsultationId(
-            @PathVariable String consultationId) {
+            @Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationMessageService.findByConsultationIdAndCurrentSender(consultationId));
     }
 
@@ -75,9 +102,13 @@ public class ConsultationMessageController {
             @ApiResponse(responseCode = "200", description = "پیام با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "پیام یافت نشد")
     })
+
+
+
+
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationMessageDto> update(
-            @PathVariable String id,
+            @Parameter(description = "شناسه مورد") @PathVariable String id,
             @Valid @RequestBody ConsultationMessageDto messageDto) {
         log.info("Updating message with id: {}", id);
         messageDto.setId(id);
@@ -89,8 +120,12 @@ public class ConsultationMessageController {
             @ApiResponse(responseCode = "204", description = "پیام با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "پیام یافت نشد")
     })
+
+
+
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
+    public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Deleting message with id: {}", id);
         consultationMessageService.deleteById(id);
         return ResponseEntity.noContent().build();

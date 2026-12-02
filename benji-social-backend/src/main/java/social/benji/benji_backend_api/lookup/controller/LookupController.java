@@ -26,6 +26,7 @@ import social.benji.benji_backend_api.lookup.dto.UpdateLookupDto;
 import social.benji.benji_backend_api.lookup.service.LookupService;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Parameter;
 
 /**
  * REST controller exposing the lookup/reference-data service layer.
@@ -44,12 +45,24 @@ public class LookupController {
 
     // ------------------------------------------------------------------ read
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت تمام مقادیر فعال")
     @ApiResponse(responseCode = "200", description = "لیست مقادیر فعال با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<LookupDto>> listActive() {
         return ResponseEntity.ok(lookupService.listActive());
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت دسته‌بندی‌های موجود")
     @ApiResponse(responseCode = "200", description = "لیست دسته‌بندی‌ها با موفقیت دریافت شد")
@@ -63,8 +76,12 @@ public class LookupController {
             @ApiResponse(responseCode = "200", description = "مقدار مرجع با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "مقدار مرجع یافت نشد")
     })
+
+
+
+
     @GetMapping("/{id}")
-    public ResponseEntity<LookupDto> findById(@PathVariable Long id) {
+    public ResponseEntity<LookupDto> findById(@Parameter(description = "شناسه مورد") @PathVariable Long id) {
         log.info("Fetching lookup with id: {}", id);
         return ResponseEntity.ok(lookupService.findById(id));
     }
@@ -74,16 +91,26 @@ public class LookupController {
             @ApiResponse(responseCode = "200", description = "لیست مقادیر با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "400", description = "نام دسته‌بندی نامعتبر است")
     })
+
+
+
+
     @GetMapping("/category/{category}")
-    public ResponseEntity<List<LookupDto>> listByCategory(@PathVariable String category) {
+    public ResponseEntity<List<LookupDto>> listByCategory(@Parameter(description = "شناسه مورد") @PathVariable String category) {
         return ResponseEntity.ok(lookupService.listByCategory(category));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت همه مقادیر یک دسته‌بندی شامل غیرفعال‌ها (مدیریت)")
     @ApiResponse(responseCode = "200", description = "لیست کامل مقادیر با موفقیت دریافت شد")
     @GetMapping("/category/{category}/all")
-    public ResponseEntity<List<LookupDto>> listAllByCategory(@PathVariable String category,
-                                                             @RequestParam(defaultValue = "true") boolean includeInactive) {
+    public ResponseEntity<List<LookupDto>> listAllByCategory(@Parameter(description = "پارامتر category") @PathVariable String category,
+                                                             @Parameter(description = "پارامتر param") @RequestParam(defaultValue = "true") boolean includeInactive) {
         return ResponseEntity.ok(includeInactive
                 ? lookupService.listAllByCategory(category)
                 : lookupService.listByCategory(category));
@@ -94,9 +121,13 @@ public class LookupController {
             @ApiResponse(responseCode = "200", description = "مقدار مرجع با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "مقدار مرجع یافت نشد")
     })
+
+
+
+
     @GetMapping("/category/{category}/code/{code}")
-    public ResponseEntity<LookupDto> findByCategoryAndCode(@PathVariable String category,
-                                                           @PathVariable String code) {
+    public ResponseEntity<LookupDto> findByCategoryAndCode(@Parameter(description = "پارامتر category") @PathVariable String category,
+                                                           @Parameter(description = "شناسه مورد") @PathVariable String code) {
         return ResponseEntity.ok(lookupService.findByCategoryAndCode(category, code));
     }
 
@@ -109,6 +140,10 @@ public class LookupController {
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است"),
             @ApiResponse(responseCode = "409", description = "مقدار تکراری در همین دسته‌بندی وجود دارد")
     })
+
+
+
+
     @PostMapping
     public ResponseEntity<LookupDto> create(@Valid @RequestBody CreateLookupDto dto) {
         log.info("Creating lookup item category={} code={}", dto.getCategory(), dto.getCode());
@@ -121,8 +156,12 @@ public class LookupController {
             @ApiResponse(responseCode = "200", description = "مقدار مرجع با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "مقدار مرجع یافت نشد")
     })
+
+
+
+
     @PatchMapping("/{id}")
-    public ResponseEntity<LookupDto> update(@PathVariable Long id,
+    public ResponseEntity<LookupDto> update(@Parameter(description = "شناسه مورد") @PathVariable Long id,
                                             @Valid @RequestBody UpdateLookupDto dto) {
         log.info("Partially updating lookup with id: {}", id);
         return ResponseEntity.ok(lookupService.update(id, dto));
@@ -134,9 +173,13 @@ public class LookupController {
             @ApiResponse(responseCode = "200", description = "وضعیت فعال/غیرفعال به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "مقدار مرجع یافت نشد")
     })
+
+
+
+
     @PatchMapping("/{id}/active")
-    public ResponseEntity<LookupDto> setActive(@PathVariable Long id,
-                                               @RequestParam boolean active) {
+    public ResponseEntity<LookupDto> setActive(@Parameter(description = "شناسه مورد") @PathVariable Long id,
+                                               @Parameter(description = "پارامتر param") @RequestParam boolean active) {
         log.info("Setting lookup id={} active={}", id, active);
         return ResponseEntity.ok(lookupService.setActive(id, active));
     }
@@ -149,8 +192,12 @@ public class LookupController {
             @ApiResponse(responseCode = "404", description = "مقدار مرجع یافت نشد"),
             @ApiResponse(responseCode = "409", description = "مقدار تکراری در همین دسته‌بندی وجود دارد")
     })
+
+
+
+
     @PutMapping("/{id}")
-    public ResponseEntity<LookupDto> replace(@PathVariable Long id,
+    public ResponseEntity<LookupDto> replace(@Parameter(description = "شناسه مورد") @PathVariable Long id,
                                              @Valid @RequestBody CreateLookupDto dto) {
         log.info("Full replacement of lookup with id: {}", id);
         return ResponseEntity.ok(lookupService.update(id, toUpdateDto(dto)));
@@ -162,8 +209,12 @@ public class LookupController {
             @ApiResponse(responseCode = "204", description = "مقدار مرجع با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "مقدار مرجع یافت نشد")
     })
+
+
+
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<HttpStatus> deleteById(@PathVariable Long id) {
+    public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable Long id) {
         log.info("Deleting lookup with id: {}", id);
         lookupService.deleteById(id);
         return ResponseEntity.noContent().build();
