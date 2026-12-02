@@ -20,6 +20,7 @@ import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Parameter;
 
 @RestController
 @RequestMapping("/api/consultation-attachments")
@@ -35,11 +36,15 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "201", description = "پیوست با موفقیت ایجاد شد"),
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ConsultationAttachmentDto> upload(@RequestParam String consultationId,
+    public ResponseEntity<ConsultationAttachmentDto> upload(@Parameter(description = "شناسه consultation") @RequestParam String consultationId,
                                                             @RequestPart("file") MultipartFile file,
-                                                            @RequestParam(required = false) String description,
+                                                            @Parameter(description = "پارامتر description") @RequestParam(required = false) String description,
                                                             @AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null || principal.id() == null) {
             throw new BenjiCustomException.ResourceUnauthorizedException("Authentication is required");
@@ -57,9 +62,13 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "200", description = "لینک با موفقیت ایجاد شد"),
             @ApiResponse(responseCode = "404", description = "پیوست یافت نشد")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}/download")
-    public ResponseEntity<ConsultationAttachmentDownloadDto> download(@PathVariable String id) {
+    public ResponseEntity<ConsultationAttachmentDownloadDto> download(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         return ResponseEntity.ok(consultationAttachmentService.download(id));
     }
 
@@ -68,11 +77,21 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "200", description = "پیوست با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پیوست یافت نشد")
     })
+
+
+
+
     @GetMapping("/{id}")
-    public ResponseEntity<ConsultationAttachmentDto> findById(@PathVariable String id) {
+    public ResponseEntity<ConsultationAttachmentDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching attachment with id: {}", id);
         return ResponseEntity.ok(consultationAttachmentService.findById(id));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت تمام پیوست‌ها")
     @ApiResponse(responseCode = "200", description = "لیست پیوست‌ها با موفقیت دریافت شد")
@@ -81,12 +100,24 @@ public class ConsultationAttachmentController {
         return ResponseEntity.ok(consultationAttachmentService.findAll());
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت پیوست‌ها بر اساس شناسه مشاوره")
     @ApiResponse(responseCode = "200", description = "لیست پیوست‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}")
-    public ResponseEntity<List<ConsultationAttachmentDto>> findByConsultationId(@PathVariable String consultationId) {
+    public ResponseEntity<List<ConsultationAttachmentDto>> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationAttachmentService.findByConsultationId(consultationId));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت پیوست‌های آپلودشده توسط من")
     @ApiResponse(responseCode = "200", description = "لیست پیوست‌ها با موفقیت دریافت شد")
@@ -101,9 +132,13 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "404", description = "پیوست یافت نشد")
     })
     // Authorization is enforced in ConsultationAttachmentServiceImpl (uploader or admin).
+
+
+
+
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationAttachmentDto> update(
-            @PathVariable String id,
+            @Parameter(description = "شناسه مورد") @PathVariable String id,
             @RequestBody ConsultationAttachmentDto attachmentDto) {
         log.info("Updating attachment with id: {}", id);
         attachmentDto.setId(id);
@@ -116,8 +151,12 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "404", description = "پیوست یافت نشد")
     })
     // Authorization is enforced in ConsultationAttachmentServiceImpl (uploader or admin).
+
+
+
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
+    public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Deleting attachment with id: {}", id);
         consultationAttachmentService.deleteById(id);
         return ResponseEntity.noContent().build();

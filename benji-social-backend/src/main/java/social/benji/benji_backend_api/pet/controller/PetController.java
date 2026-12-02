@@ -97,6 +97,10 @@ public class PetController {
             @ApiResponse(responseCode = "201", description = "Pet created"),
             @ApiResponse(responseCode = "400", description = "Validation error (name/species/weight/breed mismatch/enum)")
     })
+
+
+
+
     @PostMapping
     public ResponseEntity<PetResponse> create(@Valid @RequestBody CreatePetRequest request,
                                               @AuthenticationPrincipal UserPrincipal principal) {
@@ -106,9 +110,19 @@ public class PetController {
 
     @Operation(summary = "List my pets",
             description = "Default list shows active pets only; archived/deceased/lost/found/rehomed via ?includeArchived=true.")
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successful operation"),
+            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Requested resource not found")
+    })
+
+
     @ApiResponse(responseCode = "200", description = "Pet summaries for the authenticated owner")
     @GetMapping
-    public List<PetSummary> list(@RequestParam(defaultValue = "false") boolean includeArchived,
+    public List<PetSummary> list(@Parameter(description = "includeArchived parameter") @RequestParam(defaultValue = "false") boolean includeArchived,
                                  @AuthenticationPrincipal UserPrincipal principal) {
         List<Pet> pets = petService.listMyPets(principal.id(), includeArchived);
         Map<UUID, String> breedNames = breedNames(pets);
@@ -122,6 +136,10 @@ public class PetController {
             @ApiResponse(responseCode = "200", description = "Full pet profile"),
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller")
     })
+
+
+
+
     @GetMapping("/{petId}")
     public PetResponse get(@Parameter(description = "Pet id") @PathVariable UUID petId,
                            @AuthenticationPrincipal UserPrincipal principal) {
@@ -130,42 +148,82 @@ public class PetController {
 
     @Operation(summary = "Create a pet life record entry",
             description = "The entry is owned by the path pet and created by the authenticated principal.")
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
+            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
+            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
+    })
+
+
     @PostMapping("/{petId}/life-record/entries")
     public ResponseEntity<EntryResponse> createLifeRecordEntry(
-            @PathVariable UUID petId,
+            @Parameter(description = "pet identifier") @PathVariable UUID petId,
             @Valid @RequestBody CreateRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         EntryResponse response = petLifeRecordService.create(petId, principal.id(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successful operation"),
+            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Requested resource not found")
+    })
+
     @Operation(summary = "List pet life record entries")
     @GetMapping("/{petId}/life-record/entries")
     public Page<EntryResponse> listLifeRecordEntries(
-            @PathVariable UUID petId,
-            @RequestParam(required = false) PetLifeRecordEventType eventType,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+            @Parameter(description = "pet identifier") @PathVariable UUID petId,
+            @Parameter(description = "eventType parameter") @RequestParam(required = false) PetLifeRecordEventType eventType,
+            @Parameter(description = "from parameter") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @Parameter(description = "to parameter") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
             @PageableDefault(size = 20) Pageable pageable,
             @AuthenticationPrincipal UserPrincipal principal) {
         return petLifeRecordService.list(petId, principal.id(), eventType, from, to, pageable);
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successful operation"),
+            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
+            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
+            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
+    })
+
     @Operation(summary = "Update a pet life record entry")
     @PatchMapping("/{petId}/life-record/entries/{entryId}")
     public EntryResponse updateLifeRecordEntry(
-            @PathVariable UUID petId,
-            @PathVariable UUID entryId,
+            @Parameter(description = "pet identifier") @PathVariable UUID petId,
+            @Parameter(description = "entry identifier") @PathVariable UUID entryId,
             @Valid @RequestBody UpdateRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         return petLifeRecordService.update(petId, entryId, principal.id(), request);
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
+            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
+            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
+    })
+
     @Operation(summary = "Delete a pet life record entry")
     @DeleteMapping("/{petId}/life-record/entries/{entryId}")
     public ResponseEntity<Void> deleteLifeRecordEntry(
-            @PathVariable UUID petId,
-            @PathVariable UUID entryId,
+            @Parameter(description = "pet identifier") @PathVariable UUID petId,
+            @Parameter(description = "entry identifier") @PathVariable UUID entryId,
             @AuthenticationPrincipal UserPrincipal principal) {
         petLifeRecordService.delete(petId, entryId, principal.id());
         return ResponseEntity.noContent().build();
@@ -174,12 +232,22 @@ public class PetController {
     @Operation(summary = "Get a pet timeline",
             description = "Combines persisted life records with derived events from the pet profile. "
                     + "Profile events are marked with source=PROFILE and are not persisted.")
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successful operation"),
+            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Requested resource not found")
+    })
+
+
     @GetMapping("/{petId}/timeline")
     public Page<TimelineResponse> timeline(
-            @PathVariable UUID petId,
-            @RequestParam(required = false) PetLifeRecordEventType eventType,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+            @Parameter(description = "pet identifier") @PathVariable UUID petId,
+            @Parameter(description = "eventType parameter") @RequestParam(required = false) PetLifeRecordEventType eventType,
+            @Parameter(description = "from parameter") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @Parameter(description = "to parameter") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
             @PageableDefault(size = 20) Pageable pageable,
             @AuthenticationPrincipal UserPrincipal principal) {
         return petLifeRecordService.timeline(petId, principal.id(), eventType, from, to, pageable);
@@ -199,8 +267,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Terminal status: profile frozen")
     })
+
+
+
+
     @PatchMapping("/{petId}")
-    public PetResponse update(@PathVariable UUID petId,
+    public PetResponse update(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                               @Valid @RequestBody UpdatePetRequest request,
                               @AuthenticationPrincipal UserPrincipal principal) {
         Pet pet = petService.update(petId, principal.id(), request.name(), request.breedId(),
@@ -220,8 +292,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "INVALID_PET_STATUS_TRANSITION: terminal status")
     })
+
+
+
+
     @PatchMapping("/{petId}/basic-info")
-    public PetResponse updateBasicInfo(@PathVariable UUID petId,
+    public PetResponse updateBasicInfo(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                        @Valid @RequestBody UpdateBasicInfoRequest request,
                                        @AuthenticationPrincipal UserPrincipal principal) {
         return toResponse(petProfileService.updateBasicInfo(petId, principal.id(), request));
@@ -235,8 +311,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Terminal status: profile frozen")
     })
+
+
+
+
     @PatchMapping("/{petId}/physical")
-    public PetResponse updatePhysical(@PathVariable UUID petId,
+    public PetResponse updatePhysical(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                       @Valid @RequestBody UpdatePhysicalRequest request,
                                       @AuthenticationPrincipal UserPrincipal principal) {
         return toResponse(petProfileService.updatePhysical(petId, principal.id(), request));
@@ -250,8 +330,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Terminal status: profile frozen")
     })
+
+
+
+
     @PatchMapping("/{petId}/identification")
-    public PetResponse updateIdentification(@PathVariable UUID petId,
+    public PetResponse updateIdentification(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                             @Valid @RequestBody UpdateIdentificationRequest request,
                                             @AuthenticationPrincipal UserPrincipal principal) {
         return toResponse(petProfileService.updateIdentification(petId, principal.id(), request));
@@ -265,8 +349,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Terminal status: profile frozen")
     })
+
+
+
+
     @PatchMapping("/{petId}/behavior")
-    public PetResponse updateBehavior(@PathVariable UUID petId,
+    public PetResponse updateBehavior(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                       @Valid @RequestBody UpdateBehaviorRequest request,
                                       @AuthenticationPrincipal UserPrincipal principal) {
         return toResponse(petProfileService.updateBehavior(petId, principal.id(), request));
@@ -280,8 +368,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Terminal status: profile frozen")
     })
+
+
+
+
     @PatchMapping("/{petId}/nutrition")
-    public PetResponse updateNutrition(@PathVariable UUID petId,
+    public PetResponse updateNutrition(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                        @Valid @RequestBody UpdateNutritionRequest request,
                                        @AuthenticationPrincipal UserPrincipal principal) {
         return toResponse(petProfileService.updateNutrition(petId, principal.id(), request));
@@ -294,8 +386,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Terminal status: cannot change state")
     })
+
+
+
+
     @DeleteMapping("/{petId}")
-    public ResponseEntity<HttpStatus> archive(@PathVariable UUID petId,
+    public ResponseEntity<HttpStatus> archive(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                         @AuthenticationPrincipal UserPrincipal principal) {
         petService.archive(petId, principal.id());
         return ResponseEntity.noContent().build();
@@ -307,8 +403,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Pet is not ARCHIVED")
     })
+
+
+
+
     @PostMapping("/{petId}/restore")
-    public PetResponse restore(@PathVariable UUID petId,
+    public PetResponse restore(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                @AuthenticationPrincipal UserPrincipal principal) {
         petService.restore(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
@@ -320,8 +420,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Pet already in a terminal status")
     })
+
+
+
+
     @PostMapping("/{petId}/deceased")
-    public PetResponse markDeceased(@PathVariable UUID petId,
+    public PetResponse markDeceased(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                     @AuthenticationPrincipal UserPrincipal principal) {
         petService.markDeceased(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
@@ -334,8 +438,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "INVALID_PET_STATUS_TRANSITION from current status")
     })
+
+
+
+
     @PostMapping("/{petId}/status/lost")
-    public PetResponse markLost(@PathVariable UUID petId,
+    public PetResponse markLost(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                 @AuthenticationPrincipal UserPrincipal principal) {
         petProfileService.markLost(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
@@ -348,8 +456,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "INVALID_PET_STATUS_TRANSITION from current status")
     })
+
+
+
+
     @PostMapping("/{petId}/status/found")
-    public PetResponse markFound(@PathVariable UUID petId,
+    public PetResponse markFound(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                  @AuthenticationPrincipal UserPrincipal principal) {
         petProfileService.markFound(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
@@ -361,8 +473,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "INVALID_PET_STATUS_TRANSITION from current status")
     })
+
+
+
+
     @PostMapping("/{petId}/status/recovered")
-    public PetResponse markRecovered(@PathVariable UUID petId,
+    public PetResponse markRecovered(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                      @AuthenticationPrincipal UserPrincipal principal) {
         petProfileService.markRecovered(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
@@ -374,8 +490,12 @@ public class PetController {
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller"),
             @ApiResponse(responseCode = "409", description = "Pet already in a terminal status")
     })
+
+
+
+
     @PostMapping("/{petId}/status/rehomed")
-    public PetResponse markRehomed(@PathVariable UUID petId,
+    public PetResponse markRehomed(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                    @AuthenticationPrincipal UserPrincipal principal) {
         petProfileService.markRehomed(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
@@ -389,8 +509,12 @@ public class PetController {
             @ApiResponse(responseCode = "400", description = "Empty/unsupported/oversized image"),
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller")
     })
+
+
+
+
     @PutMapping(value = "/{petId}/photo", consumes = "multipart/form-data")
-    public ResponseEntity<HttpStatus> uploadPhoto(@PathVariable UUID petId,
+    public ResponseEntity<HttpStatus> uploadPhoto(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                             @RequestPart("file") MultipartFile file,
                                             @AuthenticationPrincipal UserPrincipal principal) {
         petPhotoService.replacePhoto(petId, principal.id(), file);
@@ -402,8 +526,12 @@ public class PetController {
             @ApiResponse(responseCode = "200", description = "{url: presigned access url}"),
             @ApiResponse(responseCode = "404", description = "No photo or pet not owned by the caller")
     })
+
+
+
+
     @GetMapping("/{petId}/photo-url")
-    public Map<String, String> photoUrl(@PathVariable UUID petId,
+    public Map<String, String> photoUrl(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                         @AuthenticationPrincipal UserPrincipal principal) {
         return Map.of("url", petPhotoService.getPhotoAccessUrl(petId, principal.id()));
     }
@@ -414,9 +542,13 @@ public class PetController {
             @ApiResponse(responseCode = "200", description = "Image bytes"),
             @ApiResponse(responseCode = "404", description = "PET_PHOTO_NOT_FOUND or pet not owned by the caller")
     })
+
+
+
+
     @GetMapping("/{petId}/photo")
     ResponseEntity<org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody> getPhoto(
-            @PathVariable UUID petId,
+            @Parameter(description = "pet identifier") @PathVariable UUID petId,
             @AuthenticationPrincipal UserPrincipal principal) {
         PetPhotoService.PhotoContent photo = petPhotoService.getPhotoContent(petId, principal.id());
         org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
@@ -435,17 +567,29 @@ public class PetController {
             @ApiResponse(responseCode = "204", description = "Photo removed (or was absent)"),
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller")
     })
+
+
+
+
     @DeleteMapping("/{petId}/photo")
-    public ResponseEntity<HttpStatus> deletePhoto(@PathVariable UUID petId,
+    public ResponseEntity<HttpStatus> deletePhoto(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                             @AuthenticationPrincipal UserPrincipal principal) {
         petPhotoService.deletePhoto(petId, principal.id());
         return ResponseEntity.noContent().build();
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Successful operation"),
+            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Requested resource not found")
+    })
+
     @Operation(summary = "List breeds for a species", description = "Breed catalog used by breedId validation (a breed must match the pet's species).")
     @ApiResponse(responseCode = "200", description = "Breeds ordered by name")
     @GetMapping("/breeds")
-    public List<BreedResponse> breeds(@RequestParam PetSpecies species,
+    public List<BreedResponse> breeds(@Parameter(description = "species parameter") @RequestParam PetSpecies species,
                                       @AuthenticationPrincipal UserPrincipal principal) {
         return petService.listBreeds(species).stream().map(BreedResponse::from).toList();
     }

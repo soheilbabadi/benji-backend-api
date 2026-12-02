@@ -16,6 +16,7 @@ import social.benji.benji_backend_api.consultation.dto.ExpertProfileDto;
 import social.benji.benji_backend_api.consultation.service.ExpertProfileService;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Parameter;
 
 @RestController
 @RequestMapping("/api/expert-profiles")
@@ -31,6 +32,10 @@ public class ExpertProfileController {
             @ApiResponse(responseCode = "201", description = "پروفایل با موفقیت ایجاد شد"),
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<ExpertProfileDto> create(@Valid @RequestBody ExpertProfileDto expertProfileDto) {
@@ -43,11 +48,21 @@ public class ExpertProfileController {
             @ApiResponse(responseCode = "200", description = "پروفایل با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
     })
+
+
+
+
     @GetMapping("/{id}")
-    public ResponseEntity<ExpertProfileDto> findById(@PathVariable String id) {
+    public ResponseEntity<ExpertProfileDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching expert profile with id: {}", id);
         return ResponseEntity.ok(expertProfileService.findById(id));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت تمام پروفایل‌های متخصصان")
     @ApiResponse(responseCode = "200", description = "لیست پروفایل‌ها با موفقیت دریافت شد")
@@ -61,17 +76,33 @@ public class ExpertProfileController {
             @ApiResponse(responseCode = "200", description = "پروفایل با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
     })
+
+
+
+
     @GetMapping("/me")
     public ResponseEntity<ExpertProfileDto> findMine() {
         return ResponseEntity.ok(expertProfileService.findMine());
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت متخصصان بر اساس وضعیت تأیید")
     @ApiResponse(responseCode = "200", description = "لیست متخصصان با موفقیت دریافت شد")
     @GetMapping("/status/{verificationStatus}")
-    public ResponseEntity<List<ExpertProfileDto>> findByVerificationStatus(@PathVariable ExpertVerificationStatus verificationStatus) {
+    public ResponseEntity<List<ExpertProfileDto>> findByVerificationStatus(@Parameter(description = "شناسه مورد") @PathVariable ExpertVerificationStatus verificationStatus) {
         return ResponseEntity.ok(expertProfileService.findByVerificationStatus(verificationStatus));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت تمام متخصصان فعال")
     @ApiResponse(responseCode = "200", description = "لیست متخصصان فعال با موفقیت دریافت شد")
@@ -80,10 +111,16 @@ public class ExpertProfileController {
         return ResponseEntity.ok(expertProfileService.findAllActive());
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت متخصصان بر اساس تخصص")
     @ApiResponse(responseCode = "200", description = "لیست متخصصان با موفقیت دریافت شد")
     @GetMapping("/specialty/{specialty}")
-    public ResponseEntity<List<ExpertProfileDto>> findBySpecialty(@PathVariable String specialty) {
+    public ResponseEntity<List<ExpertProfileDto>> findBySpecialty(@Parameter(description = "شناسه مورد") @PathVariable String specialty) {
         return ResponseEntity.ok(expertProfileService.findBySpecialty(specialty));
     }
 
@@ -92,9 +129,13 @@ public class ExpertProfileController {
             @ApiResponse(responseCode = "200", description = "پروفایل با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
     })
+
+
+
+
     @PutMapping("/{id}")
     public ResponseEntity<ExpertProfileDto> update(
-            @PathVariable String id,
+            @Parameter(description = "شناسه مورد") @PathVariable String id,
             @Valid @RequestBody ExpertProfileDto expertProfileDto) {
         log.info("Updating expert profile with id: {}", id);
         expertProfileDto.setId(id);
@@ -106,12 +147,16 @@ public class ExpertProfileController {
             @ApiResponse(responseCode = "200", description = "فیلدهای مدیریتی با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
     })
+
+
+
+
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/admin")
     public ResponseEntity<ExpertProfileDto> updateAdminFields(
-            @PathVariable String id,
-            @RequestParam(required = false) ExpertVerificationStatus verificationStatus,
-            @RequestParam(required = false) Boolean active) {
+            @Parameter(description = "شناسه مورد") @PathVariable String id,
+            @Parameter(description = "پارامتر verificationStatus") @RequestParam(required = false) ExpertVerificationStatus verificationStatus,
+            @Parameter(description = "پارامتر param") @RequestParam(required = false) Boolean active) {
         log.info("Updating admin expert profile fields with id: {}", id);
         return ResponseEntity.ok(expertProfileService.updateAdminFields(id, verificationStatus, active));
     }
@@ -121,9 +166,13 @@ public class ExpertProfileController {
             @ApiResponse(responseCode = "204", description = "پروفایل با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
     })
+
+
+
+
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
+    public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Deleting expert profile with id: {}", id);
         expertProfileService.deleteById(id);
         return ResponseEntity.noContent().build();

@@ -16,6 +16,7 @@ import social.benji.benji_backend_api.consultation.dto.ConsultationPaymentDto;
 import social.benji.benji_backend_api.consultation.service.ConsultationPaymentService;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Parameter;
 
 @RestController
 @RequestMapping("/api/consultation-payments")
@@ -31,6 +32,10 @@ public class ConsultationPaymentController {
             @ApiResponse(responseCode = "201", description = "پرداخت با موفقیت ثبت شد"),
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<ConsultationPaymentDto> create(@Valid @RequestBody ConsultationPaymentDto paymentDto) {
@@ -43,11 +48,21 @@ public class ConsultationPaymentController {
             @ApiResponse(responseCode = "200", description = "پرداخت با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پرداخت یافت نشد")
     })
+
+
+
+
     @GetMapping("/{id}")
-    public ResponseEntity<ConsultationPaymentDto> findById(@PathVariable String id) {
+    public ResponseEntity<ConsultationPaymentDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching payment with id: {}", id);
         return ResponseEntity.ok(consultationPaymentService.findById(id));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت تمام پرداخت‌ها")
     @ApiResponse(responseCode = "200", description = "لیست پرداخت‌ها با موفقیت دریافت شد")
@@ -61,8 +76,12 @@ public class ConsultationPaymentController {
             @ApiResponse(responseCode = "200", description = "پرداخت با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پرداختی برای این مشاوره یافت نشد")
     })
+
+
+
+
     @GetMapping("/consultation/{consultationId}")
-    public ResponseEntity<ConsultationPaymentDto> findByConsultationId(@PathVariable String consultationId) {
+    public ResponseEntity<ConsultationPaymentDto> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationPaymentService.findByConsultationId(consultationId));
     }
 
@@ -71,8 +90,12 @@ public class ConsultationPaymentController {
             @ApiResponse(responseCode = "200", description = "پرداخت با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پرداخت یافت نشد")
     })
+
+
+
+
     @GetMapping("/provider/{providerPaymentId}")
-    public ResponseEntity<ConsultationPaymentDto> findByProviderPaymentId(@PathVariable String providerPaymentId) {
+    public ResponseEntity<ConsultationPaymentDto> findByProviderPaymentId(@Parameter(description = "شناسه مورد") @PathVariable String providerPaymentId) {
         return ResponseEntity.ok(consultationPaymentService.findByProviderPaymentId(providerPaymentId));
     }
 
@@ -81,15 +104,25 @@ public class ConsultationPaymentController {
             @ApiResponse(responseCode = "200", description = "پرداخت با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پرداخت یافت نشد")
     })
+
+
+
+
     @GetMapping("/idempotency/{idempotencyKey}")
-    public ResponseEntity<ConsultationPaymentDto> findByIdempotencyKey(@PathVariable String idempotencyKey) {
+    public ResponseEntity<ConsultationPaymentDto> findByIdempotencyKey(@Parameter(description = "شناسه مورد") @PathVariable String idempotencyKey) {
         return ResponseEntity.ok(consultationPaymentService.findByIdempotencyKey(idempotencyKey));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت پرداخت‌ها بر اساس وضعیت")
     @ApiResponse(responseCode = "200", description = "لیست پرداخت‌ها با موفقیت دریافت شد")
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<ConsultationPaymentDto>> findByStatus(@PathVariable PaymentStatus status) {
+    public ResponseEntity<List<ConsultationPaymentDto>> findByStatus(@Parameter(description = "شناسه مورد") @PathVariable PaymentStatus status) {
         return ResponseEntity.ok(consultationPaymentService.findByStatus(status));
     }
 
@@ -98,10 +131,14 @@ public class ConsultationPaymentController {
             @ApiResponse(responseCode = "200", description = "پرداخت با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "پرداخت یافت نشد")
     })
+
+
+
+
     @PreAuthorize("hasRole(\'ADMIN\')")
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationPaymentDto> update(
-            @PathVariable String id,
+            @Parameter(description = "شناسه مورد") @PathVariable String id,
             @Valid @RequestBody ConsultationPaymentDto paymentDto) {
         log.info("Updating payment with id: {}", id);
         paymentDto.setId(id);
@@ -113,9 +150,13 @@ public class ConsultationPaymentController {
             @ApiResponse(responseCode = "204", description = "پرداخت با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "پرداخت یافت نشد")
     })
+
+
+
+
     @PreAuthorize("hasRole(\'ADMIN\')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
+    public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Deleting payment with id: {}", id);
         consultationPaymentService.deleteById(id);
         return ResponseEntity.noContent().build();

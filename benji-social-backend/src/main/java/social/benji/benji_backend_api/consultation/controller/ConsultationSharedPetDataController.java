@@ -16,6 +16,7 @@ import social.benji.benji_backend_api.consultation.dto.ConsultationSharedPetData
 import social.benji.benji_backend_api.consultation.service.ConsultationSharedPetDataService;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Parameter;
 
 @RestController
 @RequestMapping("/api/consultation-shared-pet-data")
@@ -31,6 +32,10 @@ public class ConsultationSharedPetDataController {
             @ApiResponse(responseCode = "201", description = "داده با موفقیت ثبت شد"),
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
     })
+
+
+
+
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<ConsultationSharedPetDataDto> create(@Valid @RequestBody ConsultationSharedPetDataDto sharedPetDataDto) {
@@ -43,11 +48,21 @@ public class ConsultationSharedPetDataController {
             @ApiResponse(responseCode = "200", description = "داده با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "داده یافت نشد")
     })
+
+
+
+
     @GetMapping("/{id}")
-    public ResponseEntity<ConsultationSharedPetDataDto> findById(@PathVariable String id) {
+    public ResponseEntity<ConsultationSharedPetDataDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching shared pet data with id: {}", id);
         return ResponseEntity.ok(consultationSharedPetDataService.findById(id));
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
 
     @Operation(summary = "دریافت تمام داده‌های حیوان خانگی اشتراک‌گذاری‌شده")
     @ApiResponse(responseCode = "200", description = "لیست داده‌ها با موفقیت دریافت شد")
@@ -56,10 +71,16 @@ public class ConsultationSharedPetDataController {
         return ResponseEntity.ok(consultationSharedPetDataService.findAll());
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
+            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
+            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
+    })
+
     @Operation(summary = "دریافت داده‌های حیوان خانگی بر اساس شناسه مشاوره")
     @ApiResponse(responseCode = "200", description = "لیست داده‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}")
-    public ResponseEntity<List<ConsultationSharedPetDataDto>> findByConsultationId(@PathVariable String consultationId) {
+    public ResponseEntity<List<ConsultationSharedPetDataDto>> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationSharedPetDataService.findByConsultationId(consultationId));
     }
 
@@ -68,10 +89,14 @@ public class ConsultationSharedPetDataController {
             @ApiResponse(responseCode = "200", description = "داده با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "داده یافت نشد")
     })
+
+
+
+
     @GetMapping("/consultation/{consultationId}/type/{dataType}")
     public ResponseEntity<ConsultationSharedPetDataDto> findByConsultationIdAndDataType(
-            @PathVariable String consultationId,
-            @PathVariable PetDataType dataType) {
+            @Parameter(description = "شناسه consultation") @PathVariable String consultationId,
+            @Parameter(description = "شناسه مورد") @PathVariable PetDataType dataType) {
         return ResponseEntity.ok(consultationSharedPetDataService.findByConsultationIdAndDataType(consultationId, dataType));
     }
 
@@ -80,9 +105,13 @@ public class ConsultationSharedPetDataController {
             @ApiResponse(responseCode = "200", description = "داده با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "داده یافت نشد")
     })
+
+
+
+
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationSharedPetDataDto> update(
-            @PathVariable String id,
+            @Parameter(description = "شناسه مورد") @PathVariable String id,
             @Valid @RequestBody ConsultationSharedPetDataDto sharedPetDataDto) {
         log.info("Updating shared pet data with id: {}", id);
         sharedPetDataDto.setId(id);
@@ -94,8 +123,12 @@ public class ConsultationSharedPetDataController {
             @ApiResponse(responseCode = "204", description = "داده با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "داده یافت نشد")
     })
+
+
+
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
+    public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Deleting shared pet data with id: {}", id);
         consultationSharedPetDataService.deleteById(id);
         return ResponseEntity.noContent().build();
