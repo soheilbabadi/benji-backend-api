@@ -33,7 +33,7 @@ public class ConsultationMessageServiceImpl implements ConsultationMessageServic
         message.setSenderId(callerId);
         if (callerId.equals(consultation.getOwnerId())) {
             message.setSenderRole("OWNER");
-        } else if (callerId.equals(consultation.getAssignedExpertId())) {
+        } else if (authorization.isAssignedExpert(consultation, java.util.UUID.fromString(callerId))) {
             message.setSenderRole("EXPERT");
         } else {
             message.setSenderRole("SYSTEM");
@@ -67,9 +67,11 @@ public class ConsultationMessageServiceImpl implements ConsultationMessageServic
     }
 
     @Override
-    public List<ConsultationMessageDto> findByConsultationIdAndSenderId(String consultationId, String senderId) {
+    public List<ConsultationMessageDto> findByConsultationIdAndCurrentSender(String consultationId) {
         authorization.requireParticipant(consultationId);
-        return consultationMessageRepository.findByConsultationIdAndSenderId(consultationId, senderId).stream().map(consultationMessageMapper::toDto).toList();
+        return consultationMessageRepository.findByConsultationIdAndSenderId(consultationId, authorization.callerId()).stream()
+                .map(consultationMessageMapper::toDto)
+                .toList();
     }
 
     @Override

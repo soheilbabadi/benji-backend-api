@@ -10,10 +10,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ConsultationStatus;
+import social.benji.benji_backend_api.consultation.dto.AppendConsultationToPetLifeRecordRequest;
 import social.benji.benji_backend_api.consultation.dto.ConsultationDto;
 import social.benji.benji_backend_api.consultation.service.ConsultationService;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.EntryResponse;
+import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 import java.util.List;
 
@@ -56,18 +60,18 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.findAll());
     }
 
-    @Operation(summary = "دریافت مشاوره‌ها بر اساس شناسه صاحب حیوان")
+    @Operation(summary = "دریافت مشاوره‌های من به‌عنوان صاحب حیوان")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
-    @GetMapping("/owner/{ownerId}")
-    public ResponseEntity<List<ConsultationDto>> findByOwnerId(@PathVariable String ownerId) {
-        return ResponseEntity.ok(consultationService.findByOwnerId(ownerId));
+    @GetMapping("/owner/me")
+    public ResponseEntity<List<ConsultationDto>> findMyOwnerConsultations() {
+        return ResponseEntity.ok(consultationService.findMyOwnerConsultations());
     }
 
-    @Operation(summary = "دریافت مشاوره‌ها بر اساس شناسه متخصص")
+    @Operation(summary = "دریافت مشاوره‌های من به‌عنوان متخصص")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
-    @GetMapping("/expert/{expertId}")
-    public ResponseEntity<List<ConsultationDto>> findByAssignedExpertId(@PathVariable String expertId) {
-        return ResponseEntity.ok(consultationService.findByAssignedExpertId(expertId));
+    @GetMapping("/expert/me")
+    public ResponseEntity<List<ConsultationDto>> findMyAssignedExpertConsultations() {
+        return ResponseEntity.ok(consultationService.findMyAssignedExpertConsultations());
     }
 
     @Operation(summary = "دریافت مشاوره‌ها بر اساس وضعیت")
@@ -77,13 +81,26 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.findByStatus(status));
     }
 
-    @Operation(summary = "دریافت مشاوره‌ها بر اساس شناسه صاحب حیوان و وضعیت")
-    @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
-    @GetMapping("/owner/{ownerId}/status/{status}")
-    public ResponseEntity<List<ConsultationDto>> findByOwnerIdAndStatus(
-            @PathVariable String ownerId,
-            @PathVariable ConsultationStatus status) {
-        return ResponseEntity.ok(consultationService.findByOwnerIdAndStatus(ownerId, status));
+    @Operation(summary = "افزودن نتیجه مشاوره به پرونده سلامت حیوان")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "نتیجه مشاوره با موفقیت به پرونده سلامت اضافه شد"),
+            @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است"),
+            @ApiResponse(responseCode = "403", description = "فقط صاحب مشاوره مجاز است"),
+            @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
+    })
+    @PreAuthorize("isAuthenticated()")
+    @PostMapping("/{publicId}/append-to-pet-life-record")
+    public ResponseEntity<EntryResponse> appendToPetLifeRecord(
+            @PathVariable String publicId,
+            @Valid @RequestBody AppendConsultationToPetLifeRecordRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null || principal.id() == null) {
+            throw new social.benji.benji_backend_api.exception.BenjiCustomException.ResourceUnauthorizedException(
+                    "Authentication is required");
+        }
+        log.info("Appending consultation {} answer to pet life record", publicId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                consultationService.appendToPetLifeRecord(publicId, request, principal.id().toString()));
     }
 
     @Operation(summary = "به‌روزرسانی مشاوره")

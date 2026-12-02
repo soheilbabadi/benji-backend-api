@@ -62,12 +62,12 @@ public class ExpertProfileServiceImpl implements ExpertProfileService {
     }
 
     @Override
-    public ExpertProfileDto findByUserId(String userId) {
-        authorization.requireOwnerOrAdminForUserId(userId);
-        UUID parsedUserId = parseUuid(userId, "User ID is not a valid UUID");
+    public ExpertProfileDto findMine() {
+        UUID parsedUserId = parseUuid(authorization.callerId(), "Authenticated user ID is not a valid UUID");
         return expertProfileJpaRepository.findByUserId(parsedUserId)
                 .map(this::toDto)
-                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("ExpertProfile not found for userId: " + userId));
+                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException(
+                        "ExpertProfile not found for authenticated user"));
     }
 
     @Override
@@ -105,10 +105,22 @@ public class ExpertProfileServiceImpl implements ExpertProfileService {
         if (expertProfileDto.getSpecialties() != null) {
             existing.setSpecialties(resolveSpecialties(expertProfileDto.getSpecialties()));
         }
-        if (authorization.isAdmin()) {
-            if (expertProfileDto.getVerificationStatus() != null) {
-                existing.setVerificationStatus(expertProfileDto.getVerificationStatus());
-            }
+        existing.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        ExpertProfileDto dto = toDto(expertProfileJpaRepository.save(existing));
+        dto.setUserId(null);
+        return dto;
+    }
+
+    @Override
+    public ExpertProfileDto updateAdminFields(String id, ExpertVerificationStatus verificationStatus, Boolean active) {
+        UUID profileId = parseUuid(id, "Expert profile ID is not a valid UUID");
+        ExpertProfileEntity existing = expertProfileJpaRepository.findById(profileId)
+                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("ExpertProfile not found"));
+        if (verificationStatus != null) {
+            existing.setVerificationStatus(verificationStatus);
+        }
+        if (active != null) {
+            existing.setActive(active);
         }
         existing.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
         ExpertProfileDto dto = toDto(expertProfileJpaRepository.save(existing));

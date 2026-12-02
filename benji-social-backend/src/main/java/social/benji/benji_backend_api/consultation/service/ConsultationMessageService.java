@@ -14,7 +14,7 @@ public interface ConsultationMessageService {
 
     List<ConsultationMessageDto> findByConsultationId(String consultationId);
 
-    List<ConsultationMessageDto> findByConsultationIdAndSenderId(String consultationId, String senderId);
+    List<ConsultationMessageDto> findByConsultationIdAndCurrentSender(String consultationId);
 
     ConsultationMessageDto update(ConsultationMessageDto messageDto);
 

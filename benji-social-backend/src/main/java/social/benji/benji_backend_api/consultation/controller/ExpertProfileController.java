@@ -56,14 +56,14 @@ public class ExpertProfileController {
         return ResponseEntity.ok(expertProfileService.findAll());
     }
 
-    @Operation(summary = "دریافت پروفایل متخصص بر اساس شناسه کاربری")
+    @Operation(summary = "دریافت پروفایل متخصص من")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "پروفایل با موفقیت دریافت شد"),
             @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
     })
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<ExpertProfileDto> findByUserId(@PathVariable String userId) {
-        return ResponseEntity.ok(expertProfileService.findByUserId(userId));
+    @GetMapping("/me")
+    public ResponseEntity<ExpertProfileDto> findMine() {
+        return ResponseEntity.ok(expertProfileService.findMine());
     }
 
     @Operation(summary = "دریافت متخصصان بر اساس وضعیت تأیید")
@@ -101,11 +101,27 @@ public class ExpertProfileController {
         return ResponseEntity.ok(expertProfileService.update(expertProfileDto));
     }
 
+    @Operation(summary = "به‌روزرسانی فیلدهای مدیریتی پروفایل متخصص")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "فیلدهای مدیریتی با موفقیت به‌روزرسانی شد"),
+            @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
+    })
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{id}/admin")
+    public ResponseEntity<ExpertProfileDto> updateAdminFields(
+            @PathVariable String id,
+            @RequestParam(required = false) ExpertVerificationStatus verificationStatus,
+            @RequestParam(required = false) Boolean active) {
+        log.info("Updating admin expert profile fields with id: {}", id);
+        return ResponseEntity.ok(expertProfileService.updateAdminFields(id, verificationStatus, active));
+    }
+
     @Operation(summary = "حذف پروفایل متخصص بر اساس شناسه")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "پروفایل با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "پروفایل یافت نشد")
     })
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
         log.info("Deleting expert profile with id: {}", id);

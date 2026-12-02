@@ -16,7 +16,7 @@ import social.benji.benji_backend_api.pet.domain.exception.PetException;
  * interferes with other modules' exception handling.
  */
 @Slf4j
-@RestControllerAdvice(assignableTypes = {PetController.class, PetLifeRecordController.class})
+@RestControllerAdvice(assignableTypes = {PetController.class})
 class PetExceptionHandlerAdvice {
 
     record ApiError(String code, String message, Instant timestamp) {

@@ -6,6 +6,7 @@ import social.benji.benji_backend_api.lostfound.domain.AdvertisementType;
 import social.benji.benji_backend_api.lostfound.domain.LostFoundAdvertisementEntity;
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementStatus;
 import social.benji.benji_backend_api.lostfound.repository.LostFoundAdvertisementRepository;
+import social.benji.benji_backend_api.lostfound.repository.PaymentSucceededProcessingRepository;
 import social.benji.benji_backend_api.payment.application.event.PaymentSucceededEvent;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 
@@ -22,6 +23,8 @@ class LostFoundActivationServiceTest {
         LostFoundAdvertisementRepository advertisements =
                 mock(LostFoundAdvertisementRepository.class);
         LostPaymentEventValidator validator = mock(LostPaymentEventValidator.class);
+        PaymentSucceededProcessingRepository processingRepository =
+                mock(PaymentSucceededProcessingRepository.class);
         UUID advertisementId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         LostFoundAdvertisementEntity advertisement = LostFoundAdvertisementEntity.builder()
@@ -33,10 +36,13 @@ class LostFoundActivationServiceTest {
         PaymentSucceededEvent event = new PaymentSucceededEvent(
                 UUID.randomUUID(), ownerId, PaidServiceType.LOST_PET_ADVERTISEMENT,
                 advertisementId, 10_000L, "IRR", "gateway-ref");
-        when(advertisements.findByPublicId(advertisementId))
+        when(advertisements.findByPublicIdForUpdate(advertisementId))
                 .thenReturn(Optional.of(advertisement));
+        when(processingRepository.existsById(event.transactionId())).thenReturn(false);
+        when(processingRepository.saveAndFlush(org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        new LostFoundActivationService(advertisements, validator)
+        new LostFoundActivationService(advertisements, validator, processingRepository)
                 .onPaymentSucceeded(event);
 
         verify(validator).validate(event, advertisementId, ownerId);

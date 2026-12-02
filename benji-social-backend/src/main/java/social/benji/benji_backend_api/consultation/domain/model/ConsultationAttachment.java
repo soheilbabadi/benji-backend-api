@@ -27,6 +27,7 @@ public class ConsultationAttachment {
     private String contentType;
     private long fileSize;
     private String storageKey; // Path/key in external storage
+    private String bucket;
     private String uploadedBy;
     private Instant createdAt;
 }

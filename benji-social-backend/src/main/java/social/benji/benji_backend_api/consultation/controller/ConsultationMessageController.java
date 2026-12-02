@@ -62,13 +62,12 @@ public class ConsultationMessageController {
         return ResponseEntity.ok(consultationMessageService.findByConsultationId(consultationId));
     }
 
-    @Operation(summary = "دریافت پیام‌های یک مشاوره از یک فرستنده خاص")
+    @Operation(summary = "دریافت پیام‌های من در یک مشاوره")
     @ApiResponse(responseCode = "200", description = "لیست پیام‌ها با موفقیت دریافت شد")
-    @GetMapping("/consultation/{consultationId}/sender/{senderId}")
-    public ResponseEntity<List<ConsultationMessageDto>> findByConsultationIdAndSenderId(
-            @PathVariable String consultationId,
-            @PathVariable String senderId) {
-        return ResponseEntity.ok(consultationMessageService.findByConsultationIdAndSenderId(consultationId, senderId));
+    @GetMapping("/consultation/{consultationId}/me")
+    public ResponseEntity<List<ConsultationMessageDto>> findMyMessagesByConsultationId(
+            @PathVariable String consultationId) {
+        return ResponseEntity.ok(consultationMessageService.findByConsultationIdAndCurrentSender(consultationId));
     }
 
     @Operation(summary = "به‌روزرسانی پیام")

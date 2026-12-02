@@ -1,7 +1,9 @@
 package social.benji.benji_backend_api.consultation.service;
 
 import social.benji.benji_backend_api.consultation.domain.valueobject.ConsultationStatus;
+import social.benji.benji_backend_api.consultation.dto.AppendConsultationToPetLifeRecordRequest;
 import social.benji.benji_backend_api.consultation.dto.ConsultationDto;
+import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.EntryResponse;
 
 import java.util.List;
 
@@ -13,15 +15,18 @@ public interface ConsultationService {
 
     List<ConsultationDto> findAll();
 
-    List<ConsultationDto> findByOwnerId(String ownerId);
+    List<ConsultationDto> findMyOwnerConsultations();
 
-    List<ConsultationDto> findByAssignedExpertId(String expertId);
+    List<ConsultationDto> findMyAssignedExpertConsultations();
 
     List<ConsultationDto> findByStatus(ConsultationStatus status);
 
-    List<ConsultationDto> findByOwnerIdAndStatus(String ownerId, ConsultationStatus status);
-
     ConsultationDto update(ConsultationDto consultationDto);
+
+    EntryResponse appendToPetLifeRecord(
+            String consultationPublicId,
+            AppendConsultationToPetLifeRecordRequest request,
+            String callerId);
 
     void deleteById(String id);
 }

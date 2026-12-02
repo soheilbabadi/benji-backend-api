@@ -4,15 +4,20 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 import social.benji.benji_backend_api.consultation.dto.ConsultationAttachmentDto;
+import social.benji.benji_backend_api.consultation.dto.ConsultationAttachmentDownloadDto;
 import social.benji.benji_backend_api.consultation.service.ConsultationAttachmentService;
+import social.benji.benji_backend_api.exception.BenjiCustomException;
+import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 import java.util.List;
 
@@ -31,10 +36,31 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
     })
     @PreAuthorize("isAuthenticated()")
-    @PostMapping
-    public ResponseEntity<ConsultationAttachmentDto> create(@Valid @RequestBody ConsultationAttachmentDto attachmentDto) {
-        log.info("Creating consultation attachment");
-        return ResponseEntity.status(HttpStatus.CREATED).body(consultationAttachmentService.create(attachmentDto));
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ConsultationAttachmentDto> upload(@RequestParam String consultationId,
+                                                            @RequestPart("file") MultipartFile file,
+                                                            @RequestParam(required = false) String description,
+                                                            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal == null || principal.id() == null) {
+            throw new BenjiCustomException.ResourceUnauthorizedException("Authentication is required");
+        }
+        log.info("Uploading consultation attachment for consultationPublicId={}", consultationId);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(consultationAttachmentService.upload(
+                        consultationId,
+                        file,
+                        principal.id().toString()));
+    }
+
+    @Operation(summary = "ایجاد لینک دانلود کوتاه‌مدت برای پیوست")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "لینک با موفقیت ایجاد شد"),
+            @ApiResponse(responseCode = "404", description = "پیوست یافت نشد")
+    })
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/{id}/download")
+    public ResponseEntity<ConsultationAttachmentDownloadDto> download(@PathVariable String id) {
+        return ResponseEntity.ok(consultationAttachmentService.download(id));
     }
 
     @Operation(summary = "دریافت پیوست بر اساس شناسه")
@@ -62,11 +88,11 @@ public class ConsultationAttachmentController {
         return ResponseEntity.ok(consultationAttachmentService.findByConsultationId(consultationId));
     }
 
-    @Operation(summary = "دریافت پیوست‌ها بر اساس آپلودکننده")
+    @Operation(summary = "دریافت پیوست‌های آپلودشده توسط من")
     @ApiResponse(responseCode = "200", description = "لیست پیوست‌ها با موفقیت دریافت شد")
-    @GetMapping("/uploader/{uploadedBy}")
-    public ResponseEntity<List<ConsultationAttachmentDto>> findByUploadedBy(@PathVariable String uploadedBy) {
-        return ResponseEntity.ok(consultationAttachmentService.findByUploadedBy(uploadedBy));
+    @GetMapping("/me")
+    public ResponseEntity<List<ConsultationAttachmentDto>> findMyUploads() {
+        return ResponseEntity.ok(consultationAttachmentService.findMyUploads());
     }
 
     @Operation(summary = "به‌روزرسانی پیوست")
@@ -74,11 +100,11 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "200", description = "پیوست با موفقیت به‌روزرسانی شد"),
             @ApiResponse(responseCode = "404", description = "پیوست یافت نشد")
     })
-    @PreAuthorize("hasRole(\'ADMIN\')")
+    // Authorization is enforced in ConsultationAttachmentServiceImpl (uploader or admin).
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationAttachmentDto> update(
             @PathVariable String id,
-            @Valid @RequestBody ConsultationAttachmentDto attachmentDto) {
+            @RequestBody ConsultationAttachmentDto attachmentDto) {
         log.info("Updating attachment with id: {}", id);
         attachmentDto.setId(id);
         return ResponseEntity.ok(consultationAttachmentService.update(attachmentDto));
@@ -89,7 +115,7 @@ public class ConsultationAttachmentController {
             @ApiResponse(responseCode = "204", description = "پیوست با موفقیت حذف شد"),
             @ApiResponse(responseCode = "404", description = "پیوست یافت نشد")
     })
-    @PreAuthorize("hasRole(\'ADMIN\')")
+    // Authorization is enforced in ConsultationAttachmentServiceImpl (uploader or admin).
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteById(@PathVariable String id) {
         log.info("Deleting attachment with id: {}", id);

@@ -35,10 +35,6 @@ public class ConsultationAnswerServiceImpl implements ConsultationAnswerService 
         String callerId = authorization.callerId();
         social.benji.benji_backend_api.consultation.domain.model.Consultation consultation =
                 authorization.requireAssignedExpert(answerDto.getConsultationId());
-        if (!callerId.equals(consultation.getAssignedExpertId())) {
-            throw new BenjiCustomException.ResourceForbiddenException(
-                    "Only the assigned expert can submit an answer");
-        }
         UUID callerUuid;
         try {
             callerUuid = UUID.fromString(callerId);
@@ -78,12 +74,9 @@ public class ConsultationAnswerServiceImpl implements ConsultationAnswerService 
     }
 
     @Override
-    public ConsultationAnswerDto findByExpertId(String expertId) {
+    public ConsultationAnswerDto findMine() {
+        String expertId = authorization.callerId();
         if (!authorization.isAdmin()) {
-            if (!authorization.callerId().equals(expertId)) {
-                throw new BenjiCustomException.ResourceForbiddenException(
-                        "Only the expert or an administrator can query these answers");
-            }
             UUID expertUuid;
             try {
                 expertUuid = UUID.fromString(expertId);

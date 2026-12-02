@@ -33,6 +33,7 @@ public class ConsultationDto {
     private ConsultationStatus status;
     private BigDecimal price;
     private boolean emergencyDisclaimerAccepted;
+    /** ExpertProfileEntity.id (Postgres UUID, stored as String). NOT the expert's userId. */
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String assignedExpertId;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
