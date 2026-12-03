@@ -1,16 +1,17 @@
 spring:
   application:
     name: benji-backend-api
+    port: 8080
 
   datasource:
     url: jdbc:postgresql://localhost:5432/benji_db
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    username: ${DB_USERNAME:admin}
+    password: ${DB_PASSWORD:admin}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: validate  # Changed to validate since we use Liquibase
+      ddl-auto: create  # Changed to validate since we use Liquibase
     show-sql: true
     properties:
       hibernate:
@@ -24,7 +25,7 @@ spring:
     database-change-log-table: Z_LIQ_CHANGELOG
     database-change-log-lock-table: Z_LIQ_CHANGELOG_LOCK
     change-log: classpath:config/liquibase/master.xml
-    enabled: true
+    enabled: false
     contexts: ${spring.profiles.active:dev}
     clear-checksums: true
     drop-first: false
