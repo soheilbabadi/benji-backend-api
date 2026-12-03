@@ -4,6 +4,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import social.benji.benji_backend_api.usermanagement.domain.User;
+import social.benji.benji_backend_api.usermanagement.model.LegacyUser;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 @Component
@@ -25,6 +26,9 @@ public class SpringAuthenticatedUserIdResolver implements AuthenticatedUserIdRes
         if (principal instanceof User user) {
             return requireInternalId(user.getId() == null ? null : user.getId().toString(),
                     "Authenticated User");
+        }
+        if (principal instanceof LegacyUser user) {
+            return requireInternalId(user.getId(), "Authenticated LegacyUser");
         }
 
         throw new IllegalStateException("Unsupported authenticated principal");

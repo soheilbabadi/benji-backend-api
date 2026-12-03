@@ -5,6 +5,7 @@ import social.benji.benji_backend_api.lostfound.application.payment.LostPaymentE
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementType;
 import social.benji.benji_backend_api.lostfound.domain.LostFoundAdvertisementEntity;
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementStatus;
+import social.benji.benji_backend_api.lostfound.domain.lifecycle.LostAdvertisementLifecycle;
 import social.benji.benji_backend_api.lostfound.repository.LostFoundAdvertisementRepository;
 import social.benji.benji_backend_api.lostfound.repository.PaymentSucceededProcessingRepository;
 import social.benji.benji_backend_api.payment.application.event.PaymentSucceededEvent;
@@ -31,6 +32,7 @@ class LostFoundActivationServiceTest {
                 .publicId(advertisementId)
                 .advertisementType(AdvertisementType.LOST)
                 .status(AdvertisementStatus.PAYMENT_PENDING)
+                .lostLifecycleStatus(LostAdvertisementLifecycle.PAYMENT_PENDING)
                 .userId(ownerId)
                 .build();
         PaymentSucceededEvent event = new PaymentSucceededEvent(
