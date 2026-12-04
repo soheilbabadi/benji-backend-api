@@ -5,7 +5,7 @@ import java.time.Duration;
 
 /**
  * Vendor-neutral object storage port. Business modules depend only on this
- * interface; the MinIO SDK stays isolated in {@link MinioObjectStorage}.
+ * interface; the S3 SDK stays isolated in {@link S3ObjectStorage}.
  */
 public interface ObjectStorage {
 

@@ -14,7 +14,7 @@ import social.benji.benji_backend_api.consultation.service.ConsultationAttachmen
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
 import social.benji.benji_backend_api.consultation.domain.model.ConsultationAttachment;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 
 import java.io.ByteArrayInputStream;
@@ -44,7 +44,7 @@ public class ConsultationAttachmentServiceImpl implements ConsultationAttachment
     private final ConsultationAuthorizationService authorization;
     private final ConsultationRepository consultationRepository;
     private final ObjectStorage objectStorage;
-    private final MinioProperties minioProperties;
+    private final ObjectStorageProperties storageProperties;
 
     @Override
     public ConsultationAttachmentDto upload(String consultationId, MultipartFile file, String callerId) {
@@ -79,7 +79,7 @@ public class ConsultationAttachmentServiceImpl implements ConsultationAttachment
         String extension = extensionFor(contentType);
         String objectKey = "consultations/" + consultationId + "/attachments/" + UUID.randomUUID() + "." + extension;
         objectStorage.put(
-                minioProperties.bucketName(),
+                storageProperties.bucketName(),
                 objectKey,
                 new ByteArrayInputStream(bytes),
                 bytes.length,
@@ -91,7 +91,7 @@ public class ConsultationAttachmentServiceImpl implements ConsultationAttachment
                 .contentType(contentType)
                 .fileSize(bytes.length)
                 .storageKey(objectKey)
-                .bucket(minioProperties.bucketName())
+                .bucket(storageProperties.bucketName())
                 .uploadedBy(callerId)
                 .createdAt(Instant.now())
                 .build();
@@ -99,7 +99,7 @@ public class ConsultationAttachmentServiceImpl implements ConsultationAttachment
             return consultationAttachmentMapper.toDto(consultationAttachmentRepository.save(attachment));
         } catch (RuntimeException e) {
             try {
-                objectStorage.delete(minioProperties.bucketName(), objectKey);
+                objectStorage.delete(storageProperties.bucketName(), objectKey);
             } catch (RuntimeException cleanupFailure) {
                 log.warn("Failed to cleanup orphaned consultation attachment object {}", objectKey, cleanupFailure);
             }
@@ -126,7 +126,7 @@ public class ConsultationAttachmentServiceImpl implements ConsultationAttachment
 
         String bucket = attachment.getBucket();
         if (bucket == null || bucket.isBlank()) {
-            bucket = minioProperties.bucketName();
+            bucket = storageProperties.bucketName();
         }
         String url = objectStorage.presignedGetUrl(
                 bucket,
@@ -197,7 +197,7 @@ public class ConsultationAttachmentServiceImpl implements ConsultationAttachment
         }
         String bucket = existing.getBucket();
         if (bucket == null || bucket.isBlank()) {
-            bucket = minioProperties.bucketName();
+            bucket = storageProperties.bucketName();
         }
         try {
             objectStorage.delete(bucket, existing.getStorageKey());

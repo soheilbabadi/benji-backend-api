@@ -8,7 +8,7 @@ import social.benji.benji_backend_api.lostfound.domain.AdvertisementImageEntity;
 import social.benji.benji_backend_api.lostfound.domain.LostFoundAdvertisementEntity;
 import social.benji.benji_backend_api.lostfound.repository.AdvertisementImageRepository;
 import social.benji.benji_backend_api.lostfound.repository.LostFoundAdvertisementRepository;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 
 import java.io.ByteArrayInputStream;
@@ -17,10 +17,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Image handling: binaries go to MinIO through the SHARED ObjectStorage port only; PostgreSQL
+ * Image handling: binaries go to object storage through the SHARED ObjectStorage port only; PostgreSQL
  * stores metadata + backend-generated keys. Public delivery uses short-lived presigned GET URLs
  * (bucket stays private). Compensation: if the DB insert fails after upload, the object is
- * deleted best-effort; if MinIO delete fails on removal, the metadata row is still removed and
+ * deleted best-effort; if object delete fails on removal, the metadata row is still removed and
  * the orphaned key is logged for a cleanup sweep.
  */
 @Service
@@ -34,16 +34,16 @@ public class AdvertisementImageService {
     private final AdvertisementImageRepository images;
     private final LostFoundAdvertisementRepository advertisements;
     private final ObjectStorage storage;
-    private final MinioProperties minio;
+    private final ObjectStorageProperties storageProperties;
 
     public AdvertisementImageService(AdvertisementImageRepository images,
                                     LostFoundAdvertisementRepository advertisements,
                                     ObjectStorage storage,
-                                    MinioProperties minio) {
+                                    ObjectStorageProperties storageProperties) {
         this.images = images;
         this.advertisements = advertisements;
         this.storage = storage;
-        this.minio = minio;
+        this.storageProperties = storageProperties;
     }
 
     @Transactional
@@ -65,7 +65,7 @@ public class AdvertisementImageService {
         // Backend-generated key — the client filename is never used.
         String key = AdvertisementImageEntity.objectKeyFor(publicAdId, imageId, ext);
         try {
-            storage.put(minio.bucketName(), key, new ByteArrayInputStream(bytes),
+            storage.put(storageProperties.bucketName(), key, new ByteArrayInputStream(bytes),
                     bytes.length, detectedMime(bytes));
         } catch (RuntimeException e) {
             throw new BenjiCustomException.ApplicationServerException("Image storage unavailable: " + e.getMessage());
@@ -77,7 +77,7 @@ public class AdvertisementImageService {
                     .sortOrder((int) count).build();
             return images.save(meta);
         } catch (RuntimeException e) {
-            storage.delete(minio.bucketName(), key); // compensate uploaded-but-unpersisted object
+            storage.delete(storageProperties.bucketName(), key); // compensate uploaded-but-unpersisted object
             throw e;
         }
     }
@@ -94,7 +94,7 @@ public class AdvertisementImageService {
         }
         AdvertisementImageEntity img = images.findByIdAndAdvertisementId(imageId, publicAdId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Image not found"));
-        return storage.presignedGetUrl(minio.bucketName(), img.getObjectKey(), java.time.Duration.ofMinutes(10));
+        return storage.presignedGetUrl(storageProperties.bucketName(), img.getObjectKey(), java.time.Duration.ofMinutes(10));
     }
 
     @Transactional(readOnly = true)
@@ -109,7 +109,7 @@ public class AdvertisementImageService {
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Image not found"));
         images.delete(img);
         try {
-            storage.delete(minio.bucketName(), img.getObjectKey());
+            storage.delete(storageProperties.bucketName(), img.getObjectKey());
         } catch (RuntimeException e) {
             // Metadata already gone; log orphan key for the periodic cleanup sweep.
 

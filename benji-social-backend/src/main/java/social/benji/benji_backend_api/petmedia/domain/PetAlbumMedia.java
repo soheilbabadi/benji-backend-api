@@ -19,7 +19,7 @@ import org.hibernate.envers.Audited;
 import social.benji.benji_backend_api.petmedia.valueobject.MediaType;
 
 /**
- * Metadata for one object stored in MinIO. Binary content never touches
+ * Metadata for one object stored in object storage. Binary content never touches
  * PostgreSQL — only the object key and descriptive fields live here.
  */
 @Entity

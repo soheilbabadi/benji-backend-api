@@ -3,7 +3,7 @@ package social.benji.benji_backend_api.usermanagement.service;
 import java.util.UUID;
 
 /**
- * Owns the user's avatar binary: bytes live in MinIO through the shared
+ * Owns the user's avatar binary: bytes live in object storage through the shared
  * {@code ObjectStorage} port, only the object key is persisted on the user row.
  */
 public interface UserAvatarService {
@@ -22,7 +22,7 @@ public interface UserAvatarService {
 
     /**
      * Seeds a brand-new account with a random default picture fetched from
-     * {@code https://picsum.photos/200} and stored in MinIO. Best-effort: any
+     * {@code https://picsum.photos/200} and stored in object storage. Best-effort: any
      * failure (network, storage) is swallowed so registration never breaks;
      * the user can still upload their own photo afterwards via
      * {@link #upload}. Does nothing when an avatar is already set.

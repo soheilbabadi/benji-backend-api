@@ -158,14 +158,16 @@ app:
     first-name: ${ADMIN_FIRST_NAME:Benji}
     last-name: ${ADMIN_LAST_NAME:Admin}
     email: ${ADMIN_EMAIL:admin@benji.social}
-  minio:
-    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
-    access-key: ${MINIO_ACCESS_KEY:minioadmin}
-    secret-key: ${MINIO_SECRET_KEY:minioadmin}
-    bucket-name: ${MINIO_BUCKET_NAME:benji-bucket}
-    secure: ${MINIO_SECURE:false}
-    presigned-url-expiration-seconds: ${MINIO_PRESIGNED_EXPIRATION_SECONDS:900}
   object-storage:
+    endpoint: ${OBJECT_STORAGE_ENDPOINT:http://localhost:8333}
+    access-key: ${OBJECT_STORAGE_ACCESS_KEY}
+    secret-key: ${OBJECT_STORAGE_SECRET_KEY}
+    region: ${OBJECT_STORAGE_REGION:us-east-1}
+    bucket-name: ${OBJECT_STORAGE_BUCKET_NAME:benji-bucket}
+    path-style-access-enabled: ${OBJECT_STORAGE_PATH_STYLE_ACCESS_ENABLED:true}
+    connection-timeout: ${OBJECT_STORAGE_CONNECTION_TIMEOUT:10s}
+    request-timeout: ${OBJECT_STORAGE_REQUEST_TIMEOUT:60s}
+    presign-expiry-minutes: ${OBJECT_STORAGE_PRESIGN_EXPIRY_MINUTES:5}
     max-file-size-bytes: ${OBJECT_STORAGE_MAX_FILE_SIZE_BYTES:10485760}
     allowed-mime-types: ${OBJECT_STORAGE_ALLOWED_MIME_TYPES:image/jpeg,image/png,image/webp}
     allowed-extensions: ${OBJECT_STORAGE_ALLOWED_EXTENSIONS:jpg,jpeg,png,webp}

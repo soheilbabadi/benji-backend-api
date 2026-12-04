@@ -25,11 +25,11 @@ import social.benji.benji_backend_api.petmedia.domain.PetAlbumMedia;
 import social.benji.benji_backend_api.petmedia.application.exception.MediaErrors;
 import social.benji.benji_backend_api.petmedia.repository.PetAlbumMediaRepository;
 import social.benji.benji_backend_api.petmedia.repository.PetAlbumRepository;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 
 /**
- * Photo metadata + MinIO object management inside albums. Uploads are validated
+ * Photo metadata + object-storage management inside albums. Uploads are validated
  * and normalized server-side (resize cap + JPEG re-encode), dimensions are
  * extracted by the backend, and moving between albums only re-points the DB row
  * — the stored object never moves.
@@ -48,24 +48,24 @@ public class PhotoService {
     private final PetAlbumMediaRepository photos;
     private final ImageValidator validator;
     private final ObjectStorage storage;
-    private final MinioProperties minio;
+    private final ObjectStorageProperties storageProperties;
 
     public PhotoService(OwnershipGuard guard,
                         PetAlbumRepository albums,
                         PetAlbumMediaRepository photos,
                         ImageValidator validator,
                         ObjectStorage storage,
-                        MinioProperties minio) {
+                        ObjectStorageProperties storageProperties) {
         this.guard = guard;
         this.albums = albums;
         this.photos = photos;
         this.validator = validator;
         this.storage = storage;
-        this.minio = minio;
+        this.storageProperties = storageProperties;
     }
 
     /**
-     * Upload-first strategy: bytes land in MinIO before the DB row is written.
+     * Upload-first strategy: bytes land in object storage before the DB row is written.
      * A failed commit may orphan an object (cleaned operationally); a DB row
      * pointing at missing bytes would be worse.
      */
@@ -88,12 +88,12 @@ public class PhotoService {
             UUID photoId = UUID.randomUUID();
             String objectKey = "pets/" + petId + "/albums/" + album.getId() + "/" + photoId + "." + processed.extension();
             try {
-                storage.put(minio.bucketName(), objectKey,
+                storage.put(storageProperties.bucketName(), objectKey,
                         new ByteArrayInputStream(processed.bytes()), processed.bytes().length,
                         processed.contentType());
             } catch (RuntimeException e) {
                 // Nothing was persisted for this file; surface a clean error.
-                log.warn("MinIO upload failed for album {}", album.getId(), e);
+                log.warn("Object storage upload failed for album {}", album.getId(), e);
                 throw e;
             }
 
@@ -122,8 +122,8 @@ public class PhotoService {
     public String getAccessUrl(UUID petId, UUID albumId, UUID photoId, UUID ownerId) {
         requireOwnedPhoto(petId, albumId, photoId, ownerId);
         PetAlbumMedia photo = photos.findById(photoId).orElseThrow(MediaErrors::photoNotFound);
-        return storage.presignedGetUrl(minio.bucketName(), photo.getObjectKey(),
-                Duration.ofMinutes(minio.presignExpiryMinutes()));
+        return storage.presignedGetUrl(storageProperties.bucketName(), photo.getObjectKey(),
+                Duration.ofMinutes(storageProperties.presignExpiryMinutes()));
     }
 
     @Transactional
@@ -131,7 +131,7 @@ public class PhotoService {
         PetAlbum album = requireOwnedPhoto(petId, albumId, photoId, ownerId);
         PetAlbumMedia photo = photos.findById(photoId).orElseThrow(MediaErrors::photoNotFound);
 
-        storage.delete(minio.bucketName(), photo.getObjectKey());
+        storage.delete(storageProperties.bucketName(), photo.getObjectKey());
         photos.delete(photo);
 
         if (photoId.equals(album.getCoverPhotoId())) {

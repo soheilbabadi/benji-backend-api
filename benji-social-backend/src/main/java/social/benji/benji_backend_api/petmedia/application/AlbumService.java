@@ -8,7 +8,7 @@ import social.benji.benji_backend_api.petmedia.domain.PetAlbumMedia;
 import social.benji.benji_backend_api.petmedia.application.exception.MediaErrors;
 import social.benji.benji_backend_api.petmedia.repository.PetAlbumMediaRepository;
 import social.benji.benji_backend_api.petmedia.repository.PetAlbumRepository;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 
 import java.util.List;
@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * Album lifecycle: create, list, update, hard delete. Deletion removes every
- * photo's MinIO object and DB row — the approved MVP behavior for albums.
+ * photo's object and DB row — the approved MVP behavior for albums.
  */
 @Slf4j
 @Service
@@ -26,18 +26,18 @@ public class AlbumService {
     private final PetAlbumRepository albums;
     private final PetAlbumMediaRepository media;
     private final ObjectStorage storage;
-    private final MinioProperties minio;
+    private final ObjectStorageProperties storageProperties;
 
     public AlbumService(OwnershipGuard guard,
                         PetAlbumRepository albums,
                         PetAlbumMediaRepository media,
                         ObjectStorage storage,
-                        MinioProperties minio) {
+                        ObjectStorageProperties storageProperties) {
         this.guard = guard;
         this.albums = albums;
         this.media = media;
         this.storage = storage;
-        this.minio = minio;
+        this.storageProperties = storageProperties;
     }
 
     @Transactional
@@ -74,17 +74,17 @@ public class AlbumService {
         return albums.save(album);
     }
 
-    /** Hard delete: photos are removed from MinIO first so no orphan outlives its album. */
+    /** Hard delete: photos are removed from object storage first so no orphan outlives its album. */
     @Transactional
     public void deleteAlbum(UUID petId, UUID albumId, UUID ownerId) {
         PetAlbum album = guard.requireOwnedAlbum(petId, albumId, ownerId);
         for (PetAlbumMedia photo : media.findByAlbumIdOrderByCreatedAtDesc(album.getId())) {
             try {
-                storage.delete(minio.bucketName(), photo.getObjectKey());
+                storage.delete(storageProperties.bucketName(), photo.getObjectKey());
             } catch (RuntimeException e) {
                 // Fail fast: an album whose bytes we cannot remove must not be dropped,
                 // otherwise the object becomes unreachable garbage without a pointer.
-                log.error("MinIO delete failed for {} during album deletion", photo.getObjectKey(), e);
+                log.error("Object storage delete failed for {} during album deletion", photo.getObjectKey(), e);
                 throw e;
             }
             media.delete(photo);

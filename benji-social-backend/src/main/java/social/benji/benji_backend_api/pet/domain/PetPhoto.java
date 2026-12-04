@@ -16,7 +16,7 @@ import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 /**
- * Metadata row for a pet photo stored in MinIO. Only the object key and basic
+ * Metadata row for a pet photo stored in object storage. Only the object key and basic
  * attributes live here; binary content never touches PostgreSQL.
  */
 @Entity
@@ -36,7 +36,7 @@ public class PetPhoto {
     @Column(name = "pet_id", nullable = false, updatable = false)
     private UUID petId;
 
-    /** Backend-generated MinIO key, e.g. pets/{petId}/photos/{uuid}.jpg */
+    /** Backend-generated object key, e.g. pets/{petId}/photos/{uuid}.jpg */
     @Column(name = "object_key", nullable = false, unique = true, length = 255)
     private String objectKey;
 

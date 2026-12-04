@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementDeletionCleanupEntity;
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementDeletionStatus;
 import social.benji.benji_backend_api.lostfound.repository.AdvertisementDeletionCleanupRepository;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 
 import java.util.List;
@@ -23,17 +23,17 @@ public class AdvertisementDeletionCleanupScheduler {
 
     private final AdvertisementDeletionCleanupRepository cleanupRepository;
     private final ObjectStorage objectStorage;
-    private final MinioProperties minio;
+    private final ObjectStorageProperties storageProperties;
     @Value("${benji.lostfound.deletion-processing-stale-ms:1800000}")
     private long processingStaleMs;
 
     AdvertisementDeletionCleanupScheduler(
             AdvertisementDeletionCleanupRepository cleanupRepository,
             ObjectStorage objectStorage,
-            MinioProperties minio) {
+            ObjectStorageProperties storageProperties) {
         this.cleanupRepository = cleanupRepository;
         this.objectStorage = objectStorage;
-        this.minio = minio;
+        this.storageProperties = storageProperties;
     }
 
     @Scheduled(fixedDelayString = "${benji.lostfound.deletion-cleanup-ms:300000}")
@@ -60,7 +60,7 @@ public class AdvertisementDeletionCleanupScheduler {
                         && !job.getImageObjectKeys().isBlank()) {
                     for (String objectKey : job.getImageObjectKeys().split("\\n")) {
                         if (!objectKey.isBlank()) {
-                            objectStorage.delete(minio.bucketName(), objectKey);
+                            objectStorage.delete(storageProperties.bucketName(), objectKey);
                         }
                     }
                 }

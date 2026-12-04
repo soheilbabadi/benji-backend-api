@@ -18,7 +18,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Image metadata for an advertisement. The binary lives ONLY in MinIO (private bucket);
+ * Image metadata for an advertisement. The binary lives only in object storage (private bucket);
  * this row stores the backend-generated object key. Object key format:
  * {@code lostfound/{advertisementId}/{imageId}.{ext}} — client filenames are never used.
  */

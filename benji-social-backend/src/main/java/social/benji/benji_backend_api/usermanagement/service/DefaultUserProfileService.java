@@ -8,7 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
@@ -24,14 +24,14 @@ public class DefaultUserProfileService implements UserProfileService {
 
     private final UserRepository userRepository;
     private final ObjectStorage storage;
-    private final MinioProperties minio;
+    private final ObjectStorageProperties storageProperties;
 
     public DefaultUserProfileService(UserRepository userRepository,
                                      ObjectStorage storage,
-                                     MinioProperties minio) {
+                                     ObjectStorageProperties storageProperties) {
         this.userRepository = userRepository;
         this.storage = storage;
-        this.minio = minio;
+        this.storageProperties = storageProperties;
     }
 
     @Override
@@ -187,7 +187,7 @@ public class DefaultUserProfileService implements UserProfileService {
             return null;
         }
         try {
-            return storage.presignedGetUrl(minio.bucketName(), key, AVATAR_URL_EXPIRY);
+            return storage.presignedGetUrl(storageProperties.bucketName(), key, AVATAR_URL_EXPIRY);
         } catch (RuntimeException e) {
             // A profile read must not fail because the storage is briefly unavailable.
             return null;

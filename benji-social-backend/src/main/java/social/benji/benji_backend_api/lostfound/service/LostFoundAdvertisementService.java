@@ -20,7 +20,7 @@ import social.benji.benji_backend_api.lostfound.domain.AdvertisementRejectionHis
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementModerationHistoryEntity;
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementModerationOperation;
 import social.benji.benji_backend_api.storage.ObjectStorage;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.lostfound.application.payment.LostPaymentPreparation;
 import social.benji.benji_backend_api.payment.application.dto.CreatePaymentRequest;
 
@@ -42,7 +42,7 @@ public class LostFoundAdvertisementService {
     private final AdvertisementDeletionCleanupRepository deletionCleanup;
     private final PaymentSucceededProcessingRepository paymentSucceededProcessing;
     private final ObjectStorage objectStorage;
-    private final MinioProperties minio;
+    private final ObjectStorageProperties storageProperties;
 
     public LostFoundAdvertisementService(LostFoundAdvertisementRepository advertisements,
                                         AdvertisementReportRepository reports,
@@ -54,7 +54,7 @@ public class LostFoundAdvertisementService {
                                         AdvertisementDeletionCleanupRepository deletionCleanup,
                                         PaymentSucceededProcessingRepository paymentSucceededProcessing,
                                         ObjectStorage objectStorage,
-                                        MinioProperties minio) {
+                                        ObjectStorageProperties storageProperties) {
         this.advertisements = advertisements;
         this.reports = reports;
         this.revealLogs = revealLogs;
@@ -65,7 +65,7 @@ public class LostFoundAdvertisementService {
         this.deletionCleanup = deletionCleanup;
         this.paymentSucceededProcessing = paymentSucceededProcessing;
         this.objectStorage = objectStorage;
-        this.minio = minio;
+        this.storageProperties = storageProperties;
     }
 
     // ---- Creation ------------------------------------------------------------------------

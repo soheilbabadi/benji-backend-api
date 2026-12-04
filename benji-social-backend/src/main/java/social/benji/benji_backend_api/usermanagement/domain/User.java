@@ -85,7 +85,7 @@ public class User {
     private String gender;
 
     /**
-     * Object-storage key of the avatar inside the shared MinIO bucket, e.g.
+     * Object-storage key of the avatar inside the shared object bucket, e.g.
      * {@code profile-pictures/<userId>/av_<uuid>.jpg}. Never a client filename
      * and never a full URL; delivery happens through short-lived presigned GETs.
      */

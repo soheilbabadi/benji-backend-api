@@ -116,7 +116,7 @@ public class PetAlbumController {
         return AlbumResponse.from(album);
     }
 
-    /** Hard delete: removes every photo object from MinIO and its DB row first. */
+    /** Hard delete: removes every photo object from object storage and its DB row first. */
     @Operation(summary = "Delete", description = "Executes the delete endpoint.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
