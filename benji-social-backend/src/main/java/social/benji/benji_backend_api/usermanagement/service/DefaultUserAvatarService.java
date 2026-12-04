@@ -14,14 +14,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
 
 /**
- * Avatar handling for user profiles. Binaries go to the shared MinIO bucket via
+ * Avatar handling for user profiles. Binaries go to the shared object bucket via
  * the vendor-neutral {@link ObjectStorage} port; PostgreSQL stores only the
  * backend-generated object key and detected MIME type. Clients receive
  * short-lived presigned GET URLs (the bucket stays private). Compensation: if
@@ -47,7 +47,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
 
     private final UserRepository userRepository;
     private final ObjectStorage storage;
-    private final MinioProperties minio;
+    private final ObjectStorageProperties storageProperties;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
             .connectTimeout(Duration.ofSeconds(5))
@@ -55,10 +55,10 @@ public class DefaultUserAvatarService implements UserAvatarService {
 
     public DefaultUserAvatarService(UserRepository userRepository,
                                     ObjectStorage storage,
-                                    MinioProperties minio) {
+                                    ObjectStorageProperties storageProperties) {
         this.userRepository = userRepository;
         this.storage = storage;
-        this.minio = minio;
+        this.storageProperties = storageProperties;
     }
 
     @Override
@@ -78,7 +78,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
         // Backend-generated key — the client filename is never used.
         String key = objectKeyFor(user.getId(), avatarId, ext);
         try {
-            storage.put(minio.bucketName(), key,
+            storage.put(storageProperties.bucketName(), key,
                     new ByteArrayInputStream(bytes), bytes.length, mime);
         } catch (RuntimeException e) {
             throw UserManagementErrors.avatarStorageUnavailable();
@@ -90,7 +90,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
             user.setAvatarContentType(mime);
             userRepository.saveAndFlush(user);
         } catch (RuntimeException e) {
-            storage.delete(minio.bucketName(), key); // compensate uploaded-but-unpersisted object
+            storage.delete(storageProperties.bucketName(), key); // compensate uploaded-but-unpersisted object
             throw e;
         }
         removeQuietly(previousKey, key);
@@ -169,7 +169,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
         String ext = ALLOWED.get(mime);
         String key = objectKeyFor(userId, UUID.randomUUID(), ext);
         try {
-            storage.put(minio.bucketName(), key, new ByteArrayInputStream(bytes), bytes.length, mime);
+            storage.put(storageProperties.bucketName(), key, new ByteArrayInputStream(bytes), bytes.length, mime);
         } catch (RuntimeException e) {
             log.warn("default avatar upload to storage failed for user {}: {}", userId, e.toString());
             return;
@@ -179,7 +179,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
             user.setAvatarContentType(mime);
             userRepository.saveAndFlush(user);
         } catch (RuntimeException e) {
-            storage.delete(minio.bucketName(), key); // compensate uploaded-but-unpersisted object
+            storage.delete(storageProperties.bucketName(), key); // compensate uploaded-but-unpersisted object
             log.warn("default avatar persistence failed for user {}: {}", userId, e.toString());
         }
     }
@@ -190,7 +190,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
     }
 
     private String presignedUrl(String key) {
-        return storage.presignedGetUrl(minio.bucketName(), key, URL_EXPIRY);
+        return storage.presignedGetUrl(storageProperties.bucketName(), key, URL_EXPIRY);
     }
 
     /** Deletes the superseded object; failures leave an orphan we log for the cleanup sweep. */
@@ -199,7 +199,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
             return;
         }
         try {
-            storage.delete(minio.bucketName(), key);
+            storage.delete(storageProperties.bucketName(), key);
         } catch (RuntimeException e) {
             log.warn("orphaned avatar object after failed delete: {}", key);
         }

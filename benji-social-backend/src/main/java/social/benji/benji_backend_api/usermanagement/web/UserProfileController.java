@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * General user profile endpoints: name, username, email, city, country and
  * other public attributes. The authenticated user manages their own profile;
  * other users' profiles are readable by username. Avatar binaries are stored
- * in MinIO via the shared object-storage port.
+ * in object storage via the shared object-storage port.
  */
 @Tag(name = "UserProfile", description = "UserProfile API endpoints")
 @RestController
@@ -99,7 +99,7 @@ public class UserProfileController {
         }
     }
 
-    /** Uploads (replaces) the authenticated user's avatar picture to MinIO. */
+    /** Uploads (replaces) the authenticated user's avatar picture in object storage. */
     @Operation(summary = "Pre authorize", description = "Executes the PreAuthorize endpoint.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Resource created successfully"),

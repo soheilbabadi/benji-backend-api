@@ -240,7 +240,7 @@ class LostFoundUserController {
         return ResponseEntity.noContent().build();
     }
 
-    // ---- Images (max 5 × 5MB, JPEG/PNG/WebP, private MinIO storage) ---------------------------
+    // ---- Images (max 5 × 5MB, JPEG/PNG/WebP, private object storage) ------------------------
 
     @Operation(summary = "Upload image", description = "Executes the uploadImage endpoint.")
     @ApiResponses({

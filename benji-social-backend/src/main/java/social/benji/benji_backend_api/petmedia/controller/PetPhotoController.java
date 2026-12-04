@@ -131,7 +131,7 @@ public class PetPhotoController {
         return ResponseEntity.noContent().build();
     }
 
-    /** Logical move only: re-points the DB row; the MinIO object keeps its key. */
+    /** Logical move only: re-points the DB row; the object keeps its key. */
     @Operation(summary = "Move", description = "Executes the move endpoint.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Successful operation"),

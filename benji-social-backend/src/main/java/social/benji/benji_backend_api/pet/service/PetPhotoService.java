@@ -13,13 +13,13 @@ import lombok.extern.slf4j.Slf4j;
 import social.benji.benji_backend_api.pet.domain.PetPhoto;
 import social.benji.benji_backend_api.pet.domain.exception.PetErrors;
 import social.benji.benji_backend_api.pet.repository.PetPhotoRepository;
-import social.benji.benji_backend_api.storage.MinioProperties;
+import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 
 /**
- * Owns pet-photo business rules: validation, MinIO upload with object-key
+ * Owns pet-photo business rules: validation, object-storage upload with object-key
  * generation, replacement (old photo fully removed) and access URLs. All file
- * bytes go to MinIO; PostgreSQL keeps metadata only.
+ * bytes go to object storage; PostgreSQL keeps metadata only.
  */
 @Slf4j
 @Service
@@ -34,16 +34,16 @@ public class PetPhotoService {
     private final PetService pets;
     private final PetPhotoRepository photoRepository;
     private final ObjectStorage storage;
-    private final MinioProperties minioProperties;
+    private final ObjectStorageProperties storageProperties;
 
     public PetPhotoService(PetService pets,
                            PetPhotoRepository photoRepository,
                            ObjectStorage storage,
-                           MinioProperties minioProperties) {
+                           ObjectStorageProperties storageProperties) {
         this.pets = pets;
         this.photoRepository = photoRepository;
         this.storage = storage;
-        this.minioProperties = minioProperties;
+        this.storageProperties = storageProperties;
     }
 
     @Transactional
@@ -62,19 +62,19 @@ public class PetPhotoService {
         }
         validateMagicBytes(file, contentType);
 
-        // Upload-first: a failed DB commit may orphan an object in MinIO, but a
+        // Upload-first: a failed DB commit may orphan an object, but a
         // DB row pointing at missing bytes would be worse. Orphans are cleaned
         // operationally, not by distributed transactions.
         UUID photoId = UUID.randomUUID();
         String objectKey = "pets/" + petId + "/photos/" + photoId + extensionFor(contentType);
         try (InputStream in = file.getInputStream()) {
-            storage.put(minioProperties.bucketName(), objectKey, in, file.getSize(), contentType);
+            storage.put(storageProperties.bucketName(), objectKey, in, file.getSize(), contentType);
         } catch (IOException e) {
             log.warn("Failed to read upload stream for pet {}", petId);
             throw PetErrors.emptyPhoto();
         } catch (RuntimeException e) {
             try {
-                storage.delete(minioProperties.bucketName(), objectKey);
+                storage.delete(storageProperties.bucketName(), objectKey);
             } catch (RuntimeException cleanupFailure) {
                 log.warn("Could not compensate failed pet photo upload {} for pet {}",
                         objectKey, petId, cleanupFailure);
@@ -96,7 +96,7 @@ public class PetPhotoService {
             return saved;
         } catch (RuntimeException e) {
             try {
-                storage.delete(minioProperties.bucketName(), objectKey);
+                storage.delete(storageProperties.bucketName(), objectKey);
             } catch (RuntimeException cleanupFailure) {
                 log.warn("Could not compensate orphaned pet photo object {} for pet {}",
                         objectKey, petId, cleanupFailure);
@@ -112,9 +112,9 @@ public class PetPhotoService {
         PetPhoto photo = photoRepository.findFirstByPetIdAndPrimaryIsTrue(petId)
                 .orElseThrow(PetErrors::photoNotFound);
         return storage.presignedGetUrl(
-                minioProperties.bucketName(),
+                storageProperties.bucketName(),
                 photo.getObjectKey(),
-                java.time.Duration.ofMinutes(minioProperties.presignExpiryMinutes()));
+                java.time.Duration.ofMinutes(storageProperties.presignExpiryMinutes()));
     }
 
     @Transactional
@@ -124,7 +124,7 @@ public class PetPhotoService {
         for (PetPhoto photo : photoRepository.findByPetId(petId)) {
             photoRepository.delete(photo);
             try {
-                storage.delete(minioProperties.bucketName(), photo.getObjectKey());
+                storage.delete(storageProperties.bucketName(), photo.getObjectKey());
             } catch (RuntimeException e) {
                 throw PetErrors.photoStorageFailure();
             }
@@ -141,7 +141,7 @@ public class PetPhotoService {
         PetPhoto photo = photoRepository.findFirstByPetIdAndPrimaryIsTrue(petId)
                 .orElseThrow(PetErrors::photoNotFound);
         java.io.InputStream in = storage.download(
-                minioProperties.bucketName(), photo.getObjectKey());
+                storageProperties.bucketName(), photo.getObjectKey());
         return new PhotoContent(in, photo.getContentType(), photo.getFileSizeBytes());
     }
 
@@ -154,7 +154,7 @@ public class PetPhotoService {
                 .filter(p -> !p.getId().equals(keepId))
                 .forEach(p -> {
                     photoRepository.delete(p);
-                    storage.delete(minioProperties.bucketName(), p.getObjectKey());
+                    storage.delete(storageProperties.bucketName(), p.getObjectKey());
                 });
     }
 

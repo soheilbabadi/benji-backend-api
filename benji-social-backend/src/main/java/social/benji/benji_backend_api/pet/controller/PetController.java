@@ -501,9 +501,9 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    /** Replacing the profile photo fully removes the previous one (MinIO + DB). */
+    /** Replacing the profile photo fully removes the previous one (object storage + DB). */
     @Operation(summary = "Upload or replace the profile photo",
-            description = "multipart/form-data image upload; the previous MinIO object is deleted after the new one succeeds.")
+            description = "multipart/form-data image upload; the previous object is deleted after the new one succeeds.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Photo stored"),
             @ApiResponse(responseCode = "400", description = "Empty/unsupported/oversized image"),
@@ -562,7 +562,7 @@ public class PetController {
         }, headers, org.springframework.http.HttpStatus.OK);
     }
 
-    @Operation(summary = "Delete the profile photo", description = "Removes the MinIO object and the DB row; idempotent 204 when no photo exists.")
+    @Operation(summary = "Delete the profile photo", description = "Removes the object and the DB row; idempotent 204 when no photo exists.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Photo removed (or was absent)"),
             @ApiResponse(responseCode = "404", description = "Pet not found or not owned by the caller")

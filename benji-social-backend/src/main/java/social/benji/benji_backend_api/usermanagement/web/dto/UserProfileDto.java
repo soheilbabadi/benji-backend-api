@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * Public projection of a user's general profile information.
  * Sensitive identity fields (mobile number) are never exposed here.
- * The avatar is delivered as a short-lived presigned MinIO URL, never as raw bytes.
+ * The avatar is delivered as a short-lived presigned object-storage URL, never as raw bytes.
  */
 public record UserProfileDto(
         UUID userId,
