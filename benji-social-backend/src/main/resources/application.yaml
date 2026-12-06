@@ -1,17 +1,17 @@
+
 spring:
   application:
     name: benji-backend-api
-    port: 8080
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/benji_db
-    username: ${DB_USERNAME:admin}
-    password: ${DB_PASSWORD:admin}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/benji_db}
+    username: ${SPRING_DATASOURCE_USERNAME:admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:admin}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: create  # Changed to validate since we use Liquibase
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
@@ -25,9 +25,9 @@ spring:
     database-change-log-table: Z_LIQ_CHANGELOG
     database-change-log-lock-table: Z_LIQ_CHANGELOG_LOCK
     change-log: classpath:config/liquibase/master.xml
-    enabled: false
+    enabled: true
     contexts: ${spring.profiles.active:dev}
-    clear-checksums: true
+    clear-checksums: false
     drop-first: false
     parameters:
       releaseLocksOnExit: true
@@ -52,9 +52,9 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:admin}
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:admin}
       timeout: 6000ms
       lettuce:
         pool:
@@ -62,41 +62,6 @@ spring:
           max-idle: 8
           min-idle: 0
           max-wait: -1ms
-
-    mongodb:
-      auto-index-creation: true
-
-#  elasticsearch:
-#    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
-#    connection-timeout: 5s
-#    socket-timeout: 30s
-#  mongodb:
-#    uri: ${MONGODB_URI:mongodb://admin:admin@localhost:27017/benji_db?authSource=admin}
-#    authentication-database: admin
-#    username: ${MONGODB_USERNAME:admin}
-#    password: ${MONGODB_PASSWORD:admin}
-
-benji:
-  security:
-    jwt:
-      # HS256 requires >= 32 bytes of key material; override via env in every real environment.
-      secret: ${JWT_SECRET:}
-      algorithm: ${JWT_ALGORITHM:HS256}
-      access-token-ttl: ${JWT_ACCESS_TTL:15m}
-    otp:
-      length: 6
-      ttl-seconds: 180
-      # Minimum interval between two OTP sends for the same mobile number (3 minutes).
-      resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:180}
-      max-requests-per-hour: 5
-      max-attempts: 5
-  sms:
-    kavenegar:
-      base-url: ${KAVENEGAR_BASE_URL:https://api.kavenegar.com/v1}
-      api-token: ${KAVENEGAR_API_TOKEN:}
-      sender: ${KAVENEGAR_SENDER:}
-      connect-timeout: 5s
-      read-timeout: 10s
 
 server:
   port: 8080
@@ -106,6 +71,28 @@ logging:
     social.benji: DEBUG
     org.springframework.security: DEBUG
 
+benji:
+  security:
+    jwt:
+      secret: ${BENJI_SECURITY_JWT_SECRET:benji-test-jwt-secret-key-12345678901234567890}
+      algorithm: ${BENJI_SECURITY_JWT_ALGORITHM:HS256}
+      access-token-ttl: ${BENJI_SECURITY_JWT_ACCESS_TOKEN_TTL:15m}
+
+    otp:
+      length: 6
+      ttl-seconds: 180
+      resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:180}
+      max-requests-per-hour: 5
+      max-attempts: 5
+
+  sms:
+    kavenegar:
+      base-url: ${KAVENEGAR_BASE_URL:https://api.kavenegar.com/v1}
+      api-token: ${KAVENEGAR_API_TOKEN:}
+      sender: ${KAVENEGAR_SENDER:}
+      connect-timeout: 5s
+      read-timeout: 10s
+
 app:
   migration:
     consultation-public-id:
@@ -114,8 +101,11 @@ app:
       enabled: false
     expert-profile:
       enabled: false
+
   cors:
-    allowed-origins: []
+    allowed-origins:
+      - http://localhost:3000
+      - http://127.0.0.1:3000
     allowed-methods:
       - GET
       - POST
@@ -135,45 +125,56 @@ app:
       - Access-Control-Allow-Origin
       - Access-Control-Allow-Credentials
       - Authorization
-    allow-credentials: ${APP_CORS_ALLOW_CREDENTIALS:true}
-    max-age-seconds: ${APP_CORS_MAX_AGE_SECONDS:3600}
+    allow-credentials: true
+    max-age-seconds: 3600
+
   payment:
     gateway-request:
-      max-attempts: ${PAYMENT_GATEWAY_REQUEST_MAX_ATTEMPTS:3}
-      initial-backoff-ms: ${PAYMENT_GATEWAY_REQUEST_INITIAL_BACKOFF_MS:250}
+      max-attempts: 3
+      initial-backoff-ms: 250
+
     verify:
-      max-attempts: ${PAYMENT_VERIFY_MAX_ATTEMPTS:3}
-      initial-backoff-ms: ${PAYMENT_VERIFY_INITIAL_BACKOFF_MS:250}
-      claim-lease-ms: ${PAYMENT_VERIFY_CLAIM_LEASE_MS:120000}
+      max-attempts: 3
+      initial-backoff-ms: 250
+      claim-lease-ms: 120000
+
     outbox:
-      fixed-delay-ms: ${PAYMENT_OUTBOX_FIXED_DELAY_MS:5000}
-      initial-backoff-ms: ${PAYMENT_OUTBOX_INITIAL_BACKOFF_MS:5000}
-      max-retries: ${PAYMENT_OUTBOX_MAX_RETRIES:10}
-  # Default administrator seeded at startup (idempotent; set enabled=false to skip).
-  # Sign-in happens through the normal OTP flow on this mobile number.
+      fixed-delay-ms: 5000
+      initial-backoff-ms: 5000
+      max-retries: 10
+
   admin-bootstrap:
-    enabled: ${ADMIN_BOOTSTRAP_ENABLED:true}
-    mobile-number: ${ADMIN_MOBILE_NUMBER:+989120000000}
-    username: ${ADMIN_USERNAME:admin}
-    first-name: ${ADMIN_FIRST_NAME:Benji}
-    last-name: ${ADMIN_LAST_NAME:Admin}
-    email: ${ADMIN_EMAIL:admin@benji.social}
+    enabled: true
+    mobile-number: "+989120000000"
+    username: admin
+    first-name: Benji
+    last-name: Admin
+    email: admin@benji.social
+
   object-storage:
     endpoint: ${OBJECT_STORAGE_ENDPOINT:http://localhost:8333}
-    access-key: ${OBJECT_STORAGE_ACCESS_KEY}
-    secret-key: ${OBJECT_STORAGE_SECRET_KEY}
+    access-key: ${OBJECT_STORAGE_ACCESS_KEY:benji-access-key}
+    secret-key: ${OBJECT_STORAGE_SECRET_KEY:benji-secret-key}
     region: ${OBJECT_STORAGE_REGION:us-east-1}
     bucket-name: ${OBJECT_STORAGE_BUCKET_NAME:benji-bucket}
-    path-style-access-enabled: ${OBJECT_STORAGE_PATH_STYLE_ACCESS_ENABLED:true}
-    connection-timeout: ${OBJECT_STORAGE_CONNECTION_TIMEOUT:10s}
-    request-timeout: ${OBJECT_STORAGE_REQUEST_TIMEOUT:60s}
-    presign-expiry-minutes: ${OBJECT_STORAGE_PRESIGN_EXPIRY_MINUTES:5}
-    max-file-size-bytes: ${OBJECT_STORAGE_MAX_FILE_SIZE_BYTES:10485760}
-    allowed-mime-types: ${OBJECT_STORAGE_ALLOWED_MIME_TYPES:image/jpeg,image/png,image/webp}
-    allowed-extensions: ${OBJECT_STORAGE_ALLOWED_EXTENSIONS:jpg,jpeg,png,webp}
+    path-style-access-enabled: true
+    connection-timeout: 10s
+    request-timeout: 60s
+    presign-expiry-minutes: 5
+    max-file-size-bytes: 10485760
+    allowed-mime-types:
+      - image/jpeg
+      - image/png
+      - image/webp
+    allowed-extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+
   zarinpal:
-    merchant-id: ${ZARINPAL_MERCHANT_ID:}
-    sandbox: ${ZARINPAL_SANDBOX:true}
-    callback-url: ${ZARINPAL_CALLBACK_URL:http://localhost:8080/api/payments/callback}
-    api-url: ${ZARINPAL_API_URL:https://sandbox.zarinpal.com/pg/v4}
-    payment-url: ${ZARINPAL_PAYMENT_URL:https://sandbox.zarinpal.com/pg/StartPay/}
+    merchant-id: ""
+    sandbox: true
+    callback-url: http://localhost:8080/api/payments/callback
+    api-url: https://sandbox.zarinpal.com/pg/v4
+    payment-url: https://sandbox.zarinpal.com/pg/StartPay/

@@ -1,15 +1,15 @@
 services:
   postgres:
-    image: postgres:16
+    image: mirror-docker.pkg.shecan.ir/postgres:16
     container_name: benji-postgres
     environment:
-      - POSTGRES_PASSWORD=admin
-      - POSTGRES_USER=admin
-      - POSTGRES_DB=benji_db
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+      POSTGRES_DB: benji_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
     ports:
       - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - benji_network
     healthcheck:
@@ -20,74 +20,32 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:alpine
+    image: mirror-docker.pkg.shecan.ir/redis:8.12
     container_name: benji-redis
     command: redis-server --requirepass admin --appendonly yes
     ports:
       - "6379:6379"
-    networks:
-      - benji_network
     volumes:
       - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "--pass", "admin", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  mongodb:
-    image: mongo:4.4
-    container_name: benji-mongodb
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=admin
-      - MONGO_INITDB_ROOT_PASSWORD=admin
-      - MONGO_INITDB_DATABASE=benji_db
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
     networks:
       - benji_network
-    ulimits:
-      nofile:
-        soft: 64000
-        hard: 64000
-      nproc:
-        soft: 64000
-        hard: 64000
     healthcheck:
-      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "redis-cli", "-a", "admin", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
     restart: unless-stopped
 
-#  elasticsearch:
-#    image: elastic/elasticsearch:8.19.19
-#    container_name: benji-elasticsearch
-#    environment:
-#      - discovery.type=single-node
-#      - xpack.security.enabled=false
-#      - ES_JAVA_OPTS=-Xms512m -Xmx512m
-#    ports:
-#      - "9200:9200"
-#    volumes:
-#      - elasticsearch_data:/usr/share/elasticsearch/data
-#    networks:
-#      - benji_network
-#    healthcheck:
-#      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
-#      interval: 30s
-#      timeout: 10s
-#      retries: 5
-#    restart: unless-stopped
-
   seaweedfs-master:
-    image: chrislusf/seaweedfs:4.56
+    image: mirror-docker.pkg.shecan.ir/chrislusf/seaweedfs:latest
     container_name: benji-seaweedfs-master
-    command: ["master", "-ip=seaweedfs-master", "-ip.bind=0.0.0.0", "-mdir=/data"]
+    command:
+      - master
+      - -ip=seaweedfs-master
+      - -ip.bind=0.0.0.0
+      - -mdir=/data
+    ports:
+      - "9333:9333"
     volumes:
       - seaweedfs_master_data:/data
     networks:
@@ -95,9 +53,14 @@ services:
     restart: unless-stopped
 
   seaweedfs-volume:
-    image: chrislusf/seaweedfs:4.56
+    image: mirror-docker.pkg.shecan.ir/chrislusf/seaweedfs:latest
     container_name: benji-seaweedfs-volume
-    command: ["volume", "-ip=seaweedfs-volume", "-master=seaweedfs-master:9333", "-ip.bind=0.0.0.0", "-dir=/data"]
+    command:
+      - volume
+      - -ip=seaweedfs-volume
+      - -master=seaweedfs-master:9333
+      - -ip.bind=0.0.0.0
+      - -dir=/data
     depends_on:
       - seaweedfs-master
     volumes:
@@ -107,41 +70,53 @@ services:
     restart: unless-stopped
 
   seaweedfs-filer:
-    image: chrislusf/seaweedfs:4.56
+    image: mirror-docker.pkg.shecan.ir/chrislusf/seaweedfs:latest
     container_name: benji-seaweedfs-filer
-    command: ["filer", "-ip=seaweedfs-filer", "-master=seaweedfs-master:9333", "-ip.bind=0.0.0.0", "-defaultReplicaPlacement=000"]
+    command:
+      - filer
+      - -ip=seaweedfs-filer
+      - -master=seaweedfs-master:9333
+      - -ip.bind=0.0.0.0
+      - -defaultReplicaPlacement=000
     depends_on:
       - seaweedfs-master
       - seaweedfs-volume
+    ports:
+      - "8888:8888"
     volumes:
       - seaweedfs_filer_data:/data
     networks:
       - benji_network
     restart: unless-stopped
 
+
   seaweedfs-s3:
-    image: chrislusf/seaweedfs:4.56
+    image: mirror-docker.pkg.shecan.ir/chrislusf/seaweedfs:latest
     container_name: benji-seaweedfs-s3
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        cat > /tmp/s3.json <<EOF
+        cat > /tmp/s3.json <<'EOF'
         {
           "identities": [
             {
               "name": "benji-backend",
               "credentials": [
-                {"accessKey": "${SEAWEEDFS_ACCESS_KEY}", "secretKey": "${SEAWEEDFS_SECRET_KEY}"}
+                {
+                  "accessKey": "benji-access-key",
+                  "secretKey": "benji-secret-key"
+                }
               ],
               "actions": ["Admin", "Read", "List", "Tagging", "Write"]
             }
           ]
         }
         EOF
-        exec weed s3 -filer=seaweedfs-filer:8888 -ip.bind=0.0.0.0 -port=8333 -config=/tmp/s3.json
-    environment:
-      SEAWEEDFS_ACCESS_KEY: ${SEAWEEDFS_ACCESS_KEY:?Set SEAWEEDFS_ACCESS_KEY}
-      SEAWEEDFS_SECRET_KEY: ${SEAWEEDFS_SECRET_KEY:?Set SEAWEEDFS_SECRET_KEY}
+        exec weed s3 \
+          -filer=seaweedfs-filer:8888 \
+          -ip.bind=0.0.0.0 \
+          -port=8333 \
+          -config=/tmp/s3.json
     depends_on:
       - seaweedfs-master
       - seaweedfs-volume
@@ -153,25 +128,45 @@ services:
     restart: unless-stopped
 
   benji-api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: benji-api
     environment:
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/benji_db
-      - SPRING_DATASOURCE_USERNAME=admin
-      - SPRING_DATASOURCE_PASSWORD=admin
-      - SPRING_DATA_REDIS_HOST=redis
-      - SPRING_DATA_REDIS_PORT=6379
-      - SPRING_DATA_REDIS_PASSWORD=admin
-      - SPRING_DATA_MONGODB_URI=mongodb://admin:admin@mongodb:27017/benji_db?authSource=admin
-      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
-      - BENJI_SECURITY_JWT_SECRET=b/GS0teBc3CY5CdahwOn5PWywoW1b849hB2MeQ/PdCiO42IH15zyF/zMSrGVO7kC
-      - OBJECT_STORAGE_ENDPOINT=http://seaweedfs-s3:8333
-      - OBJECT_STORAGE_ACCESS_KEY=${SEAWEEDFS_ACCESS_KEY:?Set SEAWEEDFS_ACCESS_KEY}
-      - OBJECT_STORAGE_SECRET_KEY=${SEAWEEDFS_SECRET_KEY:?Set SEAWEEDFS_SECRET_KEY}
-      - OBJECT_STORAGE_REGION=us-east-1
-      - OBJECT_STORAGE_BUCKET_NAME=${OBJECT_STORAGE_BUCKET_NAME:-benji-bucket}
-      - OBJECT_STORAGE_PATH_STYLE_ACCESS_ENABLED=true
+      SPRING_PROFILES_ACTIVE: dev
+
+      # PostgreSQL
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/benji_db
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin
+
+      # Redis
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: admin
+
+      # JWT
+      BENJI_SECURITY_JWT_SECRET: benji-test-jwt-secret-key-12345678901234567890
+      BENJI_SECURITY_JWT_ALGORITHM: HS256
+      BENJI_SECURITY_JWT_ACCESS_TOKEN_TTL: 15m
+
+      # Liquibase
+      SPRING_LIQUIBASE_ENABLED: "true"
+
+      # SeaweedFS S3
+      OBJECT_STORAGE_ENDPOINT: http://seaweedfs-s3:8333
+      OBJECT_STORAGE_ACCESS_KEY: benji-access-key
+      OBJECT_STORAGE_SECRET_KEY: benji-secret-key
+      OBJECT_STORAGE_REGION: us-east-1
+      OBJECT_STORAGE_BUCKET_NAME: benji-bucket
+      OBJECT_STORAGE_PATH_STYLE_ACCESS_ENABLED: "true"
+
+      # ZarinPal Sandbox
+      ZARINPAL_SANDBOX: "true"
+      ZARINPAL_API_URL: https://sandbox.zarinpal.com/pg/v4
+      ZARINPAL_PAYMENT_URL: https://sandbox.zarinpal.com/pg/StartPay/
+      ZARINPAL_CALLBACK_URL: http://localhost:8080/api/payments/callback
+
     ports:
       - "8080:8080"
     depends_on:
@@ -179,10 +174,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      mongodb:
-        condition: service_healthy
-#      elasticsearch:
-#        condition: service_healthy
+      seaweedfs-s3:
+        condition: service_started
     networks:
       - benji_network
     volumes:
@@ -193,8 +186,6 @@ services:
 volumes:
   postgres_data:
   redis_data:
-  mongo_data:
-#  elasticsearch_data:
   seaweedfs_master_data:
   seaweedfs_volume_data:
   seaweedfs_filer_data:
