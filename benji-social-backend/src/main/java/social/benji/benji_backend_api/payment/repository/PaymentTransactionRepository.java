@@ -52,4 +52,8 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
             order by t.updatedAt asc
            """)
     List<PaymentTransactionEntity> findStaleInFlight(@Param("cutoff") Instant cutoff, Pageable pageable);
+
+    /** Latest attempt for a business operation; used to answer "what is the authoritative status?". */
+    Optional<PaymentTransactionEntity> findTopByServiceTypeAndServiceReferenceIdOrderByCreatedAtDesc(
+            ServiceType serviceType, UUID serviceReferenceId);
 }
