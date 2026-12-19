@@ -8,9 +8,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import social.benji.benji_backend_api.consultation.domain.model.Consultation;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
+import social.benji.benji_backend_api.consultation.service.ConsultationLifecycleService;
 
 import java.util.List;
-import java.util.UUID;
 
 @Component
 @ConditionalOnProperty(
@@ -22,6 +22,7 @@ import java.util.UUID;
 public class ConsultationPublicIdBackfillRunner implements ApplicationRunner {
 
     private final ConsultationRepository consultationRepository;
+    private final ConsultationLifecycleService consultationLifecycleService;
 
     @Override
     public void run(ApplicationArguments args) {
@@ -36,8 +37,7 @@ public class ConsultationPublicIdBackfillRunner implements ApplicationRunner {
 
         int totalUpdated = 0;
         for (Consultation consultation : consultations) {
-            if (!consultation.hasPublicId()) {
-                consultation.setPublicId(UUID.randomUUID().toString());
+            if (consultationLifecycleService.assignPublicIdIfMissing(consultation)) {
                 consultationRepository.save(consultation);
                 totalUpdated++;
             }

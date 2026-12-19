@@ -8,6 +8,7 @@ import social.benji.benji_backend_api.consultation.dto.ConsultationDto;
 import social.benji.benji_backend_api.consultation.mapper.ConsultationMapper;
 import social.benji.benji_backend_api.consultation.domain.model.ConsultationAnswer;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
+import social.benji.benji_backend_api.consultation.service.ConsultationLifecycleService;
 import social.benji.benji_backend_api.consultation.service.ConsultationService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
@@ -35,6 +36,7 @@ public class ConsultationServiceImpl implements ConsultationService {
     private final PetService petService;
     private final ExpertProfileJpaRepository expertProfileJpaRepository;
     private final PetLifeRecordService petLifeRecordService;
+    private final ConsultationLifecycleService consultationLifecycleService;
 
     @Override
     public ConsultationDto create(ConsultationDto consultationDto) {
@@ -56,7 +58,7 @@ public class ConsultationServiceImpl implements ConsultationService {
         consultation.setAnswer(null);
         consultation.setAttachmentIds(null);
         consultation.setSharedPetDataTypes(null);
-        consultation.getPublicId();
+        consultationLifecycleService.assignPublicIdIfMissing(consultation);
         return consultationMapper.toDto(consultationRepository.save(consultation));
     }
 

@@ -7,11 +7,12 @@ import org.springframework.stereotype.Component;
 import social.benji.benji_backend_api.consultation.domain.model.Consultation;
 import social.benji.benji_backend_api.consultation.domain.model.ConsultationPayment;
 import social.benji.benji_backend_api.consultation.domain.model.ConsultationProcessedEvent;
-import social.benji.benji_backend_api.consultation.domain.valueobject.ConsultationStatus;
 import social.benji.benji_backend_api.consultation.domain.valueobject.PaymentStatus;
 import social.benji.benji_backend_api.consultation.repository.ConsultationPaymentRepository;
 import social.benji.benji_backend_api.consultation.repository.ConsultationProcessedEventRepository;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
+import social.benji.benji_backend_api.consultation.service.ConsultationLifecycleService;
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.payment.application.event.PaymentSucceededEvent;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 
@@ -28,6 +29,7 @@ public class ConsultationPaymentSuccessListener {
     private final ConsultationRepository consultationRepository;
     private final ConsultationPaymentRepository consultationPaymentRepository;
     private final ConsultationProcessedEventRepository consultationProcessedEventRepository;
+    private final ConsultationLifecycleService consultationLifecycleService;
 
     @EventListener
     public void handle(PaymentSucceededEvent event) {
@@ -65,13 +67,16 @@ public class ConsultationPaymentSuccessListener {
         }
 
         Instant now = Instant.now();
-        if (!isSubmittedOrBeyond(consultation.getStatus())) {
-            consultation.setStatus(ConsultationStatus.SUBMITTED);
-            consultation.setUpdatedAt(now);
-            consultationRepository.save(consultation);
-        } else {
-            log.info("Consultation already submitted or beyond, publicId={}, status={}, eventId={}",
-                    consultationPublicId, consultation.getStatus(), eventId);
+        try {
+            if (consultationLifecycleService.markSubmitted(consultation, now)) {
+                consultationRepository.save(consultation);
+            } else {
+                log.info("Consultation already submitted or beyond, publicId={}, status={}, eventId={}",
+                        consultationPublicId, consultation.getStatus(), eventId);
+            }
+        } catch (BenjiCustomException.ValidationException e) {
+            log.warn("Ignoring payment success for consultation {}, status={}, eventId={}: {}",
+                    consultationPublicId, consultation.getStatus(), eventId, e.getMessage());
         }
 
         ConsultationPayment projection = consultationPaymentRepository.findByConsultationId(consultationPublicId)
@@ -92,14 +97,6 @@ public class ConsultationPaymentSuccessListener {
                 .eventType(PAYMENT_SUCCEEDED)
                 .processedAt(now)
                 .build());
-    }
-
-    private boolean isSubmittedOrBeyond(ConsultationStatus status) {
-        return status == ConsultationStatus.SUBMITTED
-                || status == ConsultationStatus.UNDER_REVIEW
-                || status == ConsultationStatus.WAITING_FOR_USER
-                || status == ConsultationStatus.ANSWERED
-                || status == ConsultationStatus.CLOSED;
     }
 
     private String resolveProviderPaymentId(PaymentSucceededEvent event) {

@@ -8,6 +8,7 @@ import social.benji.benji_backend_api.consultation.dto.ConsultationPaymentDto;
 import social.benji.benji_backend_api.consultation.mapper.ConsultationPaymentMapper;
 import social.benji.benji_backend_api.consultation.repository.ConsultationPaymentRepository;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
+import social.benji.benji_backend_api.consultation.service.ConsultationLifecycleService;
 import social.benji.benji_backend_api.consultation.service.ConsultationPaymentService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
@@ -35,6 +36,7 @@ public class ConsultationPaymentServiceImpl implements ConsultationPaymentServic
     private final ConsultationRepository consultationRepository;
     private final TariffRepository tariffRepository;
     private final PaymentApplicationService paymentApplicationService;
+    private final ConsultationLifecycleService consultationLifecycleService;
 
     /**
      * Resolves the active EXPERT_CONSULTATION tariff at request time and uses it as the single
@@ -69,8 +71,8 @@ public class ConsultationPaymentServiceImpl implements ConsultationPaymentServic
                         idempotencyKey));
 
         consultation.setPrice(activeTariff.getAmount());
-        consultation.setStatus(ConsultationStatus.PAYMENT_PENDING);
-        consultation.setUpdatedAt(java.time.Instant.now());
+        consultationLifecycleService.transition(
+                consultation, ConsultationStatus.PAYMENT_PENDING, java.time.Instant.now());
         consultationRepository.save(consultation);
 
         return ConsultationPaymentDto.builder()
