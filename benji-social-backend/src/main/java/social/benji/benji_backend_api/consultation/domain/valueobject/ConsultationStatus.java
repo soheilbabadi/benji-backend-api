@@ -29,6 +29,10 @@ public enum ConsultationStatus {
     }
 
     public static ConsultationStatus fromString(String input) {
+        if (input == null) {
+            return null;
+        }
+
         for (ConsultationStatus type : ConsultationStatus.values()) {
             if (type.name().equalsIgnoreCase(input) || type.value.equals(input)) {
                 return type;

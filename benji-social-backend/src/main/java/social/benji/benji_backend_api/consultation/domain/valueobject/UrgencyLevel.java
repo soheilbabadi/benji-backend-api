@@ -19,6 +19,10 @@ public enum UrgencyLevel {
     }
 
     public static UrgencyLevel fromString(String input) {
+        if (input == null) {
+            return null;
+        }
+
         for (UrgencyLevel type : UrgencyLevel.values()) {
             if (type.name().equalsIgnoreCase(input) || type.value.equals(input)) {
                 return type;

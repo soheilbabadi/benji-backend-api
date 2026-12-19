@@ -22,6 +22,10 @@ public enum ConsultationCategory {
     }
 
     public static ConsultationCategory fromString(String input) {
+        if (input == null) {
+            return null;
+        }
+
         for (ConsultationCategory type : ConsultationCategory.values()) {
             if (type.name().equalsIgnoreCase(input) || type.value.equals(input)) {
                 return type;

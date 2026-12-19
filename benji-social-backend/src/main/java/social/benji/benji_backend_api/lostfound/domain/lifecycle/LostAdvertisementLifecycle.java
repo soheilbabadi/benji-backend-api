@@ -1,14 +1,38 @@
 package social.benji.benji_backend_api.lostfound.domain.lifecycle;
 
+import lombok.Getter;
+
 import java.util.Set;
 
+@Getter
 public enum LostAdvertisementLifecycle {
-    UNDER_REVIEW,
-    REJECTED,
-    PAYMENT_PENDING,
-    PUBLISHED,
-    EXPIRED,
-    DEACTIVATED;
+    UNDER_REVIEW("در حال بررسی"),
+    REJECTED("رد شده"),
+    PAYMENT_PENDING("در انتظار پرداخت"),
+    PUBLISHED("منتشر شده"),
+    EXPIRED("منقضی شده"),
+    DEACTIVATED("غیرفعال شده");
+
+    private final String value;
+
+    LostAdvertisementLifecycle(String value) {
+        this.value = value;
+    }
+
+    public static LostAdvertisementLifecycle fromString(String input) {
+        if (input == null) {
+            return null;
+        }
+
+        for (LostAdvertisementLifecycle item : LostAdvertisementLifecycle.values()) {
+            if (item.name().equalsIgnoreCase(input)
+                    || item.value.equals(input)) {
+                return item;
+            }
+        }
+
+        return null;
+    }
 
     public boolean isPubliclyVisible() {
         return this == PUBLISHED;

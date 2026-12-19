@@ -27,6 +27,10 @@ public enum PetDataType {
     }
 
     public static PetDataType fromString(String input) {
+        if (input == null) {
+            return null;
+        }
+
         for (PetDataType type : PetDataType.values()) {
             if (type.name().equalsIgnoreCase(input) || type.value.equals(input)) {
                 return type;

@@ -19,6 +19,10 @@ public enum ExpertVerificationStatus {
     }
 
     public static ExpertVerificationStatus fromString(String input) {
+        if (input == null) {
+            return null;
+        }
+
         for (ExpertVerificationStatus type : ExpertVerificationStatus.values()) {
             if (type.name().equalsIgnoreCase(input) || type.value.equals(input)) {
                 return type;

@@ -20,6 +20,10 @@ public enum PaymentStatus {
     }
 
     public static PaymentStatus fromString(String input) {
+        if (input == null) {
+            return null;
+        }
+
         for (PaymentStatus type : PaymentStatus.values()) {
             if (type.name().equalsIgnoreCase(input) || type.value.equals(input)) {
                 return type;
