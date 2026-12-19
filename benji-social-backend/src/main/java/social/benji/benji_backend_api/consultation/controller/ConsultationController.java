@@ -2,7 +2,6 @@ package social.benji.benji_backend_api.consultation.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,13 +31,6 @@ public class ConsultationController {
     private final ConsultationService consultationService;
 
     @Operation(summary = "ایجاد مشاوره جدید")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "مشاوره با موفقیت ایجاد شد"),
-            @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
-    })
-
-
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -48,25 +40,12 @@ public class ConsultationController {
     }
 
     @Operation(summary = "دریافت مشاوره بر اساس شناسه")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "مشاوره با موفقیت دریافت شد"),
-            @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
-    })
-
-
-
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching consultation with id: {}", id);
         return ResponseEntity.ok(consultationService.findById(id));
     }
-
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
-            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
-            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
-    })
 
     @Operation(summary = "دریافت تمام مشاوره‌ها")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
@@ -75,12 +54,6 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.findAll());
     }
 
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
-            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
-            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
-    })
-
     @Operation(summary = "دریافت مشاوره‌های من به‌عنوان صاحب حیوان")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping("/owner/me")
@@ -88,24 +61,12 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.findMyOwnerConsultations());
     }
 
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
-            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
-            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
-    })
-
     @Operation(summary = "دریافت مشاوره‌های من به‌عنوان متخصص")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping("/expert/me")
     public ResponseEntity<List<ConsultationDto>> findMyAssignedExpertConsultations() {
         return ResponseEntity.ok(consultationService.findMyAssignedExpertConsultations());
     }
-
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
-            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
-            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
-    })
 
     @Operation(summary = "دریافت مشاوره‌ها بر اساس وضعیت")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
@@ -115,15 +76,6 @@ public class ConsultationController {
     }
 
     @Operation(summary = "افزودن نتیجه مشاوره به پرونده سلامت حیوان")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "نتیجه مشاوره با موفقیت به پرونده سلامت اضافه شد"),
-            @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است"),
-            @ApiResponse(responseCode = "403", description = "فقط صاحب مشاوره مجاز است"),
-            @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
-    })
-
-
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{publicId}/append-to-pet-life-record")
@@ -141,13 +93,6 @@ public class ConsultationController {
     }
 
     @Operation(summary = "به‌روزرسانی مشاوره")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "مشاوره با موفقیت به‌روزرسانی شد"),
-            @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
-    })
-
-
-
 
     @PreAuthorize("hasRole(\'ADMIN\')")
     @PutMapping("/{id}")
@@ -160,13 +105,6 @@ public class ConsultationController {
     }
 
     @Operation(summary = "حذف مشاوره بر اساس شناسه")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "مشاوره با موفقیت حذف شد"),
-            @ApiResponse(responseCode = "404", description = "مشاوره یافت نشد")
-    })
-
-
-
 
     @PreAuthorize("hasRole(\'ADMIN\')")
     @DeleteMapping("/{id}")

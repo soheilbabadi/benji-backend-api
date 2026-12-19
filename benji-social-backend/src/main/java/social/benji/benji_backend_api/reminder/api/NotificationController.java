@@ -21,8 +21,6 @@ import java.util.List;
 import java.util.UUID;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "Notification", description = "Notification API endpoints")
@@ -34,14 +32,6 @@ public class NotificationController {
     private final NotificationService notificationService;
 
     @Operation(summary = "List unread", description = "Executes the listUnread endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping
@@ -52,14 +42,6 @@ public class NotificationController {
     }
 
     @Operation(summary = "List all", description = "Executes the listAll endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/all")
@@ -73,16 +55,6 @@ public class NotificationController {
     }
 
     @Operation(summary = "Mark read", description = "Executes the markRead endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}/read")

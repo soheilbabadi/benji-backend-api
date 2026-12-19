@@ -27,8 +27,6 @@ import java.util.List;
 import java.util.UUID;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "Reminder", description = "Reminder API endpoints")
@@ -40,14 +38,6 @@ public class ReminderController {
     private final ReminderService reminderService;
 
     @Operation(summary = "List by owner", description = "Executes the listByOwner endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/reminders")
@@ -60,16 +50,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "Create", description = "Executes the create endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/pets/{petId}/reminders")
@@ -85,14 +65,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "List by pet", description = "Executes the listByPet endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/pets/{petId}/reminders")
@@ -107,14 +79,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "Get by id", description = "Executes the getById endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/reminders/{id}")
@@ -127,16 +91,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "Update", description = "Executes the update endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/reminders/{id}")
@@ -151,16 +105,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "Complete", description = "Executes the complete endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/reminders/{id}/complete")
@@ -173,16 +117,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "Pause", description = "Executes the pause endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/reminders/{id}/pause")
@@ -195,16 +129,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "Resume", description = "Executes the resume endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/reminders/{id}/resume")
@@ -217,16 +141,6 @@ public class ReminderController {
     }
 
     @Operation(summary = "Cancel", description = "Executes the cancel endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/reminders/{id}")

@@ -2,8 +2,6 @@ package social.benji.benji_backend_api.checkin.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,14 +43,6 @@ public class DailyCheckInController {
     @Operation(
             summary = "Create today's check-in",
             description = "Creates one daily check-in for an owned pet using today's UTC date.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Daily check-in created"),
-            @ApiResponse(responseCode = "400", description = "Invalid check-in data"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet not found"),
-            @ApiResponse(responseCode = "409", description = "Today's check-in already exists")
-    })
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<DailyCheckInResponse> create(
@@ -66,12 +56,6 @@ public class DailyCheckInController {
     @Operation(
             summary = "Get today's check-in",
             description = "Returns the owned pet's check-in for today's UTC date.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Daily check-in returned"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet or today's check-in not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/today")
     public ResponseEntity<DailyCheckInResponse> getToday(
@@ -85,12 +69,6 @@ public class DailyCheckInController {
     @Operation(
             summary = "Get check-in by ID",
             description = "Returns a check-in only when it belongs to the owned pet.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Daily check-in returned"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Check-in belongs to another pet"),
-            @ApiResponse(responseCode = "404", description = "Pet or check-in not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public ResponseEntity<DailyCheckInResponse> getById(
@@ -106,12 +84,6 @@ public class DailyCheckInController {
     @Operation(
             summary = "List daily check-ins",
             description = "Lists check-ins for an owned pet in descending check-in-date order.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Check-ins returned"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<Page<DailyCheckInResponse>> list(
@@ -128,13 +100,6 @@ public class DailyCheckInController {
     @Operation(
             summary = "List check-ins in a date range",
             description = "Lists check-ins in descending date order within the inclusive date range.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Check-ins returned"),
-            @ApiResponse(responseCode = "400", description = "Invalid date range"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/range")
     public ResponseEntity<List<DailyCheckInResponse>> listByDateRange(
@@ -154,13 +119,6 @@ public class DailyCheckInController {
     @Operation(
             summary = "Update a daily check-in",
             description = "Updates supplied check-in fields and clears notes when an empty value is submitted.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Daily check-in updated"),
-            @ApiResponse(responseCode = "400", description = "Invalid check-in data"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Check-in belongs to another pet"),
-            @ApiResponse(responseCode = "404", description = "Pet or check-in not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}")
     public ResponseEntity<DailyCheckInResponse> update(
@@ -178,12 +136,6 @@ public class DailyCheckInController {
     @Operation(
             summary = "Delete a daily check-in",
             description = "Hard-deletes a check-in without deleting symptoms that reference it loosely.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Daily check-in deleted"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Check-in belongs to another pet"),
-            @ApiResponse(responseCode = "404", description = "Pet or check-in not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(

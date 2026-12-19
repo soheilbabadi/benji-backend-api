@@ -2,7 +2,6 @@ package social.benji.benji_backend_api.consultation.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,13 +26,6 @@ public class ConsultationAnswerController {
     private final ConsultationAnswerService consultationAnswerService;
 
     @Operation(summary = "ایجاد پاسخ مشاوره جدید")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "پاسخ با موفقیت ایجاد شد"),
-            @ApiResponse(responseCode = "400", description = "اطلاعات ورودی نامعتبر است")
-    })
-
-
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -43,25 +35,12 @@ public class ConsultationAnswerController {
     }
 
     @Operation(summary = "دریافت پاسخ مشاوره بر اساس شناسه")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "پاسخ با موفقیت دریافت شد"),
-            @ApiResponse(responseCode = "404", description = "پاسخ یافت نشد")
-    })
-
-
-
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationAnswerDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
         log.info("Fetching consultation answer with id: {}", id);
         return ResponseEntity.ok(consultationAnswerService.findById(id));
     }
-
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "عملیات با موفقیت انجام شد"),
-            @ApiResponse(responseCode = "400", description = "پارامترهای درخواست نامعتبر است"),
-            @ApiResponse(responseCode = "404", description = "منبع موردنظر یافت نشد")
-    })
 
     @Operation(summary = "دریافت تمام پاسخ‌های مشاوره")
     @ApiResponse(responseCode = "200", description = "لیست پاسخ‌ها با موفقیت دریافت شد")
@@ -71,13 +50,6 @@ public class ConsultationAnswerController {
     }
 
     @Operation(summary = "دریافت پاسخ مشاوره من")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "پاسخ با موفقیت دریافت شد"),
-            @ApiResponse(responseCode = "404", description = "پاسخی برای این متخصص یافت نشد")
-    })
-
-
-
 
     @GetMapping("/me")
     public ResponseEntity<ConsultationAnswerDto> findMine() {
@@ -85,13 +57,6 @@ public class ConsultationAnswerController {
     }
 
     @Operation(summary = "به‌روزرسانی پاسخ مشاوره")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "پاسخ با موفقیت به‌روزرسانی شد"),
-            @ApiResponse(responseCode = "404", description = "پاسخ یافت نشد")
-    })
-
-
-
 
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationAnswerDto> update(
@@ -103,13 +68,6 @@ public class ConsultationAnswerController {
     }
 
     @Operation(summary = "حذف پاسخ مشاوره بر اساس شناسه")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "پاسخ با موفقیت حذف شد"),
-            @ApiResponse(responseCode = "404", description = "پاسخ یافت نشد")
-    })
-
-
-
 
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {

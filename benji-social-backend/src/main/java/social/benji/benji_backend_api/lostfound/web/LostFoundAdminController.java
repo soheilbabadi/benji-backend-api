@@ -16,8 +16,6 @@ import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationF
 import java.util.UUID;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Minimal MVP moderation console for admins (ROLE_ADMIN enforced by SecurityConfig). */
@@ -40,12 +38,6 @@ class LostFoundAdminController {
     }
 
     @Operation(summary = "Open reports", description = "Executes the openReports endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/reports")
     public Page<social.benji.benji_backend_api.lostfound.domain.AdvertisementReportEntity> openReports(
@@ -54,16 +46,6 @@ class LostFoundAdminController {
     }
 
     @Operation(summary = "Approve", description = "Executes the approve endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/approve")
     public ManagedAdvertisementDto approve(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -72,16 +54,6 @@ class LostFoundAdminController {
     }
 
     @Operation(summary = "Reject", description = "Executes the reject endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/reject")
     public ManagedAdvertisementDto reject(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -91,16 +63,6 @@ class LostFoundAdminController {
     }
 
     @Operation(summary = "Deactivate", description = "Executes the deactivate endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/deactivate")
     public ManagedAdvertisementDto deactivate(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -110,16 +72,6 @@ class LostFoundAdminController {
     }
 
     @Operation(summary = "Delete expired or deactivated", description = "Executes the deleteExpiredOrDeactivated endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @DeleteMapping("/ads/{publicId}")
     public void deleteExpiredOrDeactivated(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -128,16 +80,6 @@ class LostFoundAdminController {
     }
 
     @Operation(summary = "Review", description = "Executes the review endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/reports/{reportId}/review")
     public void review(@Parameter(description = "report identifier") @PathVariable UUID reportId,

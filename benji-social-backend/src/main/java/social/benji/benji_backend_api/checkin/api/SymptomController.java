@@ -2,8 +2,6 @@ package social.benji.benji_backend_api.checkin.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -48,13 +46,6 @@ public class SymptomController {
     @Operation(
             summary = "Create a symptom",
             description = "Creates a symptom for an owned pet and optionally links it to an owned check-in.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Symptom created"),
-            @ApiResponse(responseCode = "400", description = "Invalid symptom data"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet or check-in not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<SymptomResponse> create(
@@ -68,12 +59,6 @@ public class SymptomController {
     @Operation(
             summary = "Get a symptom",
             description = "Returns a symptom only when it belongs to the owned pet.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Symptom returned"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Symptom belongs to another pet"),
-            @ApiResponse(responseCode = "404", description = "Pet or symptom not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public ResponseEntity<SymptomResponse> getById(
@@ -89,12 +74,6 @@ public class SymptomController {
     @Operation(
             summary = "List symptoms",
             description = "Lists owned-pet symptoms in descending recorded-time order, optionally filtered by type.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Symptoms returned"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<Page<SymptomResponse>> list(
@@ -114,13 +93,6 @@ public class SymptomController {
     @Operation(
             summary = "List symptoms in a date range",
             description = "Lists symptoms in ascending recorded-time order within the requested range.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Symptoms returned"),
-            @ApiResponse(responseCode = "400", description = "Invalid date range"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/range")
     public ResponseEntity<List<SymptomResponse>> listByDateRange(
@@ -140,12 +112,6 @@ public class SymptomController {
     @Operation(
             summary = "List symptoms by check-in",
             description = "Lists symptoms linked to an owned check-in for the same pet.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Symptoms returned"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Check-in belongs to another pet"),
-            @ApiResponse(responseCode = "404", description = "Pet or check-in not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/by-check-in/{checkInId}")
     public ResponseEntity<List<SymptomResponse>> listByCheckIn(
@@ -161,13 +127,6 @@ public class SymptomController {
     @Operation(
             summary = "Update a symptom",
             description = "Partially updates symptom fields and optionally changes or adds its check-in link.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Symptom updated"),
-            @ApiResponse(responseCode = "400", description = "Invalid symptom data"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Symptom or check-in belongs to another pet"),
-            @ApiResponse(responseCode = "404", description = "Pet or symptom not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}")
     public ResponseEntity<SymptomResponse> update(
@@ -185,12 +144,6 @@ public class SymptomController {
     @Operation(
             summary = "Delete a symptom",
             description = "Hard-deletes a symptom for an owned pet.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Symptom deleted"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Symptom belongs to another pet"),
-            @ApiResponse(responseCode = "404", description = "Pet or symptom not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
@@ -204,13 +157,6 @@ public class SymptomController {
     @Operation(
             summary = "Get symptom trend",
             description = "Aggregates symptom occurrences by type and daily, weekly, or monthly buckets.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Symptom trend returned"),
-            @ApiResponse(responseCode = "400", description = "Invalid period or date range"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Pet not owned by caller"),
-            @ApiResponse(responseCode = "404", description = "Pet not found")
-    })
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/trend")
     public ResponseEntity<SymptomTrendResponse> getTrend(

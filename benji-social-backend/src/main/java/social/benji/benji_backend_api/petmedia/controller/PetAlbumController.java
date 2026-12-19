@@ -17,8 +17,6 @@ import java.util.List;
 import java.util.UUID;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
@@ -39,16 +37,6 @@ public class PetAlbumController {
     }
 
     @Operation(summary = "Create", description = "Executes the create endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping
     public ResponseEntity<AlbumResponse> create(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -59,14 +47,6 @@ public class PetAlbumController {
     }
 
     @Operation(summary = "List", description = "Executes the list endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping
     public List<AlbumResponse> list(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -77,14 +57,6 @@ public class PetAlbumController {
     }
 
     @Operation(summary = "Get", description = "Executes the get endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/{albumId}")
     public AlbumResponse get(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -95,16 +67,6 @@ public class PetAlbumController {
 
     /** Partial update: null fields are left untouched. */
     @Operation(summary = "Update", description = "Executes the update endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PatchMapping("/{albumId}")
     public AlbumResponse update(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -118,16 +80,6 @@ public class PetAlbumController {
 
     /** Hard delete: removes every photo object from object storage and its DB row first. */
     @Operation(summary = "Delete", description = "Executes the delete endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @DeleteMapping("/{albumId}")
     public ResponseEntity<HttpStatus> delete(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -138,16 +90,6 @@ public class PetAlbumController {
     }
 
     @Operation(summary = "Set cover", description = "Executes the setCover endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PutMapping("/{albumId}/cover")
     public AlbumResponse setCover(@Parameter(description = "pet identifier") @PathVariable UUID petId,

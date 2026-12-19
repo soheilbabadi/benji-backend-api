@@ -24,8 +24,6 @@ import java.util.List;
 import java.util.UUID;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
@@ -54,16 +52,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "Create lost", description = "Executes the createLost endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/lost")
     public ResponseEntity<ManagedAdvertisementDto> createLost(
@@ -74,16 +62,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "Create found", description = "Executes the createFound endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/found")
     public ResponseEntity<ManagedAdvertisementDto> createFound(
@@ -94,14 +72,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "My ads", description = "Executes the myAds endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/ads")
     public Page<ManagedAdvertisementDto> myAds(@AuthenticationPrincipal UserPrincipal me,
@@ -110,14 +80,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "Get my ad", description = "Executes the getMyAd endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/ads/{publicId}")
     public ManagedAdvertisementDto getMyAd(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -127,16 +89,6 @@ class LostFoundUserController {
 
     /** Edit allowed only in REJECTED; type, pet link and status are immutable here. */
     @Operation(summary = "Update", description = "Executes the update endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PatchMapping("/ads/{publicId}")
     public ManagedAdvertisementDto update(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -163,16 +115,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "Initiate lost payment", description = "Executes the initiateLostPayment endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/payment")
     public PaymentResponse initiateLostPayment(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -184,16 +126,6 @@ class LostFoundUserController {
 
     /** Permanent resolution: remove the Lost advertisement and its advertisement-specific data. */
     @Operation(summary = "Resolve", description = "Executes the resolve endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/resolve")
     public ResponseEntity<Void> resolve(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -204,16 +136,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "Resubmit", description = "Executes the resubmit endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/resubmit")
     public ManagedAdvertisementDto resubmit(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -222,16 +144,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "Close", description = "Executes the close endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @DeleteMapping("/ads/{publicId}")
     public ResponseEntity<Void> close(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -243,16 +155,6 @@ class LostFoundUserController {
     // ---- Images (max 5 × 5MB, JPEG/PNG/WebP, private object storage) ------------------------
 
     @Operation(summary = "Upload image", description = "Executes the uploadImage endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping(value = "/ads/{publicId}/images", consumes = "multipart/form-data")
     public ResponseEntity<ImageDto> uploadImage(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -269,16 +171,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "Delete image", description = "Executes the deleteImage endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @DeleteMapping("/ads/{publicId}/images/{imageId}")
     public ResponseEntity<Void> deleteImage(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -289,14 +181,6 @@ class LostFoundUserController {
     }
 
     @Operation(summary = "List images", description = "Executes the listImages endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/ads/{publicId}/images")
     public List<ImageDto> listImages(@Parameter(description = "public identifier") @PathVariable UUID publicId,

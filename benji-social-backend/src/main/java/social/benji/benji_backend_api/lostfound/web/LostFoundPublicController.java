@@ -24,8 +24,6 @@ import java.util.Optional;
 import java.util.UUID;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
@@ -52,12 +50,6 @@ class LostFoundPublicController {
 
     /** Search only currently published advertisements. */
     @Operation(summary = "Search", description = "Executes the search endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/ads")
     public Page<PublicAdvertisementDto> search(
@@ -78,12 +70,6 @@ class LostFoundPublicController {
     }
 
     @Operation(summary = "Get ad", description = "Executes the getAd endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/ads/{publicId}")
     public PublicAdvertisementDto getAd(@Parameter(description = "resource identifier") @PathVariable UUID publicId) {
@@ -92,12 +78,6 @@ class LostFoundPublicController {
 
     /** Image delivery: returns a short-lived presigned URL for one private-bucket object. */
     @Operation(summary = "Image url", description = "Executes the imageUrl endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/ads/{publicId}/images/{imageId}")
     public ResponseEntity<Void> imageUrl(@Parameter(description = "resource identifier") @PathVariable UUID publicId, @PathVariable UUID imageId) {
@@ -114,16 +94,6 @@ class LostFoundPublicController {
      * reveal is audit-logged with rate limiting.
      */
     @Operation(summary = "Reveal contact", description = "Executes the revealContact endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/contact")
     public ContactRevealResponse revealContact(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -141,16 +111,6 @@ class LostFoundPublicController {
 
     /** Minimal MVP moderation entry point (approved: implement minimal POST /report). */
     @Operation(summary = "Report", description = "Executes the report endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/ads/{publicId}/report")
     public ResponseEntity<Void> report(@Parameter(description = "public identifier") @PathVariable UUID publicId,

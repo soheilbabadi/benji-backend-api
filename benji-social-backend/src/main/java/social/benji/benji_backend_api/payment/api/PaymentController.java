@@ -11,8 +11,6 @@ import social.benji.benji_backend_api.payment.application.dto.PaymentResponse;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "Payment", description = "Payment API endpoints")
@@ -23,15 +21,6 @@ public class PaymentController {
     private final PaymentUseCase paymentUseCase;
 
     @Operation(summary = "Request payment", description = "Executes the requestPayment endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
     @PostMapping("/request")
     public ResponseEntity<PaymentResponse> requestPayment(
             @AuthenticationPrincipal UserPrincipal principal,
@@ -40,12 +29,6 @@ public class PaymentController {
     }
 
     @Operation(summary = "Callback", description = "Executes the callback endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/callback")
     public ResponseEntity<String> callback(

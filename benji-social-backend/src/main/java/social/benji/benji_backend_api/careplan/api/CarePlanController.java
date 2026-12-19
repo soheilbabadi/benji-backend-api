@@ -29,8 +29,6 @@ import java.util.List;
 import java.util.UUID;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "CarePlan", description = "CarePlan API endpoints")
@@ -42,14 +40,6 @@ public class CarePlanController {
     private final CarePlanService carePlanService;
 
     @Operation(summary = "Create", description = "Executes the create endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/api/v1/care-plans")
@@ -60,14 +50,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "Update", description = "Executes the update endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/api/v1/care-plans/{id}")
@@ -78,12 +60,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "Get", description = "Executes the get endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/care-plans/{id}")
@@ -92,12 +68,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "List", description = "Executes the list endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/care-plans")
@@ -108,14 +78,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "Delete", description = "Executes the delete endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/api/v1/care-plans/{id}")
@@ -125,16 +87,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "Activate", description = "Executes the activate endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/api/v1/pets/{petId}/care-plans/{carePlanId}/activate")
@@ -150,14 +102,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "List pet care plans", description = "Executes the listPetCarePlans endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/pets/{petId}/care-plans")
@@ -170,14 +114,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "Get pet care plan", description = "Executes the getPetCarePlan endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/pet-care-plans/{id}")
@@ -190,16 +126,6 @@ public class CarePlanController {
     }
 
     @Operation(summary = "Deactivate", description = "Executes the deactivate endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/api/v1/pet-care-plans/{id}")

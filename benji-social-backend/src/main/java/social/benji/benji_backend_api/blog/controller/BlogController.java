@@ -30,8 +30,6 @@ import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationF
 import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
@@ -50,11 +48,6 @@ public class BlogController {
     private final BlogCommentService blogCommentService;
 
     @Operation(summary = "List posts", description = "Executes the listPosts endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
     @GetMapping("/posts")
     public ResponseEntity<Page<BlogPostDto>> listPosts(
             @Parameter(description = "status parameter") @RequestParam(required = false) BlogPostStatus status,
@@ -67,12 +60,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Get post by id", description = "Executes the getPostById endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/posts/{id}")
     public ResponseEntity<BlogPostDto> getPostById(@Parameter(description = "resource identifier") @PathVariable String id) {
@@ -80,12 +67,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Get post by slug", description = "Executes the getPostBySlug endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/posts/slug/{slug}")
     public ResponseEntity<BlogPostDto> getPostBySlug(@Parameter(description = "resource identifier") @PathVariable String slug) {
@@ -93,12 +74,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Get posts by author", description = "Executes the getPostsByAuthor endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/posts/author/{authorId}")
     public ResponseEntity<List<BlogPostDto>> getPostsByAuthor(@Parameter(description = "resource identifier") @PathVariable String authorId) {
@@ -106,16 +81,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Create post", description = "Executes the createPost endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/posts")
     public ResponseEntity<BlogPostDto> createPost(
@@ -125,16 +90,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Update post", description = "Executes the updatePost endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PutMapping("/posts/{id}")
     public ResponseEntity<BlogPostDto> updatePost(
@@ -145,16 +100,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Delete post", description = "Executes the deletePost endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @DeleteMapping("/posts/{id}")
     public ResponseEntity<Void> deletePost(
@@ -165,12 +110,6 @@ public class BlogController {
     }
 
     @Operation(summary = "List comments by post", description = "Executes the listCommentsByPost endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/comments/post/{blogPostId}")
     public ResponseEntity<Page<BlogCommentDto>> listCommentsByPost(
@@ -181,12 +120,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Get all comments by post", description = "Executes the getAllCommentsByPost endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/comments/post/{blogPostId}/all")
     public ResponseEntity<List<BlogCommentDto>> getAllCommentsByPost(@Parameter(description = "resource identifier") @PathVariable String blogPostId) {
@@ -194,12 +127,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Get comment thread", description = "Executes the getCommentThread endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/comments/thread/{rootCommentId}")
     public ResponseEntity<List<BlogCommentDto>> getCommentThread(@Parameter(description = "resource identifier") @PathVariable String rootCommentId) {
@@ -207,12 +134,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Get comment by id", description = "Executes the getCommentById endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found")
-    })
-
 
     @GetMapping("/comments/{id}")
     public ResponseEntity<BlogCommentDto> getCommentById(@Parameter(description = "resource identifier") @PathVariable String id) {
@@ -220,16 +141,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Create comment", description = "Executes the createComment endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/comments")
     public ResponseEntity<BlogCommentDto> createComment(
@@ -239,14 +150,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Like comment", description = "Executes the likeComment endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Resource created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PostMapping("/comments/{id}/like")
     public ResponseEntity<BlogCommentDto> likeComment(@Parameter(description = "resource identifier") @PathVariable String id) {
@@ -254,14 +157,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Unlike comment", description = "Executes the unlikeComment endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @DeleteMapping("/comments/{id}/like")
     public ResponseEntity<BlogCommentDto> unlikeComment(@Parameter(description = "resource identifier") @PathVariable String id) {
@@ -269,16 +164,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Moderate comment", description = "Executes the moderateComment endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @PatchMapping("/comments/{id}/moderate")
     public ResponseEntity<Void> moderateComment(
@@ -291,16 +176,6 @@ public class BlogController {
     }
 
     @Operation(summary = "Delete comment", description = "Executes the deleteComment endpoint.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Operation completed successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Requested resource not found"),
-            @ApiResponse(responseCode = "409", description = "Conflict with current resource state"),
-            @ApiResponse(responseCode = "422", description = "Unprocessable entity due to validation errors")
-    })
-
 
     @DeleteMapping("/comments/{id}")
     public ResponseEntity<Void> deleteComment(
