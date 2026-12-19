@@ -13,6 +13,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
 import social.benji.benji_backend_api.usermanagement.service.MobileNumberNormalizer;
+import social.benji.benji_backend_api.usermanagement.service.UserService;
 
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +57,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             UUID userId = UUID.fromString(subject);
             return userRepository.findById(userId)
-                    .filter(User::isActive)
+                    .filter(UserService::isActive)
                     .map(UserPrincipal::of);
         } catch (IllegalArgumentException e) {
             return Optional.empty();

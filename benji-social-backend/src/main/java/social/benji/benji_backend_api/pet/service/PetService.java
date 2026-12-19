@@ -25,10 +25,13 @@ public class PetService {
 
     private final PetRepository petRepository;
     private final BreedRepository breedRepository;
+    private final PetLifecycleService petLifecycle;
 
-    public PetService(PetRepository petRepository, BreedRepository breedRepository) {
+    public PetService(PetRepository petRepository, BreedRepository breedRepository,
+                      PetLifecycleService petLifecycle) {
         this.petRepository = petRepository;
         this.breedRepository = breedRepository;
+        this.petLifecycle = petLifecycle;
     }
 
     @Transactional
@@ -40,7 +43,7 @@ public class PetService {
         validateFieldRules(name, dateOfBirth, weightKg, microchipNumber);
         validateBreedMatchesSpecies(breedId, species);
 
-        Pet pet = Pet.create(ownerId, normalizeName(name), species);
+        Pet pet = petLifecycle.create(ownerId, normalizeName(name), species);
         pet.setBreedId(breedId);
         if (sex != null) {
             pet.setSex(sex);
@@ -79,7 +82,7 @@ public class PetService {
                       String city, String bio) {
         Pet pet = getOwnedPet(petId, ownerId);
         try {
-            pet.ensureEditable();
+            petLifecycle.ensureEditable(pet);
         } catch (IllegalStateException e) {
             throw PetErrors.invalidStatusTransition();
         }
@@ -126,17 +129,17 @@ public class PetService {
 
     @Transactional
     public void archive(UUID petId, UUID ownerId) {
-        transition(getOwnedPet(petId, ownerId), Pet::archive);
+        transition(getOwnedPet(petId, ownerId), petLifecycle::archive);
     }
 
     @Transactional
     public void restore(UUID petId, UUID ownerId) {
-        transition(getOwnedPet(petId, ownerId), Pet::restore);
+        transition(getOwnedPet(petId, ownerId), petLifecycle::restore);
     }
 
     @Transactional
     public void markDeceased(UUID petId, UUID ownerId) {
-        transition(getOwnedPet(petId, ownerId), Pet::markDeceased);
+        transition(getOwnedPet(petId, ownerId), petLifecycle::markDeceased);
     }
 
     @Transactional(readOnly = true)

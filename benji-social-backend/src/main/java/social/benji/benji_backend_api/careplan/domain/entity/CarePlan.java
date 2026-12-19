@@ -87,9 +87,4 @@ public class CarePlan {
     void onUpdate() {
         updatedAt = OffsetDateTime.now(ZoneOffset.UTC);
     }
-
-    public void addItem(CarePlanItem item) {
-        item.setCarePlan(this);
-        items.add(item);
-    }
 }

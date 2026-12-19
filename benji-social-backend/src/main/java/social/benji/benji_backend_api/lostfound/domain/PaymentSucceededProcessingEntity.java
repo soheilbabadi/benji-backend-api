@@ -9,6 +9,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "lost_found_payment_succeeded_processing")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -27,7 +28,4 @@ public class PaymentSucceededProcessingEntity {
     @Builder.Default
     private Instant createdAt = Instant.now();
 
-    public void markProcessed(Instant now) {
-        processedAt = now;
-    }
 }

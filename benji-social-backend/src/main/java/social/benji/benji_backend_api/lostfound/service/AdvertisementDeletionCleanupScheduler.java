@@ -53,7 +53,9 @@ public class AdvertisementDeletionCleanupScheduler {
             }
         }
         for (AdvertisementDeletionCleanupEntity job : jobs) {
-            job.markProcessing();
+            job.setStatus(AdvertisementDeletionStatus.PROCESSING);
+            job.setAttemptCount(job.getAttemptCount() + 1);
+            job.setUpdatedAt(Instant.now());
             cleanupRepository.save(job);
             try {
                 if (job.getImageObjectKeys() != null
@@ -66,7 +68,9 @@ public class AdvertisementDeletionCleanupScheduler {
                 }
                 cleanupRepository.delete(job);
             } catch (RuntimeException e) {
-                job.markFailed(e.getMessage());
+                job.setStatus(AdvertisementDeletionStatus.FAILED);
+                job.setLastError(e.getMessage() == null ? "Deletion cleanup failed" : e.getMessage());
+                job.setUpdatedAt(Instant.now());
                 cleanupRepository.save(job);
                 log.warn("Advertisement deletion file cleanup failed for {}",
                         job.getAdvertisementPublicId(), e);

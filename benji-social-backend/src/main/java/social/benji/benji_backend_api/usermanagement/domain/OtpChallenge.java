@@ -1,6 +1,5 @@
 package social.benji.benji_backend_api.usermanagement.domain;
 
-import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -78,24 +77,5 @@ public class OtpChallenge {
             id = UUID.randomUUID();
         }
         createdAt = Instant.now();
-    }
-
-    public boolean isExpired(Instant now) {
-        return !now.isBefore(expiresAt);
-    }
-
-    public boolean hasAttemptsLeft() {
-        return attempts < maxAttempts;
-    }
-
-    /** Constant-time comparison to avoid timing side channels on code guessing. */
-    public boolean matches(String candidate) {
-        return MessageDigest.isEqual(
-                code.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                candidate.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-    }
-
-    public boolean isUsable(Instant now) {
-        return status == OtpChallengeStatus.CREATED && !isExpired(now) && hasAttemptsLeft();
     }
 }

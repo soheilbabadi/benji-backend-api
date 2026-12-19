@@ -9,6 +9,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "lost_found_advertisement_deletion_cleanup")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -47,21 +48,4 @@ public class AdvertisementDeletionCleanupEntity {
     @Column(name = "version", nullable = false)
     @Builder.Default
     private long version = 0L;
-
-    public void markProcessing() {
-        status = AdvertisementDeletionStatus.PROCESSING;
-        attemptCount++;
-        updatedAt = Instant.now();
-    }
-
-    public void markFailed(String error) {
-        status = AdvertisementDeletionStatus.FAILED;
-        lastError = error == null ? "Deletion cleanup failed" : error;
-        updatedAt = Instant.now();
-    }
-
-    public void markPendingRetry() {
-        status = AdvertisementDeletionStatus.PENDING;
-        updatedAt = Instant.now();
-    }
 }

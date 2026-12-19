@@ -16,7 +16,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
-import org.hibernate.envers.NotAudited;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -82,14 +81,4 @@ public class PaymentEventOutboxEntity {
     @Version
     @Column(name = "version", nullable = false)
     private long version;
-
-    public void markProcessed() {
-        this.processed = true;
-        this.processedAt = Instant.now();
-    }
-
-    public void markFailure(String error) {
-        this.retryCount++;
-        this.lastError = error != null && error.length() > 500 ? error.substring(0, 500) : error;
-    }
 }

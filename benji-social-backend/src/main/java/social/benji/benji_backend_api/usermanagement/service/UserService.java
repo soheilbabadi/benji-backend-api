@@ -3,8 +3,14 @@ package social.benji.benji_backend_api.usermanagement.service;
 import java.util.Optional;
 
 import social.benji.benji_backend_api.usermanagement.domain.User;
+import social.benji.benji_backend_api.usermanagement.domain.UserStatus;
 
 public interface UserService {
+
+    /** An identity is usable only while ACTIVE and not soft-deleted. */
+    static boolean isActive(User user) {
+        return user != null && user.getStatus() == UserStatus.ACTIVE && user.getDeletedAt() == null;
+    }
 
     Optional<User> findByMobile(String normalizedMobile);
 

@@ -16,8 +16,9 @@ import social.benji.benji_backend_api.consultation.domain.valueobject.Consultati
 import social.benji.benji_backend_api.payment.application.PaymentApplicationService;
 import social.benji.benji_backend_api.payment.application.dto.CreatePaymentRequest;
 import social.benji.benji_backend_api.payment.application.dto.PaymentResponse;
-import social.benji.benji_backend_api.payment.domain.model.Tariff;
-import social.benji.benji_backend_api.payment.domain.repository.TariffRepository;
+import social.benji.benji_backend_api.payment.domain.ServiceType;
+import social.benji.benji_backend_api.payment.domain.TariffEntity;
+import social.benji.benji_backend_api.payment.repository.TariffRepository;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 
 import java.math.BigDecimal;
@@ -51,7 +52,9 @@ public class ConsultationPaymentServiceImpl implements ConsultationPaymentServic
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Consultation not found"));
         authorization.requireOwner(consultation.getId());
 
-        Tariff activeTariff = tariffRepository.findByServiceTypeAndActiveTrue(PaidServiceType.EXPERT_CONSULTATION)
+        TariffEntity activeTariff = tariffRepository
+                .findFirstByServiceTypeAndActiveTrueOrderByActivatedAtDesc(
+                        ServiceType.valueOf(PaidServiceType.EXPERT_CONSULTATION.name()))
                 .orElseThrow(() -> new BenjiCustomException.ValidationException("NO_ACTIVE_TARIFF"));
 
         UUID callerId = parseUuid(authorization.callerId(), "Authenticated user ID is not a valid UUID");
@@ -65,7 +68,7 @@ public class ConsultationPaymentServiceImpl implements ConsultationPaymentServic
                         consultationPublicId,
                         idempotencyKey));
 
-        consultation.setPrice(BigDecimal.valueOf(activeTariff.getAmount()));
+        consultation.setPrice(activeTariff.getAmount());
         consultation.setStatus(ConsultationStatus.PAYMENT_PENDING);
         consultation.setUpdatedAt(java.time.Instant.now());
         consultationRepository.save(consultation);

@@ -23,7 +23,7 @@ class LostFoundMapper {
                 a.getAnimalName(), a.getSex(), a.getColor(), a.getDistinguishingCharacteristics(),
                 a.getDescription(), a.getIncidentAt(), a.getCountry(), a.getCity(), a.getArea(),
                 a.getLatitude(), a.getLongitude(), a.getLocationPrecision(), a.getContactMethod(),
-                a.maskedContactPhone(), a.getRewardAmountIrr(),
+                maskedContactPhone(a), a.getRewardAmountIrr(),
                 a.getPublishedAt(), a.getExpiresAt(), a.getResolvedAt(),
                 imageDtos(a.getId()));
     }
@@ -38,6 +38,15 @@ class LostFoundMapper {
                 a.getRewardAmountIrr(), a.isIncludeInSearch(), a.getPublishedAt(), a.getExpiresAt(),
                 a.getResolvedAt(), a.getClosedAt(), a.getCreatedAt(), a.getUpdatedAt(), a.getVersion(),
                 imageDtos(a.getId()));
+    }
+
+    /** "+98912••••12" style mask used on ALL public DTOs. Never leaks the full number. */
+    private static String maskedContactPhone(LostFoundAdvertisementEntity a) {
+        String p = a.getContactPhoneE164();
+        if (p == null || p.length() < 7) {
+            return null;
+        }
+        return p.substring(0, Math.min(5, p.length() - 6)) + "•••" + p.substring(p.length() - 3);
     }
 
     private List<ImageDto> imageDtos(java.util.UUID advertisementId) {

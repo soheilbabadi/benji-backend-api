@@ -116,20 +116,6 @@ public class User {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
-    public static User newActive(String normalizedMobile) {
-        return User.builder()
-                .id(UUID.randomUUID())
-                .mobileNumber(normalizedMobile)
-                .mobileVerified(true)
-                .status(UserStatus.ACTIVE)
-                .role(UserRole.USER)
-                .build();
-    }
-
-    public boolean isActive() {
-        return status == UserStatus.ACTIVE && deletedAt == null;
-    }
-
     @PrePersist
     void onCreate() {
         if (id == null) {

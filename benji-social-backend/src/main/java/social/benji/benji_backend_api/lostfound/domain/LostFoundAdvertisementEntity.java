@@ -17,7 +17,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
-import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.lostfound.domain.lifecycle.FoundAdvertisementLifecycle;
 import social.benji.benji_backend_api.lostfound.domain.lifecycle.LostAdvertisementLifecycle;
 
@@ -28,16 +27,18 @@ import java.util.UUID;
 /**
  * A LOST or FOUND advertisement. Single shared entity for both types (approved design): the
  * type-conditional logic is small and localized — petId required for LOST, forbidden for FOUND —
- * and enforced here AND by DB CHECK constraints (lostfound changelog 001).
+ * and enforced by DB CHECK constraints (lostfound changelog 001) plus the service-layer
+ * type-consistency guard.
  *
  * <p>Boundary rules:</p>
  * <ul>
  *   <li>userId / petId / breedId are bare UUIDs with NO foreign keys to other modules' tables.</li>
  *   <li>Pet ownership is verified server-side at creation via a port — never trusted from the client.</li>
- *   <li>Status changes go exclusively through independent LOST/FOUND lifecycle methods; activation of a LOST ad can
- *       only be triggered by the module-internal payment-success handler, never by an HTTP call.</li>
+ *   <li>Status changes go exclusively through the independent LOST/FOUND lifecycle transitions in
+ *       {@code AdvertisementLifecycleService}; activation of a LOST ad can only be triggered by the
+ *       module-internal payment-success handler, never by an HTTP call.</li>
  *   <li>Contact phone is ad-specific data explicitly provided by the advertiser; public reads get
- *       a MASKED value ({@link #maskedContactPhone()}); full value only via the reveal endpoint.</li>
+ *       a MASKED value (see {@code LostFoundMapper}); full value only via the reveal endpoint.</li>
  * </ul>
  */
 @Entity
@@ -49,9 +50,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class LostFoundAdvertisementEntity {
-
-    /** Approved publication duration: exactly 30 x 24 hours, measured with Instant plusSeconds. */
-    public static final long ADVERTISEMENT_TTL_SECONDS = 30L * 24L * 60L * 60L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -210,189 +208,6 @@ public class LostFoundAdvertisementEntity {
         updatedAt = Instant.now();
     }
 
-    // ---- Type invariant (defense-in-depth over the DB CHECK constraints) ---------------------
-
-    public void assertTypeConsistency() {
-        if (advertisementType == AdvertisementType.LOST && petId == null) {
-            throw new BenjiCustomException.ValidationException("LOST advertisement requires a pet reference");
-        }
-        if (advertisementType == AdvertisementType.FOUND && petId != null) {
-            throw new BenjiCustomException.ValidationException("FOUND advertisement must not reference a pet profile");
-        }
-    }
-
-    public void enterModeration() {
-        assertTypeConsistency();
-        Instant now = Instant.now();
-        updatedAt = now;
-        if (advertisementType == AdvertisementType.LOST) {
-            lostLifecycleStatus = LostAdvertisementLifecycle.UNDER_REVIEW;
-            foundLifecycleStatus = null;
-            status = AdvertisementStatus.UNDER_REVIEW;
-        } else {
-            foundLifecycleStatus = FoundAdvertisementLifecycle.UNDER_REVIEW;
-            lostLifecycleStatus = null;
-            status = AdvertisementStatus.UNDER_REVIEW;
-        }
-    }
-
-    public void rejectLostOrFound(Instant now) {
-        if (advertisementType == AdvertisementType.LOST) {
-            LostAdvertisementLifecycle current = lostLifecycleStatus;
-            if (current != LostAdvertisementLifecycle.UNDER_REVIEW
-                    || !current.canTransitionTo(LostAdvertisementLifecycle.REJECTED)) {
-                throw new BenjiCustomException.ValidationException("Lost advertisement cannot be rejected");
-            }
-            lostLifecycleStatus = LostAdvertisementLifecycle.REJECTED;
-        } else {
-            FoundAdvertisementLifecycle current = foundLifecycleStatus;
-            if (current != FoundAdvertisementLifecycle.UNDER_REVIEW
-                    || !current.canTransitionTo(FoundAdvertisementLifecycle.REJECTED)) {
-                throw new BenjiCustomException.ValidationException("Found advertisement cannot be rejected");
-            }
-            foundLifecycleStatus = FoundAdvertisementLifecycle.REJECTED;
-        }
-        status = AdvertisementStatus.REJECTED;
-        rejectedAt = now;
-        updatedAt = now;
-    }
-
-    public void resubmit(Instant now) {
-        if (advertisementType == AdvertisementType.LOST) {
-            if (lostLifecycleStatus != LostAdvertisementLifecycle.REJECTED) {
-                throw new BenjiCustomException.ValidationException("Only rejected Lost advertisements can be resubmitted");
-            }
-            lostLifecycleStatus = LostAdvertisementLifecycle.UNDER_REVIEW;
-        } else {
-            if (foundLifecycleStatus != FoundAdvertisementLifecycle.REJECTED) {
-                throw new BenjiCustomException.ValidationException("Only rejected Found advertisements can be resubmitted");
-            }
-            foundLifecycleStatus = FoundAdvertisementLifecycle.UNDER_REVIEW;
-        }
-        status = AdvertisementStatus.UNDER_REVIEW;
-        resubmittedAt = now;
-        updatedAt = now;
-    }
-
-    public void approveLost(Instant now) {
-        if (advertisementType != AdvertisementType.LOST
-                || lostLifecycleStatus != LostAdvertisementLifecycle.UNDER_REVIEW) {
-            throw new BenjiCustomException.ValidationException("Lost advertisement cannot be approved");
-        }
-        lostLifecycleStatus = LostAdvertisementLifecycle.PAYMENT_PENDING;
-        status = AdvertisementStatus.PAYMENT_PENDING;
-        approvedAt = now;
-        paymentDeadlineAt = now.plusSeconds(48L * 60L * 60L);
-        updatedAt = now;
-    }
-
-    public void approveFound(Instant now) {
-        if (advertisementType != AdvertisementType.FOUND
-                || foundLifecycleStatus != FoundAdvertisementLifecycle.UNDER_REVIEW) {
-            throw new BenjiCustomException.ValidationException("Found advertisement cannot be approved");
-        }
-        foundLifecycleStatus = FoundAdvertisementLifecycle.PUBLISHED;
-        status = AdvertisementStatus.PUBLISHED;
-        approvedAt = now;
-        publishedAt = now;
-        expiresAt = now.plusSeconds(ADVERTISEMENT_TTL_SECONDS);
-        updatedAt = now;
-    }
-
-    public void publishLostAfterVerifiedPayment(Instant now) {
-        if (advertisementType != AdvertisementType.LOST
-                || lostLifecycleStatus != LostAdvertisementLifecycle.PAYMENT_PENDING) {
-            throw new BenjiCustomException.ValidationException("Lost advertisement is not awaiting verified payment");
-        }
-        lostLifecycleStatus = LostAdvertisementLifecycle.PUBLISHED;
-        status = AdvertisementStatus.PUBLISHED;
-        publishedAt = now;
-        expiresAt = now.plusSeconds(ADVERTISEMENT_TTL_SECONDS);
-        updatedAt = now;
-    }
-
-    public void expire(Instant now) {
-        if (expiresAt == null || now.isBefore(expiresAt)) {
-            throw new BenjiCustomException.ValidationException("Advertisement has not reached expiry");
-        }
-        if (advertisementType == AdvertisementType.LOST
-                && lostLifecycleStatus == LostAdvertisementLifecycle.PUBLISHED) {
-            lostLifecycleStatus = LostAdvertisementLifecycle.EXPIRED;
-            status = AdvertisementStatus.EXPIRED;
-        } else if (advertisementType == AdvertisementType.FOUND
-                && foundLifecycleStatus == FoundAdvertisementLifecycle.PUBLISHED) {
-            foundLifecycleStatus = FoundAdvertisementLifecycle.EXPIRED;
-            status = AdvertisementStatus.EXPIRED;
-        } else {
-            throw new BenjiCustomException.ValidationException("Advertisement cannot expire");
-        }
-        updatedAt = now;
-    }
-
-    public void deactivate(UUID administratorId, String reason, Instant now) {
-        if (reason == null || reason.isBlank()) {
-            throw new BenjiCustomException.ValidationException("Deactivation reason is required");
-        }
-        if (advertisementType == AdvertisementType.LOST
-                && lostLifecycleStatus == LostAdvertisementLifecycle.PUBLISHED) {
-            lostLifecycleStatus = LostAdvertisementLifecycle.DEACTIVATED;
-        } else if (advertisementType == AdvertisementType.FOUND
-                && foundLifecycleStatus == FoundAdvertisementLifecycle.PUBLISHED) {
-            foundLifecycleStatus = FoundAdvertisementLifecycle.DEACTIVATED;
-        } else {
-            throw new BenjiCustomException.ValidationException("Only published advertisements can be deactivated");
-        }
-        status = AdvertisementStatus.DEACTIVATED;
-        hiddenReason = reason;
-        deactivatedAt = now;
-        updatedAt = now;
-    }
-
-    // ---- Independent lifecycle transitions -----------------------------------------------
-
-    /** Called only by the verified Payment-success event handler. Duplicate delivery is a no-op. */
-    public void activateOnVerifiedPayment(UUID actingUserId) {
-        if (advertisementType != AdvertisementType.LOST) {
-            throw new BenjiCustomException.ValidationException("Only LOST advertisements require payment activation");
-        }
-        if (!userId.equals(actingUserId)) {
-            throw new BenjiCustomException.ValidationException("Payment event user does not match advertisement owner");
-        }
-        if (lostLifecycleStatus == LostAdvertisementLifecycle.PUBLISHED) {
-            return;
-        }
-        publishLostAfterVerifiedPayment(Instant.now());
-    }
-
-    public void markResolved(UUID resolverUserId, String note) {
-        if (!userId.equals(resolverUserId)) {
-            throw new BenjiCustomException.ResourceUnauthorizedException("Only the owner can resolve an advertisement");
-        }
-        resolvedByUserId = resolverUserId;
-        resolutionNote = note;
-        resolvedAt = Instant.now();
-    }
-
-    public void expireIfDue(Instant now) {
-        expire(now);
-    }
-
-    public void hide(String reason) {
-        deactivate(null, reason, Instant.now());
-    }
-
-    // ---- Privacy helpers -----------------------------------------------------------------------
-
-    /** "+98912••••12" style mask used on ALL public DTOs. Never leaks the full number. */
-    public String maskedContactPhone() {
-        String p = contactPhoneE164;
-        if (p == null || p.length() < 7) {
-            return null;
-        }
-        return p.substring(0, Math.min(5, p.length() - 6)) + "•••" + p.substring(p.length() - 3);
-    }
-
-    public boolean isOwnedBy(UUID candidateUserId) {
-        return userId != null && userId.equals(candidateUserId);
-    }
+    // Lifecycle transitions and privacy helpers live in AdvertisementLifecycleService / LostFoundMapper.
 }
+

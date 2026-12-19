@@ -1,5 +1,7 @@
 package social.benji.benji_backend_api.usermanagement.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
@@ -94,20 +96,20 @@ public class OtpService {
         OtpChallenge challenge = challengeRepository.findLatestActive(normalizedMobile)
                 .orElseThrow(UserManagementErrors::otpInvalid);
 
-        if (challenge.isExpired(now)) {
+        if (isExpired(challenge, now)) {
             challenge.setStatus(OtpChallengeStatus.EXPIRED);
             challengeRepository.save(challenge);
             throw UserManagementErrors.otpExpired();
         }
-        if (!challenge.hasAttemptsLeft()) {
+        if (!hasAttemptsLeft(challenge)) {
             challenge.setStatus(OtpChallengeStatus.BLOCKED);
             challengeRepository.save(challenge);
             throw UserManagementErrors.otpTooManyAttempts();
         }
 
         challenge.setAttempts(challenge.getAttempts() + 1);
-        if (!challenge.matches(candidateCode)) {
-            if (!challenge.hasAttemptsLeft()) {
+        if (!matches(challenge.getCode(), candidateCode)) {
+            if (!hasAttemptsLeft(challenge)) {
                 challenge.setStatus(OtpChallengeStatus.BLOCKED);
                 log.warn("OTP blocked after max attempts for mobile={}", mask(normalizedMobile));
             } else {
@@ -121,6 +123,21 @@ public class OtpService {
         challenge.setVerifiedAt(now);
         challengeRepository.save(challenge);
         log.info("OTP verified for mobile={}", mask(normalizedMobile));
+    }
+
+    private static boolean isExpired(OtpChallenge challenge, Instant now) {
+        return !now.isBefore(challenge.getExpiresAt());
+    }
+
+    private static boolean hasAttemptsLeft(OtpChallenge challenge) {
+        return challenge.getAttempts() < challenge.getMaxAttempts();
+    }
+
+    /** Constant-time comparison to avoid timing side channels on code guessing. */
+    private static boolean matches(String expectedCode, String candidateCode) {
+        return MessageDigest.isEqual(
+                expectedCode.getBytes(StandardCharsets.UTF_8),
+                candidateCode.getBytes(StandardCharsets.UTF_8));
     }
 
     private String generateCode() {

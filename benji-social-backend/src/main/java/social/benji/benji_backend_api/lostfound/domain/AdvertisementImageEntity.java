@@ -59,8 +59,4 @@ public class AdvertisementImageEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();
-
-    public static String objectKeyFor(UUID advertisementId, UUID imageId, String extension) {
-        return "lostfound/" + advertisementId + "/" + imageId + "." + extension;
-    }
 }

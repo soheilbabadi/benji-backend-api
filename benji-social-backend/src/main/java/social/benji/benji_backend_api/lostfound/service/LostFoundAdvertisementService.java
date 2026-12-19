@@ -43,6 +43,7 @@ public class LostFoundAdvertisementService {
     private final PaymentSucceededProcessingRepository paymentSucceededProcessing;
     private final ObjectStorage objectStorage;
     private final ObjectStorageProperties storageProperties;
+    private final AdvertisementLifecycleService lifecycle;
 
     public LostFoundAdvertisementService(LostFoundAdvertisementRepository advertisements,
                                         AdvertisementReportRepository reports,
@@ -54,7 +55,8 @@ public class LostFoundAdvertisementService {
                                         AdvertisementDeletionCleanupRepository deletionCleanup,
                                         PaymentSucceededProcessingRepository paymentSucceededProcessing,
                                         ObjectStorage objectStorage,
-                                        ObjectStorageProperties storageProperties) {
+                                        ObjectStorageProperties storageProperties,
+                                        AdvertisementLifecycleService lifecycle) {
         this.advertisements = advertisements;
         this.reports = reports;
         this.revealLogs = revealLogs;
@@ -66,6 +68,7 @@ public class LostFoundAdvertisementService {
         this.paymentSucceededProcessing = paymentSucceededProcessing;
         this.objectStorage = objectStorage;
         this.storageProperties = storageProperties;
+        this.lifecycle = lifecycle;
     }
 
     // ---- Creation ------------------------------------------------------------------------
@@ -78,8 +81,7 @@ public class LostFoundAdvertisementService {
         }
         draft.setAdvertisementType(AdvertisementType.LOST);
         draft.setUserId(advertiserId);
-        draft.enterModeration();
-        draft.assertTypeConsistency();
+        lifecycle.enterModeration(draft);
         return advertisements.save(draft);
     }
 
@@ -89,8 +91,7 @@ public class LostFoundAdvertisementService {
         draft.setAdvertisementType(AdvertisementType.FOUND);
         draft.setPetId(null);
         draft.setUserId(finderId);
-        draft.enterModeration();
-        draft.assertTypeConsistency();
+        lifecycle.enterModeration(draft);
         return advertisements.save(draft);
     }
 
@@ -103,7 +104,7 @@ public class LostFoundAdvertisementService {
         }
         LostFoundAdvertisementEntity ad = advertisements.findByPublicIdForUpdate(publicAdId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Advertisement not found"));
-        ad.rejectLostOrFound(Instant.now());
+        lifecycle.reject(ad, Instant.now());
         long sequence = rejectionHistory.countByAdvertisementId(ad.getId()) + 1;
         rejectionHistory.save(AdvertisementRejectionHistoryEntity.builder()
                 .advertisementId(ad.getId())
@@ -129,11 +130,7 @@ public class LostFoundAdvertisementService {
         LostFoundAdvertisementEntity ad = advertisements.findByPublicIdForUpdate(publicAdId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Advertisement not found"));
         Instant now = Instant.now();
-        if (ad.getAdvertisementType() == AdvertisementType.LOST) {
-            ad.approveLost(now);
-        } else {
-            ad.approveFound(now);
-        }
+        lifecycle.approve(ad, now);
         moderationHistory.save(AdvertisementModerationHistoryEntity.builder()
                 .advertisementId(ad.getId())
                 .advertisementType(ad.getAdvertisementType())
@@ -147,7 +144,7 @@ public class LostFoundAdvertisementService {
     @Transactional
     public LostFoundAdvertisementEntity resubmit(UUID advertiserId, UUID publicAdId) {
         LostFoundAdvertisementEntity ad = requireOwnedForUpdate(advertiserId, publicAdId);
-        ad.resubmit(Instant.now());
+        lifecycle.resubmit(ad, Instant.now());
         return advertisements.save(ad);
     }
 
@@ -215,13 +212,13 @@ public class LostFoundAdvertisementService {
             });
             return null;
         }
-        if (!ad.isOwnedBy(userId)) {
+        if (!lifecycle.isOwnedBy(ad, userId)) {
             throw new BenjiCustomException.ResourceUnauthorizedException("Not your advertisement");
         }
         if (ad.getStatus() != AdvertisementStatus.PUBLISHED) {
             throw new BenjiCustomException.ValidationException("Only published advertisements can be resolved");
         }
-        ad.markResolved(userId, note);
+        lifecycle.markResolved(ad, userId, note);
         permanentDelete(ad);
         return null;
     }
@@ -237,7 +234,7 @@ public class LostFoundAdvertisementService {
             });
             return null;
         }
-        if (!ad.isOwnedBy(userId)) {
+        if (!lifecycle.isOwnedBy(ad, userId)) {
             throw new BenjiCustomException.ResourceUnauthorizedException("Not your advertisement");
         }
         permanentDelete(ad);
@@ -253,7 +250,7 @@ public class LostFoundAdvertisementService {
                     "Advertisement cannot be edited in status " + ad.getStatus());
         }
         editor.accept(ad);
-        ad.assertTypeConsistency();
+        lifecycle.assertTypeConsistency(ad);
         return advertisements.save(ad);
     }
 
@@ -282,7 +279,7 @@ public class LostFoundAdvertisementService {
     @Transactional
     public void report(UUID reporterUserId, UUID publicAdId, ReportReason reason, String details) {
         LostFoundAdvertisementEntity ad = getPublic(publicAdId);
-        if (ad.isOwnedBy(reporterUserId)) {
+        if (lifecycle.isOwnedBy(ad, reporterUserId)) {
             throw new BenjiCustomException.ValidationException("Cannot report your own advertisement");
         }
         if (reports.existsByAdvertisementIdAndReporterUserIdAndStatus(
@@ -294,13 +291,22 @@ public class LostFoundAdvertisementService {
                 .reason(reason).details(details).build());
     }
 
+    /** Admin-only: closes an OPEN report as DISMISSED or ACTIONED (never re-opens). */
+    @Transactional
+    public void reviewReport(UUID adminUserId, UUID reportId, ReportStatus outcome, String note) {
+        reports.findById(reportId).ifPresent(report -> {
+            lifecycle.reviewReport(report, adminUserId, outcome, note);
+            reports.save(report);
+        });
+    }
+
     /** Admin-only entry point (controller enforces ROLE_ADMIN). */
     @Transactional
     public LostFoundAdvertisementEntity hideByAdmin(UUID administratorId, UUID publicAdId, String reason) {
         LostFoundAdvertisementEntity ad = advertisements.findByPublicIdForUpdate(publicAdId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Advertisement not found"));
         Instant now = Instant.now();
-        ad.deactivate(administratorId, reason, now);
+        lifecycle.deactivate(ad, administratorId, reason, now);
         moderationHistory.save(AdvertisementModerationHistoryEntity.builder()
                 .advertisementId(ad.getId())
                 .advertisementType(ad.getAdvertisementType())
@@ -367,7 +373,7 @@ public class LostFoundAdvertisementService {
     private LostFoundAdvertisementEntity requireOwned(UUID advertiserId, UUID publicAdId) {
         LostFoundAdvertisementEntity ad = advertisements.findByPublicId(publicAdId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Advertisement not found"));
-        if (!ad.isOwnedBy(advertiserId)) {
+        if (!lifecycle.isOwnedBy(ad, advertiserId)) {
             throw new BenjiCustomException.ResourceUnauthorizedException("Not your advertisement");
         }
         return ad;
@@ -376,7 +382,7 @@ public class LostFoundAdvertisementService {
     private LostFoundAdvertisementEntity requireOwnedForUpdate(UUID advertiserId, UUID publicAdId) {
         LostFoundAdvertisementEntity ad = advertisements.findByPublicIdForUpdate(publicAdId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Advertisement not found"));
-        if (!ad.isOwnedBy(advertiserId)) {
+        if (!lifecycle.isOwnedBy(ad, advertiserId)) {
             throw new BenjiCustomException.ResourceUnauthorizedException("Not your advertisement");
         }
         return ad;

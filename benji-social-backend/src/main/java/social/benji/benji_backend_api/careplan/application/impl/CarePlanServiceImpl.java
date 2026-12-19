@@ -269,7 +269,8 @@ public class CarePlanServiceImpl implements CarePlanService {
             item.setIntervalValue(request.intervalValue());
             item.setIntervalUnit(request.intervalUnit());
             item.setSortOrder(index);
-            carePlan.addItem(item);
+            item.setCarePlan(carePlan);
+            carePlan.getItems().add(item);
         }
     }
 

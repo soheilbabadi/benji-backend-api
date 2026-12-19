@@ -86,7 +86,7 @@ public class DefaultUserRoleService implements UserRoleService {
 
     private User findActiveUser(UUID userId) {
         return userRepository.findById(userId)
-                .filter(User::isActive)
+                .filter(UserService::isActive)
                 .orElseThrow(UserManagementErrors::userNotFound);
     }
 

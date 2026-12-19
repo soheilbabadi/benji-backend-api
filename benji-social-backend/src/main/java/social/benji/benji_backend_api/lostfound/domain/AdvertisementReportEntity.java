@@ -65,17 +65,4 @@ public class AdvertisementReportEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     @Builder.Default
     private Instant createdAt = Instant.now();
-
-    public void review(UUID adminUserId, ReportStatus outcome, String note) {
-        if (status != ReportStatus.OPEN) {
-            throw new IllegalStateException("Report already reviewed");
-        }
-        if (outcome == ReportStatus.OPEN) {
-            throw new IllegalArgumentException("Review outcome must be DISMISSED or ACTIONED");
-        }
-        this.status = outcome;
-        this.reviewedByUserId = adminUserId;
-        this.reviewNote = note;
-        this.reviewedAt = Instant.now();
-    }
 }

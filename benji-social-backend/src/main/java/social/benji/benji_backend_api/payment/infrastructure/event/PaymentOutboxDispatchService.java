@@ -6,11 +6,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import social.benji.benji_backend_api.payment.application.PaymentOutboxLifecycleService;
 import social.benji.benji_backend_api.payment.application.event.PaymentSucceededEvent;
-import social.benji.benji_backend_api.payment.domain.model.PaymentEventOutbox;
-import social.benji.benji_backend_api.payment.domain.repository.PaymentEventOutboxRepository;
+import social.benji.benji_backend_api.payment.domain.PaymentEventOutboxEntity;
+import social.benji.benji_backend_api.payment.domain.PaymentEventType;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
-import social.benji.benji_backend_api.payment.domain.valueobject.PaymentEventType;
+import social.benji.benji_backend_api.payment.repository.PaymentEventOutboxRepository;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -20,6 +21,7 @@ import java.util.UUID;
 class PaymentOutboxDispatchService {
 
     private final PaymentEventOutboxRepository outboxRepository;
+    private final PaymentOutboxLifecycleService outboxLifecycle;
     private final ApplicationEventPublisher eventPublisher;
     private final ObjectMapper objectMapper;
     @Value("${app.payment.outbox.max-retries:10}")
@@ -29,7 +31,7 @@ class PaymentOutboxDispatchService {
 
     @Transactional
     public void dispatch(UUID eventId) throws Exception {
-        PaymentEventOutbox event = outboxRepository.findByIdForUpdate(eventId).orElse(null);
+        PaymentEventOutboxEntity event = outboxRepository.findByIdForUpdate(eventId).orElse(null);
         if (event == null || event.isProcessed()) {
             return;
         }
@@ -37,7 +39,7 @@ class PaymentOutboxDispatchService {
             return;
         }
         publish(event);
-        event.markProcessed();
+        outboxLifecycle.markProcessed(event);
         outboxRepository.save(event);
     }
 
@@ -47,12 +49,12 @@ class PaymentOutboxDispatchService {
             if (event.isProcessed() || event.getRetryCount() >= maxRetries) {
                 return;
             }
-            event.markFailed(sanitizeFailure(failure));
+            outboxLifecycle.markFailure(event, sanitizeFailure(failure));
             outboxRepository.save(event);
         });
     }
 
-    private void publish(PaymentEventOutbox event) throws Exception {
+    private void publish(PaymentEventOutboxEntity event) throws Exception {
         if (event.getEventType() == PaymentEventType.PAYMENT_SUCCEEDED) {
             PaymentSucceededPayload payload =
                     objectMapper.readValue(event.getPayload(), PaymentSucceededPayload.class);
@@ -63,7 +65,7 @@ class PaymentOutboxDispatchService {
         }
     }
 
-    private boolean isReadyForRetry(PaymentEventOutbox event, Instant now) {
+    private boolean isReadyForRetry(PaymentEventOutboxEntity event, Instant now) {
         long backoff = Math.min(300_000L,
                 Math.max(100L, initialBackoffMs) * (1L << Math.max(0, event.getRetryCount())));
         return !event.getOccurredAt().plusMillis(backoff).isAfter(now);

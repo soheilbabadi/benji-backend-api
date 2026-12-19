@@ -143,9 +143,6 @@ class LostFoundAdminController {
     public void review(@Parameter(description = "report identifier") @PathVariable UUID reportId,
                        @Valid @RequestBody ReviewReportRequest body,
                        @AuthenticationPrincipal UserPrincipal admin) {
-        reports.findById(reportId).ifPresent(r -> {
-            r.review(admin.id(), body.outcome(), body.note());
-            reports.save(r);
-        });
+        service.reviewReport(admin.id(), reportId, body.outcome(), body.note());
     }
 }

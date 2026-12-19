@@ -23,14 +23,17 @@ public class LostPaymentDeadlineScheduler {
     private final LostFoundAdvertisementRepository advertisements;
     private final PaymentValidationUseCase paymentValidation;
     private final LostFoundAdvertisementService advertisementService;
+    private final AdvertisementLifecycleService lifecycle;
 
     LostPaymentDeadlineScheduler(
             LostFoundAdvertisementRepository advertisements,
             PaymentValidationUseCase paymentValidation,
-            LostFoundAdvertisementService advertisementService) {
+            LostFoundAdvertisementService advertisementService,
+            AdvertisementLifecycleService lifecycle) {
         this.advertisements = advertisements;
         this.paymentValidation = paymentValidation;
         this.advertisementService = advertisementService;
+        this.lifecycle = lifecycle;
     }
 
     @Scheduled(fixedDelayString = "${benji.lostfound.payment-deadline-scan-ms:300000}")
@@ -79,7 +82,7 @@ public class LostPaymentDeadlineScheduler {
                             PaidServiceType.LOST_PET_ADVERTISEMENT,
                             advertisement.getPublicId(),
                             advertisement.getUserId());
-                    advertisement.publishLostAfterVerifiedPayment(now);
+                    lifecycle.publishLostAfterVerifiedPayment(advertisement, now);
                     advertisements.save(advertisement);
                 } catch (RuntimeException e) {
                     log.warn("Could not publish advertisement {} after verified payment",

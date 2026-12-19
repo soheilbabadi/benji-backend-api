@@ -148,7 +148,8 @@ public class CarePlanSeedInitializer implements ApplicationRunner {
         carePlan.setAgeGroup(ageGroup);
         carePlan.setActive(true);
         for (CarePlanItem item : items) {
-            carePlan.addItem(item);
+            item.setCarePlan(carePlan);
+            carePlan.getItems().add(item);
         }
         return carePlan;
     }

@@ -35,15 +35,18 @@ public class AdvertisementImageService {
     private final LostFoundAdvertisementRepository advertisements;
     private final ObjectStorage storage;
     private final ObjectStorageProperties storageProperties;
+    private final AdvertisementLifecycleService lifecycle;
 
     public AdvertisementImageService(AdvertisementImageRepository images,
                                     LostFoundAdvertisementRepository advertisements,
                                     ObjectStorage storage,
-                                    ObjectStorageProperties storageProperties) {
+                                    ObjectStorageProperties storageProperties,
+                                    AdvertisementLifecycleService lifecycle) {
         this.images = images;
         this.advertisements = advertisements;
         this.storage = storage;
         this.storageProperties = storageProperties;
+        this.lifecycle = lifecycle;
     }
 
     @Transactional
@@ -63,7 +66,7 @@ public class AdvertisementImageService {
         }
         UUID imageId = UUID.randomUUID();
         // Backend-generated key — the client filename is never used.
-        String key = AdvertisementImageEntity.objectKeyFor(publicAdId, imageId, ext);
+        String key = objectKeyFor(publicAdId, imageId, ext);
         try {
             storage.put(storageProperties.bucketName(), key, new ByteArrayInputStream(bytes),
                     bytes.length, detectedMime(bytes));
@@ -119,7 +122,7 @@ public class AdvertisementImageService {
     private void requireEditableOwned(UUID advertiserId, UUID publicAdId) {
         LostFoundAdvertisementEntity ad = advertisements.findByPublicId(publicAdId)
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Advertisement not found"));
-        if (!ad.isOwnedBy(advertiserId)) {
+        if (!lifecycle.isOwnedBy(ad, advertiserId)) {
             throw new BenjiCustomException.ResourceUnauthorizedException("Not your advertisement");
         }
         if (!ad.getStatus().isEditable()) {
@@ -129,6 +132,11 @@ public class AdvertisementImageService {
     }
 
     // ---- Magic-byte sniffing (content validation independent of client headers) --------------
+
+    /** Object key format: lostfound/{advertisementId}/{imageId}.{ext} — backend-generated only. */
+    static String objectKeyFor(UUID advertisementId, UUID imageId, String extension) {
+        return "lostfound/" + advertisementId + "/" + imageId + "." + extension;
+    }
 
     private static String detectExtension(byte[] b, String declaredContentType) {
         String mime = detectedMime(b);

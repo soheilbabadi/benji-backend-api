@@ -93,17 +93,4 @@ public class TariffEntity {
     void onUpdate() {
         updatedAt = Instant.now();
     }
-
-    /**
-     * Whether this tariff may price NEW payments right now. The DB partial unique index is the
-     * authoritative "one active per service" guard; this additionally honours the validity window
-     * so a scheduled-but-not-yet-effective or expired tariff is never used even if an operator
-     * forgot to flip {@code is_active}.
-     */
-    public boolean isApplicableAt(Instant instant) {
-        if (!active) return false;
-        if (effectiveFrom != null && instant.isBefore(effectiveFrom)) return false;
-        if (effectiveTo != null && !instant.isBefore(effectiveTo)) return false;
-        return true;
-    }
 }

@@ -13,6 +13,7 @@ import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.domain.UserRole;
 import social.benji.benji_backend_api.usermanagement.domain.UserStatus;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
+import social.benji.benji_backend_api.usermanagement.service.UserService;
 
 /**
  * Bootstraps the default administrator account so the system is operable from
@@ -60,7 +61,7 @@ public class AdminBootstrapConfig {
 
         // 1. Someone is already in charge — leave the roster untouched.
         Optional<User> existingAdmin = userRepository.findAll().stream()
-                .filter(User::isActive)
+                .filter(UserService::isActive)
                 .filter(u -> u.getRole() == UserRole.ADMIN)
                 .findFirst();
         if (existingAdmin.isPresent()) {

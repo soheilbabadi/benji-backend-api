@@ -46,10 +46,13 @@ public class PetProfileService {
 
     private final PetService petService;
     private final BreedRepository breedRepository;
+    private final PetLifecycleService petLifecycle;
 
-    public PetProfileService(PetService petService, BreedRepository breedRepository) {
+    public PetProfileService(PetService petService, BreedRepository breedRepository,
+                             PetLifecycleService petLifecycle) {
         this.petService = petService;
         this.breedRepository = breedRepository;
+        this.petLifecycle = petLifecycle;
     }
 
     /**
@@ -191,22 +194,22 @@ public class PetProfileService {
 
     @Transactional
     public void markLost(UUID petId, UUID ownerId) {
-        transition(petId, ownerId, Pet::markLost);
+        transition(petId, ownerId, petLifecycle::markLost);
     }
 
     @Transactional
     public void markFound(UUID petId, UUID ownerId) {
-        transition(petId, ownerId, Pet::markFound);
+        transition(petId, ownerId, petLifecycle::markFound);
     }
 
     @Transactional
     public void markRecovered(UUID petId, UUID ownerId) {
-        transition(petId, ownerId, Pet::markRecovered);
+        transition(petId, ownerId, petLifecycle::markRecovered);
     }
 
     @Transactional
     public void markRehomed(UUID petId, UUID ownerId) {
-        transition(petId, ownerId, Pet::markRehomed);
+        transition(petId, ownerId, petLifecycle::markRehomed);
     }
 
     // ----- Shared appliers (used by create, section PATCH and legacy PATCH) --
@@ -360,7 +363,7 @@ public class PetProfileService {
     private Pet editablePet(UUID petId, UUID ownerId) {
         Pet pet = petService.getOwnedPet(petId, ownerId);
         try {
-            pet.ensureEditable();
+            petLifecycle.ensureEditable(pet);
         } catch (IllegalStateException e) {
             throw PetErrors.invalidStatusTransition();
         }

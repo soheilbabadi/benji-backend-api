@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import social.benji.benji_backend_api.usermanagement.domain.User;
+import social.benji.benji_backend_api.usermanagement.domain.UserRole;
+import social.benji.benji_backend_api.usermanagement.domain.UserStatus;
 import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
 
@@ -23,7 +25,7 @@ public class DefaultUserService implements UserService {
     @Transactional(readOnly = true)
     public User findById(java.util.UUID id) {
         return userRepository.findById(id)
-                .filter(User::isActive)
+                .filter(UserService::isActive)
                 .orElseThrow(UserManagementErrors.accountUnavailable());
     }
 
@@ -41,7 +43,13 @@ public class DefaultUserService implements UserService {
         boolean createdHere = false;
         User user;
         try {
-            user = userRepository.saveAndFlush(User.newActive(normalizedMobile));
+            user = userRepository.saveAndFlush(User.builder()
+                    .id(java.util.UUID.randomUUID())
+                    .mobileNumber(normalizedMobile)
+                    .mobileVerified(true)
+                    .status(UserStatus.ACTIVE)
+                    .role(UserRole.USER)
+                    .build());
             createdHere = true;
         } catch (DataIntegrityViolationException e) {
             user = userRepository.findLiveByMobile(normalizedMobile)

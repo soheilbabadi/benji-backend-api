@@ -7,8 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import social.benji.benji_backend_api.payment.application.dto.CreatePaymentRequest;
 import social.benji.benji_backend_api.payment.application.dto.PaymentResponse;
-import social.benji.benji_backend_api.payment.domain.model.*;
-import social.benji.benji_backend_api.payment.domain.repository.*;
+import social.benji.benji_backend_api.payment.domain.PaymentIdempotencyKeyEntity;
+import social.benji.benji_backend_api.payment.domain.PaymentTransactionEntity;
+import social.benji.benji_backend_api.payment.domain.ServiceType;
+import social.benji.benji_backend_api.payment.repository.*;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaymentStatus;
 
@@ -38,8 +40,8 @@ public class PaymentApplicationService implements PaymentUseCase {
 
     @Override
     public PaymentResponse createPayment(UUID userId, CreatePaymentRequest request) {
-        Optional<PaymentIdempotencyKey> existing = idempotencyRepository.findById(request.idempotencyKey());
-        PaymentTransaction tx;
+        Optional<PaymentIdempotencyKeyEntity> existing = idempotencyRepository.findById(request.idempotencyKey());
+        PaymentTransactionEntity tx;
         if (existing.isEmpty()) {
             try {
                 tx = paymentWriteService.createTransaction(userId, request);
@@ -58,23 +60,23 @@ public class PaymentApplicationService implements PaymentUseCase {
             return toResponse(tx);
         }
         PaymentGateway.GatewayRequestResult gatewayResult =
-                requestGatewayWithRetry(tx.getId(), tx.getAmount());
-        PaymentTransaction updated = paymentWriteService.persistGatewayMetadata(
+                requestGatewayWithRetry(tx.getId(), tx.getAmount().longValueExact());
+        PaymentTransactionEntity updated = paymentWriteService.persistGatewayMetadata(
                 tx.getId(), gatewayResult.authority(), gatewayResult.paymentUrl());
         return toResponse(updated);
     }
 
     @Override
     public PaymentResponse verifyCallback(String authority) {
-        Optional<PaymentTransaction> initial = transactionRepository.findByGatewayAuthority(authority);
+        Optional<PaymentTransactionEntity> initial = transactionRepository.findByGatewayAuthority(authority);
         if (initial.isEmpty()) {
             throw new IllegalArgumentException("Unknown payment authority");
         }
-        if (initial.get().getStatus() == PaymentStatus.SUCCESS) {
+        if (initial.get().getStatus() == social.benji.benji_backend_api.payment.domain.PaymentStatus.SUCCESS) {
             return toResponse(initial.get());
         }
-        if (initial.get().getStatus() == PaymentStatus.FAILED
-                || initial.get().getStatus() == PaymentStatus.CANCELLED) {
+        if (initial.get().getStatus() == social.benji.benji_backend_api.payment.domain.PaymentStatus.FAILED
+                || initial.get().getStatus() == social.benji.benji_backend_api.payment.domain.PaymentStatus.CANCELLED) {
             return toResponse(initial.get());
         }
 
@@ -87,7 +89,7 @@ public class PaymentApplicationService implements PaymentUseCase {
 
         try {
             PaymentGateway.GatewayVerificationResult result = verifyGatewayWithRetry(
-                    authority, claim.transaction().getAmount());
+                    authority, claim.transaction().getAmount().longValueExact());
             return toResponse(paymentWriteService.persistVerification(
                     claim.transaction().getId(), claim.claimToken(), result));
         } catch (IllegalStateException e) {
@@ -98,11 +100,11 @@ public class PaymentApplicationService implements PaymentUseCase {
         }
     }
 
-    private PaymentTransaction loadExistingIdempotentTransaction(UUID userId,
-                                                                 CreatePaymentRequest request,
-                                                                 PaymentIdempotencyKey key) {
-        if (!key.getUserId().equals(userId)
-                || key.getServiceType() != request.serviceType()
+    private PaymentTransactionEntity loadExistingIdempotentTransaction(UUID userId,
+                                                                       CreatePaymentRequest request,
+                                                                       PaymentIdempotencyKeyEntity key) {
+        if (!key.getUserId().equals(userId.toString())
+                || key.getServiceType() != ServiceType.valueOf(request.serviceType().name())
                 || !key.getServiceReferenceId().equals(request.serviceReferenceId())) {
             throw new IllegalArgumentException("Idempotency key does not match payment parameters");
         }
@@ -110,13 +112,15 @@ public class PaymentApplicationService implements PaymentUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("Payment transaction not found"));
     }
 
-    private PaymentResponse toResponse(PaymentTransaction tx) {
-        return new PaymentResponse(tx.getId(), tx.getStatus(), tx.getAmount(),
+    private PaymentResponse toResponse(PaymentTransactionEntity tx) {
+        return new PaymentResponse(tx.getId(),
+                tx.getStatus() == null ? null : PaymentStatus.valueOf(tx.getStatus().name()),
+                tx.getAmount() == null ? null : tx.getAmount().longValueExact(),
                 tx.getCurrency(), tx.getGatewayAuthority(), tx.getGatewayRequestId());
     }
 
     private PaymentGateway.GatewayRequestResult requestGatewayWithRetry(UUID transactionId,
-                                                                        Long amount) {
+                                                                        long amount) {
         return retryGatewayCall(
                 gatewayRequestMaxAttempts,
                 gatewayRequestInitialBackoffMs,
@@ -125,7 +129,7 @@ public class PaymentApplicationService implements PaymentUseCase {
     }
 
     private PaymentGateway.GatewayVerificationResult verifyGatewayWithRetry(String authority,
-                                                                            Long amount) {
+                                                                            long amount) {
         return retryGatewayCall(
                 gatewayVerifyMaxAttempts,
                 gatewayVerifyInitialBackoffMs,
@@ -177,9 +181,9 @@ public class PaymentApplicationService implements PaymentUseCase {
             UUID transactionId, UUID userId, PaidServiceType serviceType,
             UUID serviceReferenceId, Long amount, String currency,
             String gatewayReferenceId, Instant occurredAt) {
-        public PaymentSucceededPayload(PaymentTransaction tx) {
-            this(tx.getId(), tx.getUserId(), tx.getServiceType(),
-                    tx.getServiceReferenceId(), tx.getAmount(), tx.getCurrency(),
+        public PaymentSucceededPayload(PaymentTransactionEntity tx) {
+            this(tx.getId(), toUuid(tx.getUserId()), toPaidServiceType(tx),
+                    tx.getServiceReferenceId(), toAmount(tx), tx.getCurrency(),
                     tx.getGatewayReferenceId(), Instant.now());
         }
     }
@@ -187,8 +191,8 @@ public class PaymentApplicationService implements PaymentUseCase {
     public record PaymentFailedPayload(
             UUID transactionId, PaidServiceType serviceType, UUID serviceReferenceId,
             String failureReason, Instant occurredAt) {
-        public PaymentFailedPayload(PaymentTransaction tx) {
-            this(tx.getId(), tx.getServiceType(), tx.getServiceReferenceId(),
+        public PaymentFailedPayload(PaymentTransactionEntity tx) {
+            this(tx.getId(), toPaidServiceType(tx), tx.getServiceReferenceId(),
                     tx.getFailureReason(), Instant.now());
         }
     }
@@ -196,8 +200,20 @@ public class PaymentApplicationService implements PaymentUseCase {
     public record PaymentRefundedPayload(
             UUID transactionId, PaidServiceType serviceType, UUID serviceReferenceId,
             Instant occurredAt) {
-        public PaymentRefundedPayload(PaymentTransaction tx) {
-            this(tx.getId(), tx.getServiceType(), tx.getServiceReferenceId(), Instant.now());
+        public PaymentRefundedPayload(PaymentTransactionEntity tx) {
+            this(tx.getId(), toPaidServiceType(tx), tx.getServiceReferenceId(), Instant.now());
         }
+    }
+
+    private static UUID toUuid(String userId) {
+        return userId == null ? null : UUID.fromString(userId);
+    }
+
+    private static PaidServiceType toPaidServiceType(PaymentTransactionEntity tx) {
+        return tx.getServiceType() == null ? null : PaidServiceType.valueOf(tx.getServiceType().name());
+    }
+
+    private static Long toAmount(PaymentTransactionEntity tx) {
+        return tx.getAmount() == null ? null : tx.getAmount().longValueExact();
     }
 }

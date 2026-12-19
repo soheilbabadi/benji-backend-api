@@ -62,7 +62,7 @@ public class AuthenticationService {
             log.warn("Blocked/suspended sign-in attempt for userId={}", user.getId());
             throw UserManagementErrors.userBlocked();
         }
-        if (!user.isActive()) {
+        if (!UserService.isActive(user)) {
             // Deleted-but-released identity: treat as a fresh registration path is
             // impossible here because deletedAt rows are excluded from lookup,
             // so reaching this branch means a race — fail closed.

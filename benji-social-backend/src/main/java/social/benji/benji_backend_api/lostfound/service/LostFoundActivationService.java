@@ -27,13 +27,16 @@ public class LostFoundActivationService {
     private final LostFoundAdvertisementRepository advertisements;
     private final LostPaymentEventValidator paymentValidator;
     private final PaymentSucceededProcessingRepository paymentProcessing;
+    private final AdvertisementLifecycleService lifecycle;
 
     public LostFoundActivationService(LostFoundAdvertisementRepository advertisements,
                                       LostPaymentEventValidator paymentValidator,
-                                      PaymentSucceededProcessingRepository paymentProcessing) {
+                                      PaymentSucceededProcessingRepository paymentProcessing,
+                                      AdvertisementLifecycleService lifecycle) {
         this.advertisements = advertisements;
         this.paymentValidator = paymentValidator;
         this.paymentProcessing = paymentProcessing;
+        this.lifecycle = lifecycle;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -71,9 +74,9 @@ public class LostFoundActivationService {
         try {
             paymentValidator.validate(event, ad.getPublicId(), ad.getUserId());
             // Payer identity from the event must equal the advertiser (validated, never assumed).
-            ad.activateOnVerifiedPayment(event.userId());
+            lifecycle.activateOnVerifiedPayment(ad, event.userId());
             advertisements.save(ad);
-            processing.markProcessed(java.time.Instant.now());
+            processing.setProcessedAt(java.time.Instant.now());
             paymentProcessing.save(processing);
             log.info("Advertisement {} activated by verified payment {}",
                     ad.getPublicId(), event.transactionId());

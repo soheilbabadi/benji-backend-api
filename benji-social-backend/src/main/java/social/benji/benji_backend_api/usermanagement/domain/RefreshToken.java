@@ -1,9 +1,6 @@
 package social.benji.benji_backend_api.usermanagement.domain;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -58,25 +55,6 @@ public class RefreshToken {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
-
-    public static String hash(String rawToken) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(rawToken.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception e) {
-            throw new IllegalStateException("SHA-256 unavailable", e);
-        }
-    }
-
-    public boolean matches(String rawToken) {
-        return MessageDigest.isEqual(
-                tokenHash.getBytes(StandardCharsets.UTF_8),
-                hash(rawToken).getBytes(StandardCharsets.UTF_8));
-    }
-
-    public boolean isValid(Instant now) {
-        return revokedAt == null && now.isBefore(expiresAt);
-    }
 
     @PrePersist
     void onCreate() {

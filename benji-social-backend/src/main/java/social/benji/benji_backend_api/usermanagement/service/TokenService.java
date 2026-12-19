@@ -1,9 +1,12 @@
 package social.benji.benji_backend_api.usermanagement.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -49,7 +52,7 @@ public class TokenService {
         String raw = generateRawToken();
         repository.save(RefreshToken.builder()
                 .userId(userId)
-                .tokenHash(RefreshToken.hash(raw))
+                .tokenHash(hash(raw))
                 .expiresAt(now.plus(properties.ttl()))
                 .build());
         return raw;
@@ -62,7 +65,7 @@ public class TokenService {
     @Transactional
     public RefreshResult refresh(String rawToken) {
         Instant now = clock.instant();
-        RefreshToken stored = repository.findByTokenHash(RefreshToken.hash(rawToken))
+        RefreshToken stored = repository.findByTokenHash(hash(rawToken))
                 .orElseThrow(UserManagementErrors::invalidRefreshToken);
 
         if (stored.getRevokedAt() != null) {
@@ -71,7 +74,7 @@ public class TokenService {
             repository.revokeAllForUser(stored.getUserId(), now);
             throw UserManagementErrors.invalidRefreshToken();
         }
-        if (!stored.isValid(now)) {
+        if (!isValid(stored, now)) {
             throw UserManagementErrors.invalidRefreshToken();
         }
 
@@ -81,7 +84,7 @@ public class TokenService {
             Instant expiry = now.plus(properties.ttl());
             RefreshToken next = RefreshToken.builder()
                     .userId(userId)
-                    .tokenHash(RefreshToken.hash(replacement))
+                    .tokenHash(hash(replacement))
                     .expiresAt(expiry)
                     .build();
             repository.save(next);
@@ -96,7 +99,7 @@ public class TokenService {
     @Transactional
     public void revoke(String rawToken) {
         Instant now = clock.instant();
-        repository.findByTokenHash(RefreshToken.hash(rawToken))
+        repository.findByTokenHash(hash(rawToken))
                 .filter(t -> t.getRevokedAt() == null)
                 .ifPresent(t -> {
                     t.setRevokedAt(now);
@@ -107,6 +110,20 @@ public class TokenService {
     @Transactional
     public void revokeAllForUser(UUID userId) {
         repository.revokeAllForUser(userId, clock.instant());
+    }
+
+    /** Only the SHA-256 hex digest of a refresh token is ever persisted. */
+    private static String hash(String rawToken) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(rawToken.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
+    }
+
+    private static boolean isValid(RefreshToken token, Instant now) {
+        return token.getRevokedAt() == null && now.isBefore(token.getExpiresAt());
     }
 
     private String generateRawToken() {

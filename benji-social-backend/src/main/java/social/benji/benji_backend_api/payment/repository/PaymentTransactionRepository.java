@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import social.benji.benji_backend_api.payment.domain.PaymentStatus;
@@ -56,4 +57,29 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
     /** Latest attempt for a business operation; used to answer "what is the authoritative status?". */
     Optional<PaymentTransactionEntity> findTopByServiceTypeAndServiceReferenceIdOrderByCreatedAtDesc(
             ServiceType serviceType, UUID serviceReferenceId);
+
+    @Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from PaymentTransactionEntity t where t.id = :id")
+    Optional<PaymentTransactionEntity> findByIdForUpdate(@Param("id") UUID id);
+
+    /**
+     * Atomically claims a transaction for verification by writing a lease token into
+     * {@code failure_reason}; rows already claimed (non-matching token) are only re-claimable once
+     * the lease went stale, so concurrent callbacks serialize on the row.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+           update PaymentTransactionEntity t
+              set t.failureReason = :claimToken,
+                  t.updatedAt = :now
+            where t.id = :transactionId
+              and (t.failureReason is null
+                   or t.failureReason not like :claimLike
+                   or t.updatedAt < :staleBefore)
+           """)
+    int claimForVerification(@Param("transactionId") UUID transactionId,
+                             @Param("claimToken") String claimToken,
+                             @Param("claimLike") String claimLike,
+                             @Param("staleBefore") Instant staleBefore,
+                             @Param("now") Instant now);
 }

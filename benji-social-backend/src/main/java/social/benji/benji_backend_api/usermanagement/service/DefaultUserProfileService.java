@@ -44,7 +44,7 @@ public class DefaultUserProfileService implements UserProfileService {
     @Transactional(readOnly = true)
     public UserProfileDto getByUsername(String username) {
         User user = userRepository.findByUsernameIgnoreCaseAndDeletedAtIsNull(username)
-                .filter(User::isActive)
+                .filter(UserService::isActive)
                 .orElseThrow(UserManagementErrors::profileNotFound);
         return toPublicDto(user);
     }
@@ -113,7 +113,7 @@ public class DefaultUserProfileService implements UserProfileService {
 
     private User findActiveUser(UUID userId) {
         return userRepository.findById(userId)
-                .filter(User::isActive)
+                .filter(UserService::isActive)
                 .orElseThrow(UserManagementErrors::profileNotFound);
     }
 

@@ -108,7 +108,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
     @Transactional(readOnly = true)
     public AvatarDto getByUsername(String username) {
         User user = userRepository.findByUsernameIgnoreCaseAndDeletedAtIsNull(username)
-                .filter(User::isActive)
+                .filter(UserService::isActive)
                 .orElseThrow(UserManagementErrors::profileNotFound);
         return toDto(user);
     }
@@ -138,7 +138,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void assignDefaultAvatar(UUID userId) {
         User user = userRepository.findById(userId).orElse(null);
-        if (user == null || !user.isActive() || user.getAvatarObjectKey() != null) {
+        if (user == null || !UserService.isActive(user) || user.getAvatarObjectKey() != null) {
             return; // already seeded or replaced by the user
         }
         byte[] bytes;
@@ -207,7 +207,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
 
     private User findActiveUser(UUID userId) {
         return userRepository.findById(userId)
-                .filter(User::isActive)
+                .filter(UserService::isActive)
                 .orElseThrow(UserManagementErrors::profileNotFound);
     }
 

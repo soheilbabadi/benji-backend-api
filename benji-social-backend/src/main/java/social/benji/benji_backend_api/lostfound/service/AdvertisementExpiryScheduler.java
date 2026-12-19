@@ -19,9 +19,12 @@ class AdvertisementExpiryScheduler {
     private static final Logger log = LoggerFactory.getLogger(AdvertisementExpiryScheduler.class);
 
     private final LostFoundAdvertisementRepository advertisements;
+    private final AdvertisementLifecycleService lifecycle;
 
-    AdvertisementExpiryScheduler(LostFoundAdvertisementRepository advertisements) {
+    AdvertisementExpiryScheduler(LostFoundAdvertisementRepository advertisements,
+                                 AdvertisementLifecycleService lifecycle) {
         this.advertisements = advertisements;
+        this.lifecycle = lifecycle;
     }
 
     @Scheduled(fixedDelayString = "${benji.lostfound.expiry-scan-ms:3600000}")
@@ -31,7 +34,7 @@ class AdvertisementExpiryScheduler {
         List<LostFoundAdvertisementEntity> due =
                 advertisements.findByStatusAndExpiresAtBefore(AdvertisementStatus.PUBLISHED, now);
         for (LostFoundAdvertisementEntity ad : due) {
-            ad.expireIfDue(now); // re-checks status/expiry so concurrent resolves win safely
+            lifecycle.expireIfDue(ad, now); // re-checks status/expiry so concurrent resolves win safely
         }
         if (!due.isEmpty()) {
             advertisements.saveAll(due);
