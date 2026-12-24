@@ -21,7 +21,7 @@ import org.hibernate.envers.Audited;
  */
 @Entity
 @Audited
-@Table(name = "tbl_pet_photos")
+@Table(name = "pet_photos")
 @Getter
 @Setter
 @NoArgsConstructor

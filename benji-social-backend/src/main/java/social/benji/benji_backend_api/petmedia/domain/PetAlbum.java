@@ -15,7 +15,7 @@ import java.util.UUID;
  */
 @Entity
 @Audited
-@Table(name = "tbl_pet_albums")
+@Table(name = "pet_albums")
 @Getter
 @Setter
 @NoArgsConstructor

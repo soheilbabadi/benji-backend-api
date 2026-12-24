@@ -13,7 +13,7 @@ import social.benji.benji_backend_api.consultation.repository.ConsultationProces
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
 import social.benji.benji_backend_api.consultation.service.ConsultationLifecycleService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
-import social.benji.benji_backend_api.payment.application.event.PaymentSucceededEvent;
+import social.benji.benji_backend_api.payment.service.event.PaymentSucceededEvent;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 
 import java.math.BigDecimal;

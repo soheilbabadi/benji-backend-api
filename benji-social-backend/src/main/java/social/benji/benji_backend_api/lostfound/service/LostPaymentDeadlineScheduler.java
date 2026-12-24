@@ -8,10 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementStatus;
 import social.benji.benji_backend_api.lostfound.domain.LostFoundAdvertisementEntity;
 import social.benji.benji_backend_api.lostfound.repository.LostFoundAdvertisementRepository;
-import social.benji.benji_backend_api.payment.application.PaymentValidationUseCase;
+import social.benji.benji_backend_api.payment.service.PaymentValidationUseCase;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaidServiceType;
 import social.benji.benji_backend_api.payment.domain.valueobject.PaymentStatus;
-import social.benji.benji_backend_api.payment.application.event.PaymentSucceededEvent;
+import social.benji.benji_backend_api.payment.service.event.PaymentSucceededEvent;
 
 import java.time.Instant;
 import java.util.List;

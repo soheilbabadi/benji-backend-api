@@ -24,7 +24,7 @@ import social.benji.benji_backend_api.petmedia.valueobject.MediaType;
  */
 @Entity
 @Audited
-@Table(name = "tbl_pet_album_media")
+@Table(name = "pet_album_media")
 @Getter
 @Setter
 @NoArgsConstructor

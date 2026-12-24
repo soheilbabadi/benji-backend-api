@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import social.benji.benji_backend_api.petmedia.application.AlbumService;
+import social.benji.benji_backend_api.petmedia.service.AlbumService;
 import social.benji.benji_backend_api.petmedia.dto.AlbumResponse;
 import social.benji.benji_backend_api.petmedia.dto.CreateAlbumRequest;
 import social.benji.benji_backend_api.petmedia.dto.SetCoverRequest;

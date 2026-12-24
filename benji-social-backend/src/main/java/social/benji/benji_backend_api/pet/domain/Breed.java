@@ -24,7 +24,7 @@ import social.benji.benji_backend_api.pet.valueobject.PetSpecies;
  */
 @Entity
 @Audited
-@Table(name = "tbl_breeds")
+@Table(name = "breeds")
 @Getter
 @Setter
 @NoArgsConstructor

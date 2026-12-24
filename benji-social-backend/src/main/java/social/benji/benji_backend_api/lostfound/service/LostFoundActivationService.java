@@ -6,13 +6,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
-import social.benji.benji_backend_api.lostfound.application.payment.LostPaymentEventValidator;
+import social.benji.benji_backend_api.lostfound.service.payment.LostPaymentEventValidator;
 import social.benji.benji_backend_api.lostfound.domain.LostFoundAdvertisementEntity;
 import social.benji.benji_backend_api.lostfound.repository.LostFoundAdvertisementRepository;
 import social.benji.benji_backend_api.lostfound.repository.PaymentSucceededProcessingRepository;
 import social.benji.benji_backend_api.lostfound.domain.PaymentSucceededProcessingEntity;
 import org.springframework.dao.DataIntegrityViolationException;
-import social.benji.benji_backend_api.payment.application.event.PaymentSucceededEvent;
+import social.benji.benji_backend_api.payment.service.event.PaymentSucceededEvent;
 
 /**
  * The ONLY path that can turn a LOST advertisement PUBLISHED. Invoked from the payment module's

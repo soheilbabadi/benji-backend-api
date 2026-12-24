@@ -21,8 +21,8 @@ import social.benji.benji_backend_api.lostfound.domain.AdvertisementModerationHi
 import social.benji.benji_backend_api.lostfound.domain.AdvertisementModerationOperation;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 import social.benji.benji_backend_api.storage.ObjectStorageProperties;
-import social.benji.benji_backend_api.lostfound.application.payment.LostPaymentPreparation;
-import social.benji.benji_backend_api.payment.application.dto.CreatePaymentRequest;
+import social.benji.benji_backend_api.lostfound.service.payment.LostPaymentPreparation;
+import social.benji.benji_backend_api.payment.service.dto.CreatePaymentRequest;
 
 import java.time.Instant;
 import java.util.List;

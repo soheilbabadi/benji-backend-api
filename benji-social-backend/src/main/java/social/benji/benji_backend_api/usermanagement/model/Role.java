@@ -7,7 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 
 @Entity
 @Audited
-@Table(name = "tbl_roles")
+@Table(name = "roles")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

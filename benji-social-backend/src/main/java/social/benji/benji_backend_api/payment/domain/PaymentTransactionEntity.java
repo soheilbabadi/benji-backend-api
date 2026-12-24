@@ -35,7 +35,7 @@ import java.util.UUID;
  *   <li><b>Attempts = separate transactions</b> (decision C); DB partial unique indexes guarantee
  *       ≤1 in-flight and ≤1 SUCCESS row per business operation.</li>
  *   <li><b>Status changes go exclusively through
- *       {@link social.benji.benji_backend_api.payment.application.PaymentTransactionLifecycleService},
+ *       {@link social.benji.benji_backend_api.payment.service.PaymentTransactionLifecycleService},
  *       which enforces the state machine ({@link PaymentStatus#canTransitionTo}); a verified SUCCESS
  *       can never be demoted by a duplicate/delayed callback.</li>
  *   <li><b>Optimistic locking</b> via {@link #version}; the verify path additionally takes a

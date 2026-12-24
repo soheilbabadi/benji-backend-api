@@ -19,7 +19,7 @@ import java.util.Set;
  */
 @Entity
 @Audited
-@Table(name = "tbl_users")
+@Table(name = "users")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

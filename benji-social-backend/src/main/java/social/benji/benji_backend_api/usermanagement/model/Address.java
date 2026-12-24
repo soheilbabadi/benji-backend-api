@@ -6,7 +6,7 @@ import lombok.*;
 
 @Entity
 @Audited
-@Table(name = "tbl_addresses")
+@Table(name = "addresses")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

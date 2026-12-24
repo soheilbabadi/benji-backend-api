@@ -22,7 +22,7 @@ import org.hibernate.envers.NotAudited;
  */
 @Entity
 @Audited
-@Table(name = "tbl_refresh_tokens")
+@Table(name = "refresh_tokens")
 @Getter
 @Setter
 @NoArgsConstructor

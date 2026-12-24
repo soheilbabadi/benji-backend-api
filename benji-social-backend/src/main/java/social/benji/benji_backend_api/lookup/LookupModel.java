@@ -9,7 +9,7 @@ import lombok.Setter;
 
 @Entity
 @Audited
-@Table(name = "tbl_lookups")
+@Table(name = "lookups")
 @Getter
 @Setter
 @NoArgsConstructor

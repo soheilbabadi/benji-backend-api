@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import social.benji.benji_backend_api.petmedia.application.exception.MediaException;
+import social.benji.benji_backend_api.petmedia.service.exception.MediaException;
 
 /**
  * Maps pet-media domain errors (MediaException) to their declared HTTP status

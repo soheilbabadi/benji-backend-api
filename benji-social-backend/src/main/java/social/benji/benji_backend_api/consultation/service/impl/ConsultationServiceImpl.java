@@ -13,7 +13,7 @@ import social.benji.benji_backend_api.consultation.service.ConsultationService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
 import social.benji.benji_backend_api.consultation.domain.model.Consultation;
-import social.benji.benji_backend_api.consultation.infrastructure.persistence.repository.ExpertProfileJpaRepository;
+import social.benji.benji_backend_api.consultation.repository.ExpertProfileJpaRepository;
 import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.CreateRequest;
 import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.EntryResponse;
 import social.benji.benji_backend_api.pet.service.PetLifeRecordService;

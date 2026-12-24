@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.Valid;
-import social.benji.benji_backend_api.petmedia.application.PhotoService;
+import social.benji.benji_backend_api.petmedia.service.PhotoService;
 import social.benji.benji_backend_api.petmedia.domain.PetAlbumMedia;
 import social.benji.benji_backend_api.petmedia.dto.AccessUrlResponse;
 import social.benji.benji_backend_api.petmedia.dto.MovePhotoRequest;

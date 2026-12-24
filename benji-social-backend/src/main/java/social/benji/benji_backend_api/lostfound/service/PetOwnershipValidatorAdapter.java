@@ -1,7 +1,7 @@
 package social.benji.benji_backend_api.lostfound.service;
 
 import org.springframework.stereotype.Component;
-import social.benji.benji_backend_api.lostfound.application.pet.PetOwnershipValidator;
+import social.benji.benji_backend_api.lostfound.service.pet.PetOwnershipValidator;
 
 import java.util.UUID;
 

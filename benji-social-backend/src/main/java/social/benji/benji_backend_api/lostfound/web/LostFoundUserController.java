@@ -16,8 +16,8 @@ import social.benji.benji_backend_api.lostfound.service.AdvertisementImageServic
 import social.benji.benji_backend_api.lostfound.service.LostFoundAdvertisementService;
 import social.benji.benji_backend_api.lostfound.web.dto.LostFoundDtos.*;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
-import social.benji.benji_backend_api.payment.application.PaymentUseCase;
-import social.benji.benji_backend_api.payment.application.dto.PaymentResponse;
+import social.benji.benji_backend_api.payment.service.PaymentUseCase;
+import social.benji.benji_backend_api.payment.service.dto.PaymentResponse;
 
 import java.io.IOException;
 import java.util.List;

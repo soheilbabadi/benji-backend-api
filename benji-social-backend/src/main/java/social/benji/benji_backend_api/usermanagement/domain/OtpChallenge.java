@@ -24,7 +24,7 @@ import org.hibernate.envers.NotAudited;
  */
 @Entity
 @Audited
-@Table(name = "tbl_otp_challenges")
+@Table(name = "otp_challenges")
 @Getter
 @Setter
 @NoArgsConstructor

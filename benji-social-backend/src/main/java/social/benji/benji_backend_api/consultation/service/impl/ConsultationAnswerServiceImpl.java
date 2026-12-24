@@ -9,7 +9,7 @@ import social.benji.benji_backend_api.consultation.service.ConsultationAnswerSer
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.consultation.security.ConsultationAuthorizationService;
 import social.benji.benji_backend_api.consultation.domain.model.ConsultationAnswer;
-import social.benji.benji_backend_api.consultation.infrastructure.persistence.repository.ExpertProfileJpaRepository;
+import social.benji.benji_backend_api.consultation.repository.ExpertProfileJpaRepository;
 import social.benji.benji_backend_api.consultation.repository.ConsultationRepository;
 import social.benji.benji_backend_api.consultation.domain.valueobject.ExpertVerificationStatus;
 
