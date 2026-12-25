@@ -17,8 +17,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.CreateRequest;
 import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.EntryResponse;
 import social.benji.benji_backend_api.pet.controller.dto.PetLifeRecordDtos.TimelineResponse;

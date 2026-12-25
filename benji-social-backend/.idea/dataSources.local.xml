@@ -25,5 +25,24 @@
       <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="MONGO" />
       <schema-mapping />
     </data-source>
+    <data-source name="jdbc:postgresql://localhost:5432/benji_db [DEBUG]" uuid="f17b1f9b-5b01-43c0-9c05-62fb9f0d32ee">
+      <database-info product="PostgreSQL" version="16.16 (Debian 16.16-1.pgdg13+1)" jdbc-version="4.2" driver-name="PostgreSQL JDBC Driver" driver-version="42.7.13" dbms="POSTGRES" exact-version="16.16" exact-driver-version="42.7">
+        <identifier-quote-string>&quot;</identifier-quote-string>
+      </database-info>
+      <case-sensitivity plain-identifiers="lower" quoted-identifiers="exact" />
+      <user-name>admin</user-name>
+      <schema-mapping>
+        <introspection-scope>
+          <node kind="database" qname="@">
+            <node kind="schema" qname="@" />
+          </node>
+        </introspection-scope>
+      </schema-mapping>
+    </data-source>
+    <data-source name="mongodb://admin:admin@localhost:27017/benji_db?authSource=admin [DEBUG]" uuid="5410c327-0f21-4fea-8b84-3bd569a10e55">
+      <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="MONGO" />
+      <user-name>admin</user-name>
+      <schema-mapping />
+    </data-source>
   </component>
 </project>

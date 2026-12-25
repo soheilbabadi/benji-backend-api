@@ -1,9 +1,6 @@
 package social.benji.benji_backend_api.usermanagement.model;
 
-import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.envers.Audited;
-import org.hibernate.envers.NotAudited;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
@@ -13,27 +10,22 @@ import java.util.Set;
 /**
  * Legacy email/OTP identity model (Spring Security {@link UserDetails}).
  * The canonical Benji identity root is
- * {@code social.benji.benji_backend_api.usermanagement.domain.User}; this
- * entity shares the same physical table ({@code tbl_users}) and lives in the
- * user-management feature package alongside it.
+ * {@code social.benji.benji_backend_api.usermanagement.domain.User}.
+ *
+ * <p>Kept as a plain class for compatibility with principal type checks; it is
+ * intentionally NOT a JPA entity so the canonical {@code domain.User} is the
+ * only mapping of the {@code users} table.</p>
  */
-@Entity
-@Audited
-@Table(name = "users")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class LegacyUser implements UserDetails {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
-    @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false, unique = true)
     private String mobileNumber;
 
     private String firstName;
@@ -45,7 +37,6 @@ public class LegacyUser implements UserDetails {
 
     private LocalDateTime otpGeneratedAt;
 
-    @NotAudited
     private String otp;
 
     private boolean otpVerified;
@@ -56,29 +47,12 @@ public class LegacyUser implements UserDetails {
 
     private LocalDateTime updatedAt;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-        name = "user_roles",
-        joinColumns = @JoinColumn(name = "user_id"),
-        inverseJoinColumns = @JoinColumn(name = "role_id")
-    )
     @Builder.Default
     private Set<Role> roles = new HashSet<>();
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private Set<Address> addresses = new HashSet<>();
 
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
 
     // Spring Security UserDetails implementation
     @Override

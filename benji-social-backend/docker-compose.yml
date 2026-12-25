@@ -36,6 +36,27 @@ services:
       retries: 5
     restart: unless-stopped
 
+  mongo:
+    image: mirror-docker.pkg.shecan.ir/mongo:4.4
+    container_name: benji-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+      MONGO_INITDB_DATABASE: benji_db
+    command: ["--auth"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - benji_network
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   seaweedfs-master:
     image: mirror-docker.pkg.shecan.ir/chrislusf/seaweedfs:latest
     container_name: benji-seaweedfs-master
@@ -145,6 +166,14 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: admin
 
+      # MongoDB (root user created by the mongo service above)
+      SPRING_MONGODB_HOST: mongo
+      SPRING_MONGODB_PORT: 27017
+      SPRING_MONGODB_DATABASE: benji_db
+      SPRING_MONGODB_USERNAME: admin
+      SPRING_MONGODB_PASSWORD: admin
+      SPRING_MONGODB_AUTHENTICATION_DATABASE: admin
+
       # JWT
       BENJI_SECURITY_JWT_SECRET: benji-test-jwt-secret-key-12345678901234567890
       BENJI_SECURITY_JWT_ALGORITHM: HS256
@@ -186,6 +215,7 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  mongo_data:
   seaweedfs_master_data:
   seaweedfs_volume_data:
   seaweedfs_filer_data:

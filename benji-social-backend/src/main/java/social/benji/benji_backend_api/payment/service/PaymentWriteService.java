@@ -1,7 +1,7 @@
 package social.benji.benji_backend_api.payment.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -145,7 +145,7 @@ class PaymentWriteService {
                     .aggregateId(tx.getId())
                     .payload(json)
                     .build());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to serialize payment event", e);
         }
     }

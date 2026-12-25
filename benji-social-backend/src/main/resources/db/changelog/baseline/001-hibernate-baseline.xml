@@ -1,0 +1,1205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd">
+
+    <!-- Baseline schema generated from the JPA entities (Hibernate DDL, PostgreSQL 16).
+         One changeset per DDL statement, in Hibernate order: sequences, tables,
+         _aud tables, then foreign keys. No preConditions: every object must be created. -->
+    <changeSet id="baseline-001" author="soheil">
+        <comment>create sequence benji_revinfo_seq start with 1 increment by 50;</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create sequence benji_revinfo_seq start with 1 increment by 50;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-002" author="soheil">
+        <comment>create table benji_revinfo (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table benji_revinfo (
+        revision_id integer not null,
+        revision_timestamp timestamp(6) with time zone not null,
+        actor_user_id uuid,
+        actor_type varchar(20) not null check ((actor_type in ('USER','ADMIN','SYSTEM'))),
+        correlation_id varchar(128),
+        primary key (revision_id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-003" author="soheil">
+        <comment>create table breeds (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table breeds (
+        is_mixed boolean not null,
+        is_unknown boolean not null,
+        created_at timestamp(6) with time zone not null,
+        id uuid not null,
+        species varchar(20) not null check ((species in ('DOG','CAT'))),
+        name varchar(100) not null,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-004" author="soheil">
+        <comment>create table breeds_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table breeds_aud (
+        is_mixed boolean,
+        is_unknown boolean,
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        id uuid not null,
+        species varchar(20) check ((species in ('DOG','CAT'))),
+        name varchar(100),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-005" author="soheil">
+        <comment>create table care_plan_items (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table care_plan_items (
+        interval_value integer not null,
+        sort_order integer not null,
+        created_at timestamp(6) with time zone not null,
+        care_plan_id uuid not null,
+        id uuid not null,
+        title varchar(200) not null,
+        description text,
+        interval_unit varchar(255) not null check ((interval_unit in ('DAYS','WEEKS','MONTHS','YEARS'))),
+        type varchar(255) not null check ((type in ('VACCINATION','DEWORMING','MEDICATION','GROOMING','VET_VISIT','WEIGHT_CHECK','FOOD_CHANGE','CUSTOM'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-006" author="soheil">
+        <comment>create table care_plans (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table care_plans (
+        is_active boolean default true not null,
+        created_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        version bigint not null,
+        id uuid not null,
+        name varchar(200) not null,
+        age_group varchar(255) not null check ((age_group in ('PUPPY','ADULT','SENIOR','ALL'))),
+        description text,
+        species varchar(255) not null check ((species in ('DOG','CAT','BOTH'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-007" author="soheil">
+        <comment>create table daily_check_ins (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table daily_check_ins (
+        check_in_date date not null,
+        created_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        version bigint not null,
+        id uuid not null,
+        owner_id uuid not null,
+        pet_id uuid not null,
+        notes varchar(1000),
+        appetite varchar(255) not null check ((appetite in ('GOOD','NORMAL','LOW','VERY_LOW'))),
+        energy varchar(255) not null check ((energy in ('GOOD','NORMAL','LOW'))),
+        water_intake varchar(255) not null check ((water_intake in ('NORMAL','MORE_THAN_USUAL','LESS_THAN_USUAL'))),
+        primary key (id),
+        constraint ux_daily_check_ins_pet_date unique (pet_id, check_in_date)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-008" author="soheil">
+        <comment>create table expert_profiles (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table expert_profiles (
+        is_active boolean not null,
+        created_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        version bigint not null,
+        id uuid not null,
+        user_id uuid not null unique,
+        bio varchar(255),
+        verification_status varchar(255) not null check ((verification_status in ('PENDING','VERIFIED','REJECTED'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-009" author="soheil">
+        <comment>create table expert_specialties (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table expert_specialties (
+        expert_profile_id uuid not null,
+        specialty_lookup_id uuid not null,
+        primary key (expert_profile_id, specialty_lookup_id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-010" author="soheil">
+        <comment>create table expert_specialty_lookup (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table expert_specialty_lookup (
+        is_active boolean not null,
+        created_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        id uuid not null,
+        code varchar(255) not null unique,
+        label_en varchar(255),
+        label_fa varchar(255) not null,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-011" author="soheil">
+        <comment>create table lookups (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lookups (
+        active boolean not null,
+        sort_order integer,
+        id bigint generated by default as identity,
+        category varchar(100) not null,
+        code varchar(100) not null,
+        description varchar(500),
+        title varchar(255) not null,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-012" author="soheil">
+        <comment>create table lookups_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lookups_aud (
+        active boolean,
+        rev integer not null,
+        revtype smallint,
+        sort_order integer,
+        id bigint not null,
+        category varchar(100),
+        code varchar(100),
+        description varchar(500),
+        title varchar(255),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-013" author="soheil">
+        <comment>create table lost_found_advertisement (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement (
+        include_in_search boolean not null,
+        latitude numeric(9,6),
+        longitude numeric(9,6),
+        reward_amount_irr numeric(19,0),
+        approved_at timestamp(6) with time zone,
+        closed_at timestamp(6) with time zone,
+        created_at timestamp(6) with time zone not null,
+        deactivated_at timestamp(6) with time zone,
+        expires_at timestamp(6) with time zone,
+        incident_at timestamp(6) with time zone not null,
+        payment_deadline_at timestamp(6) with time zone,
+        published_at timestamp(6) with time zone,
+        rejected_at timestamp(6) with time zone,
+        resolved_at timestamp(6) with time zone,
+        resubmitted_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone not null,
+        version bigint not null,
+        advertisement_type varchar(10) not null check ((advertisement_type in ('LOST','FOUND'))),
+        contact_method varchar(10) not null check ((contact_method in ('PHONE','IN_APP'))),
+        sex varchar(10) not null check ((sex in ('MALE','FEMALE','UNKNOWN'))),
+        species varchar(10) not null check ((species in ('DOG','CAT'))),
+        breed_id uuid,
+        id uuid not null,
+        pet_id uuid,
+        public_id uuid not null unique,
+        resolved_by_user_id uuid,
+        user_id uuid not null,
+        contact_phone_e164 varchar(20),
+        found_lifecycle_status varchar(20) check ((found_lifecycle_status in ('UNDER_REVIEW','REJECTED','PUBLISHED','EXPIRED','DEACTIVATED'))),
+        location_precision varchar(20) not null check ((location_precision in ('COUNTRY','CITY','NEIGHBORHOOD','STREET','EXACT_POINT'))),
+        lost_lifecycle_status varchar(20) check ((lost_lifecycle_status in ('UNDER_REVIEW','REJECTED','PAYMENT_PENDING','PUBLISHED','EXPIRED','DEACTIVATED'))),
+        status varchar(20) not null check ((status in ('UNDER_REVIEW','REJECTED','PAYMENT_PENDING','PUBLISHED','EXPIRED','DEACTIVATED'))),
+        country varchar(64) not null,
+        animal_name varchar(100),
+        city varchar(100) not null,
+        color varchar(100),
+        area varchar(150),
+        hidden_reason varchar(500),
+        resolution_note varchar(500),
+        distinguishing_characteristics varchar(1000),
+        description varchar(2000) not null,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-014" author="soheil">
+        <comment>create table lost_found_advertisement_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_aud (
+        include_in_search boolean,
+        latitude numeric(9,6),
+        longitude numeric(9,6),
+        rev integer not null,
+        revtype smallint,
+        reward_amount_irr numeric(19,0),
+        approved_at timestamp(6) with time zone,
+        closed_at timestamp(6) with time zone,
+        created_at timestamp(6) with time zone,
+        deactivated_at timestamp(6) with time zone,
+        expires_at timestamp(6) with time zone,
+        incident_at timestamp(6) with time zone,
+        payment_deadline_at timestamp(6) with time zone,
+        published_at timestamp(6) with time zone,
+        rejected_at timestamp(6) with time zone,
+        resolved_at timestamp(6) with time zone,
+        resubmitted_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone,
+        advertisement_type varchar(10) check ((advertisement_type in ('LOST','FOUND'))),
+        contact_method varchar(10) check ((contact_method in ('PHONE','IN_APP'))),
+        sex varchar(10) check ((sex in ('MALE','FEMALE','UNKNOWN'))),
+        species varchar(10) check ((species in ('DOG','CAT'))),
+        breed_id uuid,
+        id uuid not null,
+        pet_id uuid,
+        public_id uuid,
+        resolved_by_user_id uuid,
+        user_id uuid,
+        contact_phone_e164 varchar(20),
+        found_lifecycle_status varchar(20) check ((found_lifecycle_status in ('UNDER_REVIEW','REJECTED','PUBLISHED','EXPIRED','DEACTIVATED'))),
+        location_precision varchar(20) check ((location_precision in ('COUNTRY','CITY','NEIGHBORHOOD','STREET','EXACT_POINT'))),
+        lost_lifecycle_status varchar(20) check ((lost_lifecycle_status in ('UNDER_REVIEW','REJECTED','PAYMENT_PENDING','PUBLISHED','EXPIRED','DEACTIVATED'))),
+        status varchar(20) check ((status in ('UNDER_REVIEW','REJECTED','PAYMENT_PENDING','PUBLISHED','EXPIRED','DEACTIVATED'))),
+        country varchar(64),
+        animal_name varchar(100),
+        city varchar(100),
+        color varchar(100),
+        area varchar(150),
+        hidden_reason varchar(500),
+        resolution_note varchar(500),
+        distinguishing_characteristics varchar(1000),
+        description varchar(2000),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-015" author="soheil">
+        <comment>create table lost_found_advertisement_deletion_cleanup (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_deletion_cleanup (
+        attempt_count integer not null,
+        created_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        version bigint not null,
+        advertisement_public_id uuid not null,
+        owner_user_id uuid not null,
+        status varchar(20) not null check ((status in ('PENDING','PROCESSING','FAILED'))),
+        last_error varchar(1000),
+        image_object_keys varchar(8192),
+        primary key (advertisement_public_id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-016" author="soheil">
+        <comment>create table lost_found_advertisement_image (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_image (
+        sort_order integer not null,
+        created_at timestamp(6) with time zone not null,
+        size_bytes bigint not null,
+        advertisement_id uuid not null,
+        id uuid not null,
+        content_type varchar(50) not null,
+        object_key varchar(512) not null unique,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-017" author="soheil">
+        <comment>create table lost_found_advertisement_image_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_image_aud (
+        rev integer not null,
+        revtype smallint,
+        sort_order integer,
+        created_at timestamp(6) with time zone,
+        size_bytes bigint,
+        advertisement_id uuid,
+        id uuid not null,
+        content_type varchar(50),
+        object_key varchar(512),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-018" author="soheil">
+        <comment>create table lost_found_advertisement_moderation_history (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_moderation_history (
+        operated_at timestamp(6) with time zone not null,
+        advertisement_type varchar(10) not null check ((advertisement_type in ('LOST','FOUND'))),
+        administrator_user_id uuid not null,
+        advertisement_id uuid not null,
+        id uuid not null,
+        operation_type varchar(20) not null check ((operation_type in ('APPROVED','REJECTED','DEACTIVATED','DELETED'))),
+        reason varchar(1000),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-019" author="soheil">
+        <comment>create table lost_found_advertisement_moderation_history_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_moderation_history_aud (
+        rev integer not null,
+        revtype smallint,
+        operated_at timestamp(6) with time zone,
+        advertisement_type varchar(10) check ((advertisement_type in ('LOST','FOUND'))),
+        administrator_user_id uuid,
+        advertisement_id uuid,
+        id uuid not null,
+        operation_type varchar(20) check ((operation_type in ('APPROVED','REJECTED','DEACTIVATED','DELETED'))),
+        reason varchar(1000),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-020" author="soheil">
+        <comment>create table lost_found_advertisement_rejection_history (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_rejection_history (
+        rejection_sequence integer not null,
+        rejected_at timestamp(6) with time zone not null,
+        advertisement_type varchar(10) not null check ((advertisement_type in ('LOST','FOUND'))),
+        administrator_user_id uuid not null,
+        advertisement_id uuid not null,
+        id uuid not null,
+        rejection_reason varchar(1000) not null,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-021" author="soheil">
+        <comment>create table lost_found_advertisement_rejection_history_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_rejection_history_aud (
+        rejection_sequence integer,
+        rev integer not null,
+        revtype smallint,
+        rejected_at timestamp(6) with time zone,
+        advertisement_type varchar(10) check ((advertisement_type in ('LOST','FOUND'))),
+        administrator_user_id uuid,
+        advertisement_id uuid,
+        id uuid not null,
+        rejection_reason varchar(1000),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-022" author="soheil">
+        <comment>create table lost_found_advertisement_report (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_report (
+        created_at timestamp(6) with time zone not null,
+        reviewed_at timestamp(6) with time zone,
+        advertisement_id uuid not null,
+        id uuid not null,
+        reporter_user_id uuid not null,
+        reviewed_by_user_id uuid,
+        status varchar(16) not null check ((status in ('OPEN','DISMISSED','ACTIONED'))),
+        reason varchar(32) not null check ((reason in ('SPAM','FRAUD','INAPPROPRIATE_CONTENT','WRONG_INFORMATION','PRIVATE_INFO_EXPOSED','DUPLICATE','OTHER'))),
+        review_note varchar(500),
+        details varchar(1000),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-023" author="soheil">
+        <comment>create table lost_found_advertisement_report_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_advertisement_report_aud (
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        reviewed_at timestamp(6) with time zone,
+        advertisement_id uuid,
+        id uuid not null,
+        reporter_user_id uuid,
+        reviewed_by_user_id uuid,
+        status varchar(16) check ((status in ('OPEN','DISMISSED','ACTIONED'))),
+        reason varchar(32) check ((reason in ('SPAM','FRAUD','INAPPROPRIATE_CONTENT','WRONG_INFORMATION','PRIVATE_INFO_EXPOSED','DUPLICATE','OTHER'))),
+        review_note varchar(500),
+        details varchar(1000),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-024" author="soheil">
+        <comment>create table lost_found_contact_reveal_log (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_contact_reveal_log (
+        created_at timestamp(6) with time zone not null,
+        advertisement_id uuid not null,
+        id uuid not null,
+        viewer_user_id uuid,
+        viewer_ip varchar(45),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-025" author="soheil">
+        <comment>create table lost_found_contact_reveal_log_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_contact_reveal_log_aud (
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        advertisement_id uuid,
+        id uuid not null,
+        viewer_user_id uuid,
+        viewer_ip varchar(45),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-026" author="soheil">
+        <comment>create table lost_found_payment_succeeded_processing (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table lost_found_payment_succeeded_processing (
+        created_at timestamp(6) with time zone not null,
+        processed_at timestamp(6) with time zone,
+        advertisement_public_id uuid not null,
+        transaction_id uuid not null,
+        primary key (transaction_id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-027" author="soheil">
+        <comment>create table notifications (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table notifications (
+        is_read boolean default false not null,
+        created_at timestamp(6) with time zone not null,
+        id uuid not null,
+        reference_id uuid,
+        user_id uuid not null,
+        reference_type varchar(50),
+        title varchar(200) not null,
+        body text,
+        type varchar(255) not null check ((type in ('REMINDER_DUE'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-028" author="soheil">
+        <comment>create table otp_challenges (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table otp_challenges (
+        attempts integer not null,
+        max_attempts integer not null,
+        created_at timestamp(6) with time zone not null,
+        expires_at timestamp(6) with time zone not null,
+        verified_at timestamp(6) with time zone,
+        code varchar(10) not null,
+        id uuid not null,
+        mobile_number varchar(20) not null,
+        status varchar(20) not null check ((status in ('CREATED','VERIFIED','EXPIRED','BLOCKED'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-029" author="soheil">
+        <comment>create table otp_challenges_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table otp_challenges_aud (
+        attempts integer,
+        max_attempts integer,
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        expires_at timestamp(6) with time zone,
+        verified_at timestamp(6) with time zone,
+        id uuid not null,
+        mobile_number varchar(20),
+        status varchar(20) check ((status in ('CREATED','VERIFIED','EXPIRED','BLOCKED'))),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-030" author="soheil">
+        <comment>create table payment_event_outbox (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table payment_event_outbox (
+        processed boolean not null,
+        retry_count integer not null,
+        occurred_at timestamp(6) with time zone not null,
+        processed_at timestamp(6) with time zone,
+        version bigint not null,
+        aggregate_id uuid not null,
+        id uuid not null,
+        event_type varchar(64) not null check ((event_type in ('PAYMENT_SUCCEEDED','PAYMENT_FAILED','PAYMENT_REFUNDED'))),
+        aggregate_type varchar(100) not null,
+        last_error varchar(255),
+        payload jsonb not null,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-031" author="soheil">
+        <comment>create table payment_event_outbox_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table payment_event_outbox_aud (
+        processed boolean,
+        retry_count integer,
+        rev integer not null,
+        revtype smallint,
+        occurred_at timestamp(6) with time zone,
+        processed_at timestamp(6) with time zone,
+        aggregate_id uuid,
+        id uuid not null,
+        event_type varchar(64) check ((event_type in ('PAYMENT_SUCCEEDED','PAYMENT_FAILED','PAYMENT_REFUNDED'))),
+        aggregate_type varchar(100),
+        last_error varchar(255),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-032" author="soheil">
+        <comment>create table payment_idempotency_key (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table payment_idempotency_key (
+        created_at timestamp(6) with time zone not null,
+        expires_at timestamp(6) with time zone,
+        payment_transaction_id uuid not null,
+        service_reference_id uuid not null,
+        service_type varchar(64) not null check ((service_type in ('LOST_PET_ADVERTISEMENT','EXPERT_CONSULTATION'))),
+        user_id varchar(64) not null,
+        idempotency_key varchar(128) not null,
+        primary key (idempotency_key)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-033" author="soheil">
+        <comment>create table payment_idempotency_key_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table payment_idempotency_key_aud (
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        expires_at timestamp(6) with time zone,
+        payment_transaction_id uuid,
+        service_reference_id uuid,
+        service_type varchar(64) check ((service_type in ('LOST_PET_ADVERTISEMENT','EXPERT_CONSULTATION'))),
+        user_id varchar(64),
+        idempotency_key varchar(128) not null,
+        primary key (rev, idempotency_key)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-034" author="soheil">
+        <comment>create table payment_transaction (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table payment_transaction (
+        amount numeric(19,0) not null,
+        currency varchar(3) not null,
+        verify_attempts integer not null,
+        created_at timestamp(6) with time zone not null,
+        initiated_at timestamp(6) with time zone,
+        paid_at timestamp(6) with time zone,
+        refunded_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone not null,
+        verified_at timestamp(6) with time zone,
+        version bigint not null,
+        id uuid not null,
+        public_token uuid not null unique,
+        service_reference_id uuid not null,
+        tariff_id uuid not null,
+        gateway varchar(32) not null check ((gateway in ('ZARINPAL'))),
+        status varchar(32) not null check ((status in ('PENDING','VERIFYING','UNKNOWN','SUCCESS','FAILED','CANCELLED','REFUNDED'))),
+        failure_code varchar(64),
+        refunded_by_user_id varchar(64),
+        service_type varchar(64) not null check ((service_type in ('LOST_PET_ADVERTISEMENT','EXPERT_CONSULTATION'))),
+        user_id varchar(64) not null,
+        gateway_authority varchar(100),
+        gateway_reference_id varchar(100),
+        gateway_request_id varchar(100),
+        refund_reference_id varchar(100),
+        last_verify_error varchar(512),
+        diagnostic_info varchar(255),
+        failure_reason varchar(255),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-035" author="soheil">
+        <comment>create table payment_transaction_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table payment_transaction_aud (
+        amount numeric(19,0),
+        currency varchar(3),
+        rev integer not null,
+        revtype smallint,
+        verify_attempts integer,
+        created_at timestamp(6) with time zone,
+        initiated_at timestamp(6) with time zone,
+        paid_at timestamp(6) with time zone,
+        refunded_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone,
+        verified_at timestamp(6) with time zone,
+        id uuid not null,
+        public_token uuid,
+        service_reference_id uuid,
+        tariff_id uuid,
+        gateway varchar(32) check ((gateway in ('ZARINPAL'))),
+        status varchar(32) check ((status in ('PENDING','VERIFYING','UNKNOWN','SUCCESS','FAILED','CANCELLED','REFUNDED'))),
+        failure_code varchar(64),
+        refunded_by_user_id varchar(64),
+        service_type varchar(64) check ((service_type in ('LOST_PET_ADVERTISEMENT','EXPERT_CONSULTATION'))),
+        user_id varchar(64),
+        gateway_authority varchar(100),
+        gateway_reference_id varchar(100),
+        gateway_request_id varchar(100),
+        refund_reference_id varchar(100),
+        last_verify_error varchar(512),
+        diagnostic_info varchar(255),
+        failure_reason varchar(255),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-036" author="soheil">
+        <comment>create table pet_album_media (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_album_media (
+        height_px integer,
+        width_px integer,
+        created_at timestamp(6) with time zone not null,
+        file_size_bytes bigint not null,
+        album_id uuid not null,
+        id uuid not null,
+        media_type varchar(20) not null check ((media_type in ('PHOTO','VIDEO','DOCUMENT'))),
+        content_type varchar(100) not null,
+        object_key varchar(255) not null unique,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-037" author="soheil">
+        <comment>create table pet_album_media_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_album_media_aud (
+        height_px integer,
+        rev integer not null,
+        revtype smallint,
+        width_px integer,
+        created_at timestamp(6) with time zone,
+        file_size_bytes bigint,
+        album_id uuid,
+        id uuid not null,
+        media_type varchar(20) check ((media_type in ('PHOTO','VIDEO','DOCUMENT'))),
+        content_type varchar(100),
+        object_key varchar(255),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-038" author="soheil">
+        <comment>create table pet_albums (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_albums (
+        created_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        cover_photo_id uuid,
+        id uuid not null,
+        pet_id uuid not null,
+        album_status varchar(20) not null check ((album_status in ('ACTIVE'))),
+        pet_name varchar(100) not null,
+        description varchar(500),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-039" author="soheil">
+        <comment>create table pet_albums_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_albums_aud (
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone,
+        cover_photo_id uuid,
+        id uuid not null,
+        pet_id uuid,
+        album_status varchar(20) check ((album_status in ('ACTIVE'))),
+        pet_name varchar(100),
+        description varchar(500),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-040" author="soheil">
+        <comment>create table pet_care_plan_items (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_care_plan_items (
+        created_at timestamp(6) with time zone not null,
+        care_plan_item_id uuid not null,
+        id uuid not null,
+        pet_care_plan_id uuid not null,
+        reminder_id uuid not null,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-041" author="soheil">
+        <comment>create table pet_care_plans (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_care_plans (
+        activated_at timestamp(6) with time zone not null,
+        created_at timestamp(6) with time zone not null,
+        deactivated_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone not null,
+        version bigint not null,
+        care_plan_id uuid not null,
+        id uuid not null,
+        owner_id uuid not null,
+        pet_id uuid not null,
+        status varchar(255) not null check ((status in ('ACTIVE','DEACTIVATED'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-042" author="soheil">
+        <comment>create table pet_life_record_entry (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_life_record_entry (
+        created_at timestamp(6) with time zone not null,
+        occurred_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        created_by uuid not null,
+        id uuid not null,
+        pet_id uuid not null,
+        updated_by uuid not null,
+        event_type varchar(40) not null check ((event_type in ('BIRTH_JOINING_FAMILY','VACCINATION_PREVENTIVE_CARE','VETERINARY_VISIT','MEDICATION','WEIGHT','NUTRITION_DIET_CHANGE','GROOMING_HYGIENE','ACTIVITY','OTHER'))),
+        title varchar(200),
+        notes varchar(5000),
+        metadata jsonb,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-043" author="soheil">
+        <comment>create table pet_photos (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_photos (
+        is_primary boolean not null,
+        created_at timestamp(6) with time zone not null,
+        file_size_bytes bigint not null,
+        id uuid not null,
+        pet_id uuid not null,
+        content_type varchar(50) not null,
+        object_key varchar(255) not null unique,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-044" author="soheil">
+        <comment>create table pet_photos_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pet_photos_aud (
+        is_primary boolean,
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        file_size_bytes bigint,
+        id uuid not null,
+        pet_id uuid,
+        content_type varchar(50),
+        object_key varchar(255),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-045" author="soheil">
+        <comment>create table pets (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pets (
+        acquisition_date date,
+        birth_date_estimated boolean,
+        current_weight_kg numeric(6,2),
+        daily_food_amount_grams integer,
+        daily_meal_count integer,
+        date_of_birth date,
+        good_with_children boolean,
+        good_with_other_pets boolean,
+        height_cm numeric(6,2),
+        neutered boolean,
+        archived_at timestamp(6) with time zone,
+        created_at timestamp(6) with time zone not null,
+        deceased_at timestamp(6) with time zone,
+        found_at timestamp(6) with time zone,
+        lost_at timestamp(6) with time zone,
+        rehomed_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone not null,
+        breed_id uuid,
+        id uuid not null,
+        owner_id uuid not null,
+        acquisition_method varchar(20) check ((acquisition_method in ('ADOPTION','PURCHASE','RESCUE','OTHER'))),
+        activity_level varchar(20) check ((activity_level in ('LOW','MEDIUM','HIGH','UNKNOWN'))),
+        body_size varchar(20) check ((body_size in ('SMALL','MEDIUM','LARGE','UNKNOWN'))),
+        coat_length varchar(20) check ((coat_length in ('SHORT','MEDIUM','LONG','UNKNOWN'))),
+        food_type varchar(20) check ((food_type in ('DRY','WET','HOMEMADE','MIXED'))),
+        sex varchar(20) not null check ((sex in ('MALE','FEMALE','UNKNOWN'))),
+        species varchar(20) not null check ((species in ('DOG','CAT'))),
+        status varchar(20) not null check ((status in ('ACTIVE','LOST','FOUND','REHOMED','ARCHIVED','DECEASED'))),
+        coat_color varchar(50),
+        color varchar(50),
+        eye_color varchar(50),
+        microchip_number varchar(50),
+        city varchar(100),
+        city_license_number varchar(100),
+        diet_type varchar(100),
+        food_brand varchar(100),
+        identification_tag varchar(100),
+        name varchar(100) not null,
+        registration_number varchar(100),
+        bio varchar(500),
+        dietary_restrictions varchar(500),
+        origin_description varchar(500),
+        social_behavior varchar(500),
+        temperament varchar(500),
+        behavioral_notes varchar(1000),
+        physical_description varchar(1000),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-046" author="soheil">
+        <comment>create table pets_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table pets_aud (
+        acquisition_date date,
+        birth_date_estimated boolean,
+        current_weight_kg numeric(6,2),
+        daily_food_amount_grams integer,
+        daily_meal_count integer,
+        date_of_birth date,
+        good_with_children boolean,
+        good_with_other_pets boolean,
+        height_cm numeric(6,2),
+        neutered boolean,
+        rev integer not null,
+        revtype smallint,
+        archived_at timestamp(6) with time zone,
+        created_at timestamp(6) with time zone,
+        deceased_at timestamp(6) with time zone,
+        found_at timestamp(6) with time zone,
+        lost_at timestamp(6) with time zone,
+        rehomed_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone,
+        breed_id uuid,
+        id uuid not null,
+        owner_id uuid,
+        acquisition_method varchar(20) check ((acquisition_method in ('ADOPTION','PURCHASE','RESCUE','OTHER'))),
+        activity_level varchar(20) check ((activity_level in ('LOW','MEDIUM','HIGH','UNKNOWN'))),
+        body_size varchar(20) check ((body_size in ('SMALL','MEDIUM','LARGE','UNKNOWN'))),
+        coat_length varchar(20) check ((coat_length in ('SHORT','MEDIUM','LONG','UNKNOWN'))),
+        food_type varchar(20) check ((food_type in ('DRY','WET','HOMEMADE','MIXED'))),
+        sex varchar(20) check ((sex in ('MALE','FEMALE','UNKNOWN'))),
+        species varchar(20) check ((species in ('DOG','CAT'))),
+        status varchar(20) check ((status in ('ACTIVE','LOST','FOUND','REHOMED','ARCHIVED','DECEASED'))),
+        coat_color varchar(50),
+        color varchar(50),
+        eye_color varchar(50),
+        microchip_number varchar(50),
+        city varchar(100),
+        city_license_number varchar(100),
+        diet_type varchar(100),
+        food_brand varchar(100),
+        identification_tag varchar(100),
+        name varchar(100),
+        registration_number varchar(100),
+        bio varchar(500),
+        dietary_restrictions varchar(500),
+        origin_description varchar(500),
+        social_behavior varchar(500),
+        temperament varchar(500),
+        behavioral_notes varchar(1000),
+        physical_description varchar(1000),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-047" author="soheil">
+        <comment>create table refresh_tokens (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table refresh_tokens (
+        created_at timestamp(6) with time zone not null,
+        expires_at timestamp(6) with time zone not null,
+        revoked_at timestamp(6) with time zone,
+        id uuid not null,
+        user_id uuid not null,
+        replaced_by_token_hash varchar(64),
+        token_hash varchar(64) not null unique,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-048" author="soheil">
+        <comment>create table refresh_tokens_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table refresh_tokens_aud (
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        expires_at timestamp(6) with time zone,
+        revoked_at timestamp(6) with time zone,
+        id uuid not null,
+        user_id uuid,
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-049" author="soheil">
+        <comment>create table reminder_due (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table reminder_due (
+        created_at timestamp(6) with time zone not null,
+        due_at timestamp(6) with time zone not null,
+        notified_at timestamp(6) with time zone,
+        id uuid not null,
+        owner_id uuid not null,
+        pet_id uuid not null,
+        reminder_id uuid not null,
+        status varchar(255) not null check ((status in ('PENDING','NOTIFIED','COMPLETED','SKIPPED'))),
+        primary key (id),
+        constraint ux_reminder_due_reminder_due_at unique (reminder_id, due_at)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-050" author="soheil">
+        <comment>create table reminders (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table reminders (
+        interval_value integer,
+        is_recurring boolean default true not null,
+        created_at timestamp(6) with time zone not null,
+        last_completed_at timestamp(6) with time zone,
+        next_due_at timestamp(6) with time zone not null,
+        updated_at timestamp(6) with time zone not null,
+        version bigint not null,
+        id uuid not null,
+        owner_id uuid not null,
+        pet_id uuid not null,
+        source_id uuid,
+        title varchar(200) not null,
+        description text,
+        interval_unit varchar(255) check ((interval_unit in ('DAYS','WEEKS','MONTHS','YEARS'))),
+        source_type varchar(255) not null check ((source_type in ('MANUAL','CARE_PLAN','VACCINATION','MEDICATION'))),
+        status varchar(255) not null check ((status in ('ACTIVE','PAUSED','COMPLETED','CANCELLED'))),
+        type varchar(255) not null check ((type in ('VACCINATION','DEWORMING','MEDICATION','GROOMING','VET_VISIT','WEIGHT_CHECK','FOOD_CHANGE','CUSTOM'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-051" author="soheil">
+        <comment>create table roles (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table roles (
+        id varchar(255) not null,
+        name varchar(255) not null unique,
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-052" author="soheil">
+        <comment>create table roles_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table roles_aud (
+        rev integer not null,
+        revtype smallint,
+        id varchar(255) not null,
+        name varchar(255),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-053" author="soheil">
+        <comment>create table symptoms (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table symptoms (
+        created_at timestamp(6) with time zone not null,
+        recorded_at timestamp(6) with time zone not null,
+        version bigint not null,
+        check_in_id uuid,
+        id uuid not null,
+        owner_id uuid not null,
+        pet_id uuid not null,
+        notes varchar(500),
+        severity varchar(255) not null check ((severity in ('MILD','MODERATE','SEVERE'))),
+        type varchar(255) not null check ((type in ('VOMITING','DIARRHEA','COUGH','ITCHING','LIMPING','OTHER'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-054" author="soheil">
+        <comment>create table tariff (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table tariff (
+        amount numeric(19,0) not null,
+        currency varchar(3) not null,
+        is_active boolean not null,
+        activated_at timestamp(6) with time zone,
+        created_at timestamp(6) with time zone not null,
+        effective_from timestamp(6) with time zone,
+        effective_to timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone not null,
+        id uuid not null,
+        service_type varchar(64) not null check ((service_type in ('LOST_PET_ADVERTISEMENT','EXPERT_CONSULTATION'))),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-055" author="soheil">
+        <comment>create table tariff_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table tariff_aud (
+        amount numeric(19,0),
+        currency varchar(3),
+        is_active boolean,
+        rev integer not null,
+        revtype smallint,
+        activated_at timestamp(6) with time zone,
+        created_at timestamp(6) with time zone,
+        effective_from timestamp(6) with time zone,
+        effective_to timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone,
+        id uuid not null,
+        service_type varchar(64) check ((service_type in ('LOST_PET_ADVERTISEMENT','EXPERT_CONSULTATION'))),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-056" author="soheil">
+        <comment>create table users (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table users (
+        email_verified boolean not null,
+        mobile_verified boolean not null,
+        created_at timestamp(6) with time zone not null,
+        deleted_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone not null,
+        birth_date varchar(10),
+        id uuid not null,
+        gender varchar(20),
+        mobile_number varchar(20) not null unique,
+        phone varchar(20),
+        role varchar(20) not null check ((role in ('USER','EXPERT','ADMIN'))),
+        status varchar(20) not null check ((status in ('ACTIVE','BLOCKED','SUSPENDED','DELETED'))),
+        username varchar(30) unique,
+        avatar_content_type varchar(50),
+        city varchar(100),
+        country varchar(100),
+        first_name varchar(100),
+        last_name varchar(100),
+        avatar_object_key varchar(200),
+        website varchar(200),
+        email varchar(254),
+        bio varchar(500),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-057" author="soheil">
+        <comment>create table users_aud (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table users_aud (
+        email_verified boolean,
+        mobile_verified boolean,
+        rev integer not null,
+        revtype smallint,
+        created_at timestamp(6) with time zone,
+        deleted_at timestamp(6) with time zone,
+        updated_at timestamp(6) with time zone,
+        birth_date varchar(10),
+        id uuid not null,
+        gender varchar(20),
+        mobile_number varchar(20),
+        phone varchar(20),
+        role varchar(20) check ((role in ('USER','EXPERT','ADMIN'))),
+        status varchar(20) check ((status in ('ACTIVE','BLOCKED','SUSPENDED','DELETED'))),
+        username varchar(30),
+        avatar_content_type varchar(50),
+        city varchar(100),
+        country varchar(100),
+        first_name varchar(100),
+        last_name varchar(100),
+        avatar_object_key varchar(200),
+        website varchar(200),
+        email varchar(254),
+        bio varchar(500),
+        primary key (rev, id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-058" author="soheil">
+        <comment>create table weight_measurements (</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[create table weight_measurements (
+        weight_kg numeric(5,2) not null,
+        created_at timestamp(6) with time zone not null,
+        measured_at timestamp(6) with time zone not null,
+        version bigint not null,
+        id uuid not null,
+        owner_id uuid not null,
+        pet_id uuid not null,
+        notes varchar(500),
+        primary key (id)
+    );]]></sql>
+    </changeSet>
+    <changeSet id="baseline-059" author="soheil">
+        <comment>alter table if exists breeds_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists breeds_aud 
+       add constraint FK6bka50l8twunp5yxy7o02b1wp 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-060" author="soheil">
+        <comment>alter table if exists care_plan_items</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists care_plan_items 
+       add constraint FKb2ppjljp5mafwuvld9dg9s1ix 
+       foreign key (care_plan_id) 
+       references care_plans;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-061" author="soheil">
+        <comment>alter table if exists expert_specialties</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists expert_specialties 
+       add constraint FKf2gp9yxt2y8hksuybjgt6dgjh 
+       foreign key (specialty_lookup_id) 
+       references expert_specialty_lookup;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-062" author="soheil">
+        <comment>alter table if exists expert_specialties</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists expert_specialties 
+       add constraint FKs7mwro8nagmbwkeo9n1nyb78x 
+       foreign key (expert_profile_id) 
+       references expert_profiles;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-063" author="soheil">
+        <comment>alter table if exists lookups_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists lookups_aud 
+       add constraint FKgcm92lbko316wipmyuoc1if3w 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-064" author="soheil">
+        <comment>alter table if exists lost_found_advertisement_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists lost_found_advertisement_aud 
+       add constraint FK3ja4vpt0o3rqybv4cnx0ryfta 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-065" author="soheil">
+        <comment>alter table if exists lost_found_advertisement_image_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists lost_found_advertisement_image_aud 
+       add constraint FKabgi64natv1oeqmfd4jp4est1 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-066" author="soheil">
+        <comment>alter table if exists lost_found_advertisement_moderation_history_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists lost_found_advertisement_moderation_history_aud 
+       add constraint FK949b8w2r1q8869f2l74rm5q66 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-067" author="soheil">
+        <comment>alter table if exists lost_found_advertisement_rejection_history_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists lost_found_advertisement_rejection_history_aud 
+       add constraint FKcm72gcw0tkvly8xcada7u90as 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-068" author="soheil">
+        <comment>alter table if exists lost_found_advertisement_report_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists lost_found_advertisement_report_aud 
+       add constraint FKiqpvfhjyydp40qnd289emguxb 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-069" author="soheil">
+        <comment>alter table if exists lost_found_contact_reveal_log_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists lost_found_contact_reveal_log_aud 
+       add constraint FKb6qqcjw0gjh1svet1fdhwk4y6 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-070" author="soheil">
+        <comment>alter table if exists otp_challenges_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists otp_challenges_aud 
+       add constraint FKbu9bdiks47kdtrvfjpipx9lnk 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-071" author="soheil">
+        <comment>alter table if exists payment_event_outbox_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists payment_event_outbox_aud 
+       add constraint FKfdiqp5e8vs9xs0egcpuh8dtm4 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-072" author="soheil">
+        <comment>alter table if exists payment_idempotency_key_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists payment_idempotency_key_aud 
+       add constraint FKpdd8urn2vtp5wnkgqy095tt4f 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-073" author="soheil">
+        <comment>alter table if exists payment_transaction_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists payment_transaction_aud 
+       add constraint FKjocq625yni1dgfnd7nal8omay 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-074" author="soheil">
+        <comment>alter table if exists pet_album_media_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists pet_album_media_aud 
+       add constraint FKr77gpas5a2iawkfk7e6k37vm0 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-075" author="soheil">
+        <comment>alter table if exists pet_albums_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists pet_albums_aud 
+       add constraint FK2ai2qnaa7rd1xl06o8y9eidks 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-076" author="soheil">
+        <comment>alter table if exists pet_photos_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists pet_photos_aud 
+       add constraint FKmlntjcmbir54muo11e9qdj2ru 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-077" author="soheil">
+        <comment>alter table if exists pets_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists pets_aud 
+       add constraint FKofmhd6evpo6kjs481osaq5ajj 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-078" author="soheil">
+        <comment>alter table if exists refresh_tokens_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists refresh_tokens_aud 
+       add constraint FKldhvp1xp4l27thhsmtc4a9jib 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-079" author="soheil">
+        <comment>alter table if exists roles_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists roles_aud 
+       add constraint FKs7hga39eup6uwqvnu04odomnv 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-080" author="soheil">
+        <comment>alter table if exists tariff_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists tariff_aud 
+       add constraint FKg1tyibagblsa4yflodg6p20c3 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+    <changeSet id="baseline-081" author="soheil">
+        <comment>alter table if exists users_aud</comment>
+        <sql splitStatements="false" stripComments="true"><![CDATA[alter table if exists users_aud 
+       add constraint FK5c6wwdc31l3119it8vyj7i54u 
+       foreign key (rev) 
+       references benji_revinfo;]]></sql>
+    </changeSet>
+</databaseChangeLog>

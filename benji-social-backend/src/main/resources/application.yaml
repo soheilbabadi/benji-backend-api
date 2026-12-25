@@ -50,6 +50,14 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+  mongodb:
+    host: ${SPRING_MONGODB_HOST:localhost}
+    port: ${SPRING_MONGODB_PORT:27017}
+    database: ${SPRING_MONGODB_DATABASE:benji_db}
+    username: ${SPRING_MONGODB_USERNAME:admin}
+    password: ${SPRING_MONGODB_PASSWORD:admin}
+    authentication-database: ${SPRING_MONGODB_AUTHENTICATION_DATABASE:admin}
+
   data:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
@@ -72,6 +80,8 @@ logging:
     org.springframework.security: DEBUG
 
 benji:
+  mobile:
+    default-country-code: ${BENJI_MOBILE_DEFAULT_COUNTRY_CODE:98}
   security:
     jwt:
       secret: ${BENJI_SECURITY_JWT_SECRET:benji-test-jwt-secret-key-12345678901234567890}

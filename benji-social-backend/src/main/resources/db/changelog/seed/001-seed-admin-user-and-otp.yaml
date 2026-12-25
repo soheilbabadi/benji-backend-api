@@ -1,0 +1,112 @@
+databaseChangeLog:
+  # ---------------------------------------------------------------------------
+  # Dev-only seed: admin account for mobile 09194048501 (normalized E.164
+  # +989194048501) with a pre-issued OTP code 111111.
+  #
+  # Gated by `context: dev` (spring.liquibase.contexts defaults to the active
+  # profile), so it does NOT run under any other profile.
+  #
+  # The OTP lives in the `otp_challenges` table (OtpService reads it via
+  # OtpChallengeRepository.findLatestActive), so it can be seeded persistently.
+  #
+  # Idempotent: ADD COLUMN IF NOT EXISTS, ON CONFLICT DO NOTHING, and guarded
+  # UPDATE/INSERT. Liquibase also records each changeSet once in z_liq_changelog.
+  # ---------------------------------------------------------------------------
+
+  # Columns the User entity needs for the seed INSERT that the live `users`
+  # table lacks. Additive only; no defaults on existing columns are altered.
+  - changeSet:
+      id: seed-admin-001-user-columns
+      author: benji-seed
+      context: dev
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS mobile_verified BOOLEAN NOT NULL DEFAULT FALSE;
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE;
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(30);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS city VARCHAR(100);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS country VARCHAR(100);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS bio VARCHAR(500);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS website VARCHAR(200);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS birth_date VARCHAR(10);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS gender VARCHAR(20);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_object_key VARCHAR(200);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_content_type VARCHAR(50);
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE';
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'USER';
+              ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE;
+
+  # Insert the admin if absent; if the mobile already has a live row, promote it.
+  - changeSet:
+      id: seed-admin-002-admin-user
+      author: benji-seed
+      context: dev
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              INSERT INTO users (
+                  id, mobile_number, mobile_verified, email, email_verified,
+                  first_name, last_name, status, role,
+                  created_at, updated_at, deleted_at
+              )
+              VALUES (
+                  'a5f1c2d3-4b5e-4f6a-8b7c-9d0e1f2a3b4c',
+                  '+989194048501',
+                  TRUE,
+                  'admin-09194048501@benji.local',
+                  TRUE,
+                  'Benji',
+                  'Admin',
+                  'ACTIVE',
+                  'ADMIN',
+                  (now() AT TIME ZONE 'UTC'),
+                  (now() AT TIME ZONE 'UTC'),
+                  NULL
+              )
+              ON CONFLICT DO NOTHING;
+
+              UPDATE users
+              SET role = 'ADMIN',
+                  status = 'ACTIVE',
+                  mobile_verified = TRUE,
+                  updated_at = (now() AT TIME ZONE 'UTC')
+              WHERE mobile_number = '+989194048501'
+                AND deleted_at IS NULL;
+
+  # Pre-issued OTP 111111 for the normalized mobile, expiring in 10 years.
+  # NOTE: OtpService marks a challenge VERIFIED on first successful use, so this
+  # code is single-use. Re-running the seed will not re-arm it (changeSet runs once).
+  - changeSet:
+      id: seed-admin-003-otp-111111
+      author: benji-seed
+      context: dev
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              INSERT INTO otp_challenges (
+                  id, mobile_number, code, status, attempts, max_attempts,
+                  expires_at, created_at
+              )
+              SELECT
+                  'b6e2d3c4-5c6f-4a7b-9c8d-0e1f2a3b4c5d'::uuid,
+                  '+989194048501',
+                  '111111',
+                  'CREATED',
+                  0,
+                  5,
+                  (now() AT TIME ZONE 'UTC') + INTERVAL '10 years',
+                  (now() AT TIME ZONE 'UTC')
+              WHERE NOT EXISTS (
+                  SELECT 1
+                  FROM otp_challenges
+                  WHERE mobile_number = '+989194048501'
+                    AND code = '111111'
+                    AND status = 'CREATED'
+                    AND expires_at > (now() AT TIME ZONE 'UTC')
+              )
+              ON CONFLICT (id) DO NOTHING;
