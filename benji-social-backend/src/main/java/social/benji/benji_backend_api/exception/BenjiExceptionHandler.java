@@ -17,9 +17,8 @@ import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementException;
-
 import java.time.Instant;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -147,12 +146,27 @@ public class BenjiExceptionHandler {
         return build(HttpStatus.PRECONDITION_FAILED, localizedMessage, request);
     }
 
-    /**
-     * Maps the user-management module's domain errors onto RFC 7807 problem
-     * responses, exposing the stable machine-readable code as a property.
-     */
-    @ExceptionHandler(UserManagementException.class)
-    public ResponseEntity<ProblemDetail> handleUserManagementException(UserManagementException ex) {
+    @ExceptionHandler(BenjiCustomException.class)
+    public ResponseEntity<?> handleCustomException(BenjiCustomException ex, HttpServletRequest request) {
+        if (ex.getCode() == null || ex.getStatus() == null) {
+            log.error("Unhandled custom exception at {}", request.getRequestURI(), ex);
+            String localizedMessage = getMessage("error.global.internal_server_error");
+            return build(HttpStatus.INTERNAL_SERVER_ERROR, localizedMessage, request);
+        }
+
+        return switch (ex.getErrorFormat()) {
+            case PET_API -> {
+                log.warn("Pet API failure [{}] {} — {}", ex.getCode(), request.getRequestURI(), ex.getMessage());
+                yield ResponseEntity.status(ex.getStatus())
+                        .body(new PetApiError(ex.getCode(), ex.getMessage(), Instant.now()));
+            }
+            case MEDIA_API -> ResponseEntity.status(ex.getStatus())
+                    .body(Map.of("code", ex.getCode(), "message", ex.getMessage()));
+            case PROBLEM_DETAIL -> handleProblemDetailException(ex);
+        };
+    }
+
+    private ResponseEntity<ProblemDetail> handleProblemDetailException(BenjiCustomException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
         problem.setTitle(HttpStatus.valueOf(ex.getStatus().value()).getReasonPhrase());
         problem.setProperty("code", ex.getCode());
@@ -163,6 +177,9 @@ public class BenjiExceptionHandler {
             problem.setProperty("retryAfterSeconds", ex.getRetryAfterSeconds());
         }
         return builder.body(problem);
+    }
+
+    private record PetApiError(String code, String message, Instant timestamp) {
     }
 
     @ExceptionHandler(Exception.class)
