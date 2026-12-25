@@ -63,7 +63,7 @@ import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationF
  */
 @RestController
 @RequestMapping("/api/v1/pets")
-@Tag(name = "Pets", description = "Pet profile management: registration, progressive section updates, lifecycle status and profile photo")
+@Tag(name = "Pet Profiles & Life Records", description = "Manages owner-scoped pet profiles, profile sections and lifecycle states, profile photos, breeds, and pet life-record timelines.")
 public class PetController {
 
     private static final String AUTH_REQUIRED = "Requires a Bearer JWT; every operation is scoped to the authenticated owner (foreign pets appear as 404).";
@@ -89,9 +89,7 @@ public class PetController {
         this.petLifeRecordService = petLifeRecordService;
     }
 
-    @Operation(summary = "Create a pet profile",
-            description = "Only name and species (DOG/CAT) are required; every other attribute may be completed later. "
-                    + AUTH_REQUIRED)
+    @Operation(summary = "Register a pet for the authenticated owner", description = "Only name and species (DOG/CAT) are required; every other attribute may be completed later. ")
 
     @PostMapping
     public ResponseEntity<PetResponse> create(@Valid @RequestBody CreatePetRequest request,
@@ -100,8 +98,7 @@ public class PetController {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(pet));
     }
 
-    @Operation(summary = "List my pets",
-            description = "Default list shows active pets only; archived/deceased/lost/found/rehomed via ?includeArchived=true.")
+    @Operation(summary = "List the authenticated owner’s pets", description = "Default list shows active pets only; archived/deceased/lost/found/rehomed via ?includeArchived=true.")
 
     @ApiResponse(responseCode = "200", description = "Pet summaries for the authenticated owner")
     @GetMapping
@@ -114,7 +111,7 @@ public class PetController {
                 .toList();
     }
 
-    @Operation(summary = "Get a pet profile", description = AUTH_REQUIRED)
+    @Operation(summary = "Get an owned pet profile")
 
     @GetMapping("/{petId}")
     public PetResponse get(@Parameter(description = "Pet id") @PathVariable UUID petId,
@@ -122,8 +119,7 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Create a pet life record entry",
-            description = "The entry is owned by the path pet and created by the authenticated principal.")
+    @Operation(summary = "Add an entry to a pet life record", description = "The entry is owned by the path pet and created by the authenticated principal.")
 
     @PostMapping("/{petId}/life-record/entries")
     public ResponseEntity<EntryResponse> createLifeRecordEntry(
@@ -134,7 +130,7 @@ public class PetController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @Operation(summary = "List pet life record entries")
+    @Operation(summary = "List a pet’s life-record entries")
     @GetMapping("/{petId}/life-record/entries")
     public Page<EntryResponse> listLifeRecordEntries(
             @Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -146,7 +142,7 @@ public class PetController {
         return petLifeRecordService.list(petId, principal.id(), eventType, from, to, pageable);
     }
 
-    @Operation(summary = "Update a pet life record entry")
+    @Operation(summary = "Update a pet life-record entry")
     @PatchMapping("/{petId}/life-record/entries/{entryId}")
     public EntryResponse updateLifeRecordEntry(
             @Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -156,7 +152,7 @@ public class PetController {
         return petLifeRecordService.update(petId, entryId, principal.id(), request);
     }
 
-    @Operation(summary = "Delete a pet life record entry")
+    @Operation(summary = "Delete a pet life-record entry")
     @DeleteMapping("/{petId}/life-record/entries/{entryId}")
     public ResponseEntity<Void> deleteLifeRecordEntry(
             @Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -166,9 +162,7 @@ public class PetController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Get a pet timeline",
-            description = "Combines persisted life records with derived events from the pet profile. "
-                    + "Profile events are marked with source=PROFILE and are not persisted.")
+    @Operation(summary = "View a pet timeline of recorded and profile-derived events", description = "Combines persisted life records with derived events from the pet profile. ")
 
     @GetMapping("/{petId}/timeline")
     public Page<TimelineResponse> timeline(
@@ -186,9 +180,7 @@ public class PetController {
      * stay unchanged; blank strings clear optional values. New clients should
      * prefer the section-specific endpoints below.
      */
-    @Operation(summary = "Update a pet profile (legacy whole-profile PATCH)",
-            description = "PATCH semantics: null = unchanged, blank string clears optional text. "
-                    + "Rejected with 409 when the pet is DECEASED or REHOMED.")
+    @Operation(summary = "Update a pet profile using the legacy whole-profile request", description = "PATCH semantics: null = unchanged, blank string clears optional text. ")
 
     @PatchMapping("/{petId}")
     public PetResponse update(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -203,8 +195,7 @@ public class PetController {
         return toResponse(pet);
     }
 
-    @Operation(summary = "Update basic information section",
-            description = "Section 1 of the profile. Null = unchanged; blank string clears optional text.")
+    @Operation(summary = "Update a pet’s basic information", description = "Section 1 of the profile. Null = unchanged; blank string clears optional text.")
 
     @PatchMapping("/{petId}/basic-info")
     public PetResponse updateBasicInfo(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -213,8 +204,7 @@ public class PetController {
         return toResponse(petProfileService.updateBasicInfo(petId, principal.id(), request));
     }
 
-    @Operation(summary = "Update physical characteristics section",
-            description = "Section 2. currentWeightKg is a snapshot only; weight history is a separate module.")
+    @Operation(summary = "Update a pet’s physical characteristics", description = "Section 2. currentWeightKg is a snapshot only; weight history is a separate module.")
 
     @PatchMapping("/{petId}/physical")
     public PetResponse updatePhysical(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -223,8 +213,7 @@ public class PetController {
         return toResponse(petProfileService.updatePhysical(petId, principal.id(), request));
     }
 
-    @Operation(summary = "Update identification section",
-            description = "Section 3. Microchip numbers are normalized (spaces/dashes stripped) and must match [A-Za-z0-9]{10,15}.")
+    @Operation(summary = "Update a pet’s identification details", description = "Section 3. Microchip numbers are normalized (spaces/dashes stripped) and must match [A-Za-z0-9]{10,15}.")
 
     @PatchMapping("/{petId}/identification")
     public PetResponse updateIdentification(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -233,8 +222,7 @@ public class PetController {
         return toResponse(petProfileService.updateIdentification(petId, principal.id(), request));
     }
 
-    @Operation(summary = "Update behavior & lifestyle section",
-            description = "Section 4. A non-null temperament list REPLACES the stored tags; an empty list clears them.")
+    @Operation(summary = "Update a pet’s behavior and lifestyle details", description = "Section 4. A non-null temperament list REPLACES the stored tags; an empty list clears them.")
 
     @PatchMapping("/{petId}/behavior")
     public PetResponse updateBehavior(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -243,8 +231,7 @@ public class PetController {
         return toResponse(petProfileService.updateBehavior(petId, principal.id(), request));
     }
 
-    @Operation(summary = "Update nutrition section",
-            description = "Section 5. Daily meal count and food amount must be positive when provided.")
+    @Operation(summary = "Update a pet’s nutrition details", description = "Section 5. Daily meal count and food amount must be positive when provided.")
 
     @PatchMapping("/{petId}/nutrition")
     public PetResponse updateNutrition(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -254,7 +241,7 @@ public class PetController {
     }
 
     /** Maps DELETE to archive: physical deletion would destroy the life record. */
-    @Operation(summary = "Archive a pet", description = "Soft delete: moves the profile to ARCHIVED. Physical deletion is not supported.")
+    @Operation(summary = "Archive an owned pet profile", description = "Soft delete: moves the profile to ARCHIVED. Physical deletion is not supported.")
 
     @DeleteMapping("/{petId}")
     public ResponseEntity<HttpStatus> archive(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -263,7 +250,7 @@ public class PetController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Restore an archived pet")
+    @Operation(summary = "Restore an archived pet profile")
 
     @PostMapping("/{petId}/restore")
     public PetResponse restore(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -272,7 +259,7 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Mark pet as deceased", description = "Terminal state: the profile becomes a permanent, read-only record.")
+    @Operation(summary = "Mark an owned pet as deceased", description = "Terminal state: the profile becomes a permanent, read-only record.")
 
     @PostMapping("/{petId}/deceased")
     public PetResponse markDeceased(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -281,8 +268,7 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Mark pet as LOST",
-            description = "Profile marker only (ACTIVE or FOUND -> LOST). It does NOT create or modify any Lost & Found advertisement, which has its own independent state machine.")
+    @Operation(summary = "Mark an owned pet as lost", description = "Profile marker only (ACTIVE or FOUND -> LOST). It does NOT create or modify any Lost & Found advertisement, which has its own independent state machine.")
 
     @PostMapping("/{petId}/status/lost")
     public PetResponse markLost(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -291,8 +277,7 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Mark pet as FOUND",
-            description = "Profile marker only (LOST or FOUND -> FOUND). Independent from Lost & Found advertisements.")
+    @Operation(summary = "Mark an owned pet as found", description = "Profile marker only (LOST or FOUND -> FOUND). Independent from Lost & Found advertisements.")
 
     @PostMapping("/{petId}/status/found")
     public PetResponse markFound(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -301,7 +286,7 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Recover a lost/found pet", description = "LOST or FOUND -> ACTIVE.")
+    @Operation(summary = "Return a lost or found pet profile to active status", description = "LOST or FOUND -> ACTIVE.")
 
     @PostMapping("/{petId}/status/recovered")
     public PetResponse markRecovered(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -310,7 +295,7 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Mark pet as REHOMED", description = "Terminal state: the profile freezes like DECEASED.")
+    @Operation(summary = "Mark an owned pet as rehomed", description = "Terminal state: the profile freezes like DECEASED.")
 
     @PostMapping("/{petId}/status/rehomed")
     public PetResponse markRehomed(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -320,8 +305,7 @@ public class PetController {
     }
 
     /** Replacing the profile photo fully removes the previous one (object storage + DB). */
-    @Operation(summary = "Upload or replace the profile photo",
-            description = "multipart/form-data image upload; the previous object is deleted after the new one succeeds.")
+    @Operation(summary = "Upload or replace a pet profile photo", description = "multipart/form-data image upload; the previous object is deleted after the new one succeeds.")
 
     @PutMapping(value = "/{petId}/photo", consumes = "multipart/form-data")
     public ResponseEntity<HttpStatus> uploadPhoto(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -331,7 +315,7 @@ public class PetController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Get a short-lived presigned URL for the profile photo")
+    @Operation(summary = "Get a short-lived pet profile photo URL")
 
     @GetMapping("/{petId}/photo-url")
     public Map<String, String> photoUrl(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -340,7 +324,7 @@ public class PetController {
     }
 
     /** Streams the profile photo bytes; ownership enforced, storage details hidden. */
-    @Operation(summary = "Download the profile photo", description = "Streams raw bytes with the stored content type; internal storage paths are never exposed.")
+    @Operation(summary = "Stream an owned pet’s profile photo", description = "Streams raw bytes with the stored content type; internal storage paths are never exposed.")
 
     @GetMapping("/{petId}/photo")
     ResponseEntity<org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody> getPhoto(
@@ -358,7 +342,7 @@ public class PetController {
         }, headers, org.springframework.http.HttpStatus.OK);
     }
 
-    @Operation(summary = "Delete the profile photo", description = "Removes the object and the DB row; idempotent 204 when no photo exists.")
+    @Operation(summary = "Delete an owned pet’s profile photo", description = "Removes the object and the DB row; idempotent 204 when no photo exists.")
 
     @DeleteMapping("/{petId}/photo")
     public ResponseEntity<HttpStatus> deletePhoto(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -367,7 +351,7 @@ public class PetController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "List breeds for a species", description = "Breed catalog used by breedId validation (a breed must match the pet's species).")
+    @Operation(summary = "List breeds for a pet species", description = "Breed catalog used by breedId validation (a breed must match the pet's species).")
     @ApiResponse(responseCode = "200", description = "Breeds ordered by name")
     @GetMapping("/breeds")
     public List<BreedResponse> breeds(@Parameter(description = "species parameter") @RequestParam PetSpecies species,

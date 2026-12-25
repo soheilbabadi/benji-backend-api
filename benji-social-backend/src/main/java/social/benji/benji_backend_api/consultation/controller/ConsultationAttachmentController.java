@@ -25,12 +25,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/consultation-attachments")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "پیوست‌های مشاوره", description = "مدیریت فایل‌های پیوست شده به مشاوره")
+@Tag(name = "Consultation Attachments", description = "Uploads and manages files attached to consultations, lists uploads, and issues attachment download links.")
 public class ConsultationAttachmentController {
 
     private final ConsultationAttachmentService consultationAttachmentService;
 
-    @Operation(summary = "ایجاد پیوست جدید")
+    @Operation(summary = "Upload a file to a consultation")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -49,7 +49,7 @@ public class ConsultationAttachmentController {
                         principal.id().toString()));
     }
 
-    @Operation(summary = "ایجاد لینک دانلود کوتاه‌مدت برای پیوست")
+    @Operation(summary = "Create a short-lived consultation attachment download link")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}/download")
@@ -57,7 +57,7 @@ public class ConsultationAttachmentController {
         return ResponseEntity.ok(consultationAttachmentService.download(id));
     }
 
-    @Operation(summary = "دریافت پیوست بر اساس شناسه")
+    @Operation(summary = "Get a consultation attachment by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationAttachmentDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
@@ -65,28 +65,28 @@ public class ConsultationAttachmentController {
         return ResponseEntity.ok(consultationAttachmentService.findById(id));
     }
 
-    @Operation(summary = "دریافت تمام پیوست‌ها")
+    @Operation(summary = "List consultation attachments")
     @ApiResponse(responseCode = "200", description = "لیست پیوست‌ها با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<ConsultationAttachmentDto>> findAll() {
         return ResponseEntity.ok(consultationAttachmentService.findAll());
     }
 
-    @Operation(summary = "دریافت پیوست‌ها بر اساس شناسه مشاوره")
+    @Operation(summary = "List attachments for a consultation")
     @ApiResponse(responseCode = "200", description = "لیست پیوست‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}")
     public ResponseEntity<List<ConsultationAttachmentDto>> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationAttachmentService.findByConsultationId(consultationId));
     }
 
-    @Operation(summary = "دریافت پیوست‌های آپلودشده توسط من")
+    @Operation(summary = "List attachments uploaded by the current user")
     @ApiResponse(responseCode = "200", description = "لیست پیوست‌ها با موفقیت دریافت شد")
     @GetMapping("/me")
     public ResponseEntity<List<ConsultationAttachmentDto>> findMyUploads() {
         return ResponseEntity.ok(consultationAttachmentService.findMyUploads());
     }
 
-    @Operation(summary = "به‌روزرسانی پیوست")
+    @Operation(summary = "Update consultation attachment details")
     // Authorization is enforced in ConsultationAttachmentServiceImpl (uploader or admin).
 
     @PutMapping("/{id}")
@@ -98,7 +98,7 @@ public class ConsultationAttachmentController {
         return ResponseEntity.ok(consultationAttachmentService.update(attachmentDto));
     }
 
-    @Operation(summary = "حذف پیوست بر اساس شناسه")
+    @Operation(summary = "Delete a consultation attachment")
     // Authorization is enforced in ConsultationAttachmentServiceImpl (uploader or admin).
 
     @DeleteMapping("/{id}")

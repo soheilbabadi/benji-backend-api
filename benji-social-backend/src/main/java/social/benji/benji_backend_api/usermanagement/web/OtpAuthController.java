@@ -27,7 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * consumes the code, creates the account on first use (role USER + default
  * picsum avatar) and returns JWT tokens.
  */
-@Tag(name = "OtpAuth", description = "OtpAuth API endpoints")
+@Tag(name = "OTP Authentication", description = "Requests one-time passcodes by mobile number, verifies codes to issue tokens, refreshes sessions, and revokes one or all refresh sessions.")
 @RestController
 @RequestMapping("/api/auth/otp")
 public class OtpAuthController {
@@ -39,7 +39,7 @@ public class OtpAuthController {
     }
 
     /** Request (or resend, subject to the service-side cooldown) an OTP via Kavenegar SMS. */
-    @Operation(summary = "Request otp", description = "Executes the requestOtp endpoint.")
+    @Operation(summary = "Request a one-time passcode for a mobile number")
 
     @PostMapping
     public ResponseEntity<Void> requestOtp(@Valid @RequestBody OtpRequest request) {
@@ -48,7 +48,7 @@ public class OtpAuthController {
     }
 
     /** Verify the OTP; on success returns tokens (and seeds a new account if needed). */
-    @Operation(summary = "Verify", description = "Executes the verify endpoint.")
+    @Operation(summary = "Verify a one-time passcode and issue authentication tokens")
 
     @PostMapping("/verify")
     public ResponseEntity<AuthResponse> verify(@Valid @RequestBody OtpVerifyRequest request) {
@@ -59,7 +59,7 @@ public class OtpAuthController {
     }
 
     /** Refresh an access token using a valid refresh token. */
-    @Operation(summary = "Refresh", description = "Executes the refresh endpoint.")
+    @Operation(summary = "Refresh authentication tokens using a refresh token")
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@RequestBody RefreshRequest request) {
@@ -74,7 +74,7 @@ public class OtpAuthController {
      * if the token is unknown or already revoked (no state leakage). The caller
      * should also discard the access token client-side; it expires naturally.
      */
-    @Operation(summary = "Logout", description = "Executes the logout endpoint.")
+    @Operation(summary = "Revoke the supplied refresh-token session")
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody LogoutRequest request) {
@@ -87,7 +87,7 @@ public class OtpAuthController {
      * token and revokes every live refresh session of the authenticated user.
      * User identity is taken from the SecurityContext, never from the body.
      */
-    @Operation(summary = "Logout all", description = "Executes the logoutAll endpoint.")
+    @Operation(summary = "Revoke all refresh-token sessions for the authenticated user")
 
     @PostMapping("/logout/all")
     public ResponseEntity<Void> logoutAll(@AuthenticationPrincipal UserPrincipal principal) {

@@ -21,12 +21,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/consultation-payments")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "پرداخت‌های مشاوره", description = "مدیریت پرداخت‌های مربوط به مشاوره")
+@Tag(name = "Consultation Payments", description = "Creates and queries consultation payment records by consultation, provider reference, idempotency key, or payment status, with administrator update and deletion.")
 public class ConsultationPaymentController {
 
     private final ConsultationPaymentService consultationPaymentService;
 
-    @Operation(summary = "ثبت پرداخت جدید برای مشاوره")
+    @Operation(summary = "Create a consultation payment record")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -35,7 +35,7 @@ public class ConsultationPaymentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(consultationPaymentService.create(paymentDto));
     }
 
-    @Operation(summary = "دریافت پرداخت بر اساس شناسه")
+    @Operation(summary = "Get a consultation payment by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationPaymentDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
@@ -43,42 +43,42 @@ public class ConsultationPaymentController {
         return ResponseEntity.ok(consultationPaymentService.findById(id));
     }
 
-    @Operation(summary = "دریافت تمام پرداخت‌ها")
+    @Operation(summary = "List consultation payment records")
     @ApiResponse(responseCode = "200", description = "لیست پرداخت‌ها با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<ConsultationPaymentDto>> findAll() {
         return ResponseEntity.ok(consultationPaymentService.findAll());
     }
 
-    @Operation(summary = "دریافت پرداخت بر اساس شناسه مشاوره")
+    @Operation(summary = "Get the payment for a consultation")
 
     @GetMapping("/consultation/{consultationId}")
     public ResponseEntity<ConsultationPaymentDto> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationPaymentService.findByConsultationId(consultationId));
     }
 
-    @Operation(summary = "دریافت پرداخت بر اساس شناسه درگاه پرداخت")
+    @Operation(summary = "Get a payment by provider reference")
 
     @GetMapping("/provider/{providerPaymentId}")
     public ResponseEntity<ConsultationPaymentDto> findByProviderPaymentId(@Parameter(description = "شناسه مورد") @PathVariable String providerPaymentId) {
         return ResponseEntity.ok(consultationPaymentService.findByProviderPaymentId(providerPaymentId));
     }
 
-    @Operation(summary = "دریافت پرداخت بر اساس کلید idempotency")
+    @Operation(summary = "Get a payment by idempotency key")
 
     @GetMapping("/idempotency/{idempotencyKey}")
     public ResponseEntity<ConsultationPaymentDto> findByIdempotencyKey(@Parameter(description = "شناسه مورد") @PathVariable String idempotencyKey) {
         return ResponseEntity.ok(consultationPaymentService.findByIdempotencyKey(idempotencyKey));
     }
 
-    @Operation(summary = "دریافت پرداخت‌ها بر اساس وضعیت")
+    @Operation(summary = "List consultation payments by status")
     @ApiResponse(responseCode = "200", description = "لیست پرداخت‌ها با موفقیت دریافت شد")
     @GetMapping("/status/{status}")
     public ResponseEntity<List<ConsultationPaymentDto>> findByStatus(@Parameter(description = "شناسه مورد") @PathVariable PaymentStatus status) {
         return ResponseEntity.ok(consultationPaymentService.findByStatus(status));
     }
 
-    @Operation(summary = "به‌روزرسانی پرداخت")
+    @Operation(summary = "Update a consultation payment record")
 
     @PreAuthorize("hasRole(\'ADMIN\')")
     @PutMapping("/{id}")
@@ -90,7 +90,7 @@ public class ConsultationPaymentController {
         return ResponseEntity.ok(consultationPaymentService.update(paymentDto));
     }
 
-    @Operation(summary = "حذف پرداخت بر اساس شناسه")
+    @Operation(summary = "Delete a consultation payment record")
 
     @PreAuthorize("hasRole(\'ADMIN\')")
     @DeleteMapping("/{id}")

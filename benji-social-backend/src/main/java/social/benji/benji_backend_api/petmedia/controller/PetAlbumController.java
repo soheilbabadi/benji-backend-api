@@ -25,7 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * Album chain) live in the services via OwnershipGuard. Every endpoint
  * requires a valid bearer token (JwtAuthenticationFilter + SecurityConfig).
  */
-@Tag(name = "PetAlbum", description = "PetAlbum API endpoints")
+@Tag(name = "Pet Photo Albums", description = "Creates and manages albums for an authenticated owner’s pet, including album details and cover-photo selection.")
 @RestController
 @RequestMapping("/api/v1/pets/{petId}/albums")
 public class PetAlbumController {
@@ -36,7 +36,7 @@ public class PetAlbumController {
         this.albumService = albumService;
     }
 
-    @Operation(summary = "Create", description = "Executes the create endpoint.")
+    @Operation(summary = "Create an album for a pet")
 
     @PostMapping
     public ResponseEntity<AlbumResponse> create(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -46,7 +46,7 @@ public class PetAlbumController {
         return ResponseEntity.status(HttpStatus.CREATED).body(AlbumResponse.from(album));
     }
 
-    @Operation(summary = "List", description = "Executes the list endpoint.")
+    @Operation(summary = "List albums for a pet")
 
     @GetMapping
     public List<AlbumResponse> list(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -56,7 +56,7 @@ public class PetAlbumController {
                 .toList();
     }
 
-    @Operation(summary = "Get", description = "Executes the get endpoint.")
+    @Operation(summary = "Get a pet album by ID")
 
     @GetMapping("/{albumId}")
     public AlbumResponse get(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -66,7 +66,7 @@ public class PetAlbumController {
     }
 
     /** Partial update: null fields are left untouched. */
-    @Operation(summary = "Update", description = "Executes the update endpoint.")
+    @Operation(summary = "Update a pet album’s name or description")
 
     @PatchMapping("/{albumId}")
     public AlbumResponse update(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -79,7 +79,7 @@ public class PetAlbumController {
     }
 
     /** Hard delete: removes every photo object from object storage and its DB row first. */
-    @Operation(summary = "Delete", description = "Executes the delete endpoint.")
+    @Operation(summary = "Delete a pet album and its photos")
 
     @DeleteMapping("/{albumId}")
     public ResponseEntity<HttpStatus> delete(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -89,7 +89,7 @@ public class PetAlbumController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Set cover", description = "Executes the setCover endpoint.")
+    @Operation(summary = "Set a pet album’s cover photo")
 
     @PutMapping("/{albumId}/cover")
     public AlbumResponse setCover(@Parameter(description = "pet identifier") @PathVariable UUID petId,

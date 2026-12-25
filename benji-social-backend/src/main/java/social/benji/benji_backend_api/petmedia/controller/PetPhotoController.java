@@ -35,7 +35,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * receive object keys — image access goes through short-lived pre-signed URLs.
  * Ownership is always derived from the authenticated JWT principal.
  */
-@Tag(name = "PetPhoto", description = "PetPhoto API endpoints")
+@Tag(name = "Pet Album Photos", description = "Uploads, lists, moves, and deletes photos in a pet’s albums and returns short-lived photo access URLs.")
 @RestController
 @RequestMapping("/api/v1/pets/{petId}/albums/{albumId}/photos")
 public class PetPhotoController {
@@ -47,7 +47,7 @@ public class PetPhotoController {
     }
 
     /** Multipart upload; up to 20 files per request, each validated + normalized. */
-    @Operation(summary = "Upload", description = "Executes the upload endpoint.")
+    @Operation(summary = "Upload photos to a pet album")
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<List<PhotoResponse>> upload(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -59,7 +59,7 @@ public class PetPhotoController {
                 .body(saved.stream().map(PhotoResponse::from).toList());
     }
 
-    @Operation(summary = "List", description = "Executes the list endpoint.")
+    @Operation(summary = "List photos in a pet album")
 
     @GetMapping
     public List<PhotoResponse> list(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -71,7 +71,7 @@ public class PetPhotoController {
     }
 
     /** Short-lived pre-signed GET URL; the bucket policy stays private. */
-    @Operation(summary = "Access url", description = "Executes the accessUrl endpoint.")
+    @Operation(summary = "Get a short-lived pet album photo URL")
 
     @GetMapping("/{photoId}/url")
     public AccessUrlResponse accessUrl(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -82,7 +82,7 @@ public class PetPhotoController {
         return new AccessUrlResponse(url);
     }
 
-    @Operation(summary = "Delete", description = "Executes the delete endpoint.")
+    @Operation(summary = "Delete a photo from a pet album")
 
     @DeleteMapping("/{photoId}")
     public ResponseEntity<HttpStatus> delete(@Parameter(description = "pet identifier") @PathVariable UUID petId,
@@ -94,7 +94,7 @@ public class PetPhotoController {
     }
 
     /** Logical move only: re-points the DB row; the object keeps its key. */
-    @Operation(summary = "Move", description = "Executes the move endpoint.")
+    @Operation(summary = "Move a photo to another pet album")
 
     @PutMapping("/{photoId}/move")
     public PhotoResponse move(@Parameter(description = "pet identifier") @PathVariable UUID petId,

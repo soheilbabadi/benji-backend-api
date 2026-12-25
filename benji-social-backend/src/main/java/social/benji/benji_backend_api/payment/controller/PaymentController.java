@@ -13,14 +13,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "Payment", description = "Payment API endpoints")
+@Tag(name = "Payments", description = "Starts authenticated payment requests and verifies payment-provider callbacks.")
 @RestController
 @RequestMapping("/api/payments")
 @RequiredArgsConstructor
 public class PaymentController {
     private final PaymentUseCase paymentUseCase;
 
-    @Operation(summary = "Request payment", description = "Executes the requestPayment endpoint.")
+    @Operation(summary = "Create a payment request for the authenticated user")
     @PostMapping("/request")
     public ResponseEntity<PaymentResponse> requestPayment(
             @AuthenticationPrincipal UserPrincipal principal,
@@ -28,7 +28,7 @@ public class PaymentController {
         return ResponseEntity.ok(paymentUseCase.createPayment(principal.id(), request));
     }
 
-    @Operation(summary = "Callback", description = "Executes the callback endpoint.")
+    @Operation(summary = "Verify a payment-provider callback")
 
     @GetMapping("/callback")
     public ResponseEntity<String> callback(

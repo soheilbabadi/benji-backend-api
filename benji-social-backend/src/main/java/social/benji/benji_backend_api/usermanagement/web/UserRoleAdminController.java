@@ -29,7 +29,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * database per request, so grants/revokes apply immediately); the class-level
  * {@code @PreAuthorize} mirrors that at the method layer as defense in depth.
  */
-@Tag(name = "UserRoleAdmin", description = "UserRoleAdmin API endpoints")
+@Tag(name = "User Role Administration", description = "Lists assignable roles, retrieves a user’s current role, and lets administrators replace that role.")
 @RestController
 @RequestMapping("/api/admin/users")
 @PreAuthorize("hasRole('ADMIN')")
@@ -42,7 +42,7 @@ public class UserRoleAdminController {
     }
 
     /** Roles that can be assigned (derived from the domain enum). */
-    @Operation(summary = "Assignable roles", description = "Executes the assignableRoles endpoint.")
+    @Operation(summary = "List roles available for assignment")
 
     @GetMapping("/roles")
     public List<UserRole> assignableRoles() {
@@ -50,7 +50,7 @@ public class UserRoleAdminController {
     }
 
     /** Current role state of one user. */
-    @Operation(summary = "Get role", description = "Executes the getRole endpoint.")
+    @Operation(summary = "Get a user’s current role")
 
     @GetMapping("/{userId}/role")
     public UserRoleDto getRole(@Parameter(description = "resource identifier") @PathVariable UUID userId) {
@@ -58,7 +58,7 @@ public class UserRoleAdminController {
     }
 
     /** Assigns (replaces) a user's role, e.g. {"role": "EXPERT"}. */
-    @Operation(summary = "Assign role", description = "Executes the assignRole endpoint.")
+    @Operation(summary = "Assign a role to a user")
 
     @PutMapping("/{userId}/role")
     public UserRoleDto assignRole(@AuthenticationPrincipal UserPrincipal admin,

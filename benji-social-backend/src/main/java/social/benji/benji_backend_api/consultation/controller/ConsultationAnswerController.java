@@ -20,12 +20,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/consultation-answers")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "پاسخ‌های مشاوره", description = "مدیریت پاسخ‌های نهایی متخصصان")
+@Tag(name = "Consultation Answers", description = "Creates, retrieves, updates, and deletes final expert answers associated with consultations.")
 public class ConsultationAnswerController {
 
     private final ConsultationAnswerService consultationAnswerService;
 
-    @Operation(summary = "ایجاد پاسخ مشاوره جدید")
+    @Operation(summary = "Create a consultation answer")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -34,7 +34,7 @@ public class ConsultationAnswerController {
         return ResponseEntity.status(HttpStatus.CREATED).body(consultationAnswerService.create(answerDto));
     }
 
-    @Operation(summary = "دریافت پاسخ مشاوره بر اساس شناسه")
+    @Operation(summary = "Get a consultation answer by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationAnswerDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
@@ -42,21 +42,21 @@ public class ConsultationAnswerController {
         return ResponseEntity.ok(consultationAnswerService.findById(id));
     }
 
-    @Operation(summary = "دریافت تمام پاسخ‌های مشاوره")
+    @Operation(summary = "List consultation answers")
     @ApiResponse(responseCode = "200", description = "لیست پاسخ‌ها با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<ConsultationAnswerDto>> findAll() {
         return ResponseEntity.ok(consultationAnswerService.findAll());
     }
 
-    @Operation(summary = "دریافت پاسخ مشاوره من")
+    @Operation(summary = "Get the current user’s consultation answer")
 
     @GetMapping("/me")
     public ResponseEntity<ConsultationAnswerDto> findMine() {
         return ResponseEntity.ok(consultationAnswerService.findMine());
     }
 
-    @Operation(summary = "به‌روزرسانی پاسخ مشاوره")
+    @Operation(summary = "Update a consultation answer")
 
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationAnswerDto> update(
@@ -67,7 +67,7 @@ public class ConsultationAnswerController {
         return ResponseEntity.ok(consultationAnswerService.update(answerDto));
     }
 
-    @Operation(summary = "حذف پاسخ مشاوره بر اساس شناسه")
+    @Operation(summary = "Delete a consultation answer")
 
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {

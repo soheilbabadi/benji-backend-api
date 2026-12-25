@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * other users' profiles are readable by username. Avatar binaries are stored
  * in object storage via the shared object-storage port.
  */
-@Tag(name = "UserProfile", description = "UserProfile API endpoints")
+@Tag(name = "User Profiles & Avatars", description = "Retrieves and updates the authenticated user’s profile and avatar, and exposes public profile and avatar lookup by username.")
 @RestController
 @RequestMapping("/api/users/profile")
 public class UserProfileController {
@@ -48,7 +48,7 @@ public class UserProfileController {
     }
 
     /** Current authenticated user's full profile. */
-    @Operation(summary = "Pre authorize", description = "Executes the PreAuthorize endpoint.")
+    @Operation(summary = "Get the authenticated user’s profile")
 
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
@@ -57,7 +57,7 @@ public class UserProfileController {
     }
 
     /** Partial update of the authenticated user's profile (PATCH semantics). */
-    @Operation(summary = "Pre authorize", description = "Executes the PreAuthorize endpoint.")
+    @Operation(summary = "Update the authenticated user’s profile")
 
     @PatchMapping("/me")
     @PreAuthorize("isAuthenticated()")
@@ -84,7 +84,7 @@ public class UserProfileController {
     }
 
     /** Uploads (replaces) the authenticated user's avatar picture in object storage. */
-    @Operation(summary = "Pre authorize", description = "Executes the PreAuthorize endpoint.")
+    @Operation(summary = "Upload or replace the authenticated user’s avatar")
 
     @PostMapping(value = "/me/avatar", consumes = "multipart/form-data")
     @PreAuthorize("isAuthenticated()")
@@ -95,7 +95,7 @@ public class UserProfileController {
     }
 
     /** Avatar state of the authenticated user, including a fresh presigned URL. */
-    @Operation(summary = "Pre authorize", description = "Executes the PreAuthorize endpoint.")
+    @Operation(summary = "Get the authenticated user’s avatar and access URL")
 
     @GetMapping("/me/avatar")
     @PreAuthorize("isAuthenticated()")
@@ -104,7 +104,7 @@ public class UserProfileController {
     }
 
     /** Removes the authenticated user's avatar. Idempotent. */
-    @Operation(summary = "Pre authorize", description = "Executes the PreAuthorize endpoint.")
+    @Operation(summary = "Delete the authenticated user’s avatar")
 
     @DeleteMapping("/me/avatar")
     @PreAuthorize("isAuthenticated()")
@@ -113,7 +113,7 @@ public class UserProfileController {
     }
 
     /** Public profile lookup by unique username handle. */
-    @Operation(summary = "By username", description = "Executes the byUsername endpoint.")
+    @Operation(summary = "Get a public user profile by username")
 
     @GetMapping("/{username}")
     public UserProfileDto byUsername(@Parameter(description = "resource identifier") @PathVariable String username) {
@@ -121,7 +121,7 @@ public class UserProfileController {
     }
 
     /** Public avatar lookup by username. */
-    @Operation(summary = "Avatar by username", description = "Executes the avatarByUsername endpoint.")
+    @Operation(summary = "Get a user avatar by username")
 
     @GetMapping("/{username}/avatar")
     public UserAvatarService.AvatarDto avatarByUsername(@Parameter(description = "resource identifier") @PathVariable String username) {

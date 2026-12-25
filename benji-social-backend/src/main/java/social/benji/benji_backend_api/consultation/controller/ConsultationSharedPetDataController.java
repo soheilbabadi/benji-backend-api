@@ -21,12 +21,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/consultation-shared-pet-data")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "اطلاعات حیوان خانگی اشتراک‌گذاری‌شده", description = "مدیریت داده‌های حیوان خانگی که برای مشاوره به اشتراک گذاشته شده‌اند")
+@Tag(name = "Consultation Shared Pet Data", description = "Stores and retrieves pet data shared with consultations, filtered by consultation and data type.")
 public class ConsultationSharedPetDataController {
 
     private final ConsultationSharedPetDataService consultationSharedPetDataService;
 
-    @Operation(summary = "ثبت داده حیوان خانگی برای مشاوره")
+    @Operation(summary = "Share pet data with a consultation")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -35,7 +35,7 @@ public class ConsultationSharedPetDataController {
         return ResponseEntity.status(HttpStatus.CREATED).body(consultationSharedPetDataService.create(sharedPetDataDto));
     }
 
-    @Operation(summary = "دریافت داده حیوان خانگی بر اساس شناسه")
+    @Operation(summary = "Get shared pet data by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationSharedPetDataDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
@@ -43,21 +43,21 @@ public class ConsultationSharedPetDataController {
         return ResponseEntity.ok(consultationSharedPetDataService.findById(id));
     }
 
-    @Operation(summary = "دریافت تمام داده‌های حیوان خانگی اشتراک‌گذاری‌شده")
+    @Operation(summary = "List shared pet data records")
     @ApiResponse(responseCode = "200", description = "لیست داده‌ها با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<ConsultationSharedPetDataDto>> findAll() {
         return ResponseEntity.ok(consultationSharedPetDataService.findAll());
     }
 
-    @Operation(summary = "دریافت داده‌های حیوان خانگی بر اساس شناسه مشاوره")
+    @Operation(summary = "List pet data shared with a consultation")
     @ApiResponse(responseCode = "200", description = "لیست داده‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}")
     public ResponseEntity<List<ConsultationSharedPetDataDto>> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationSharedPetDataService.findByConsultationId(consultationId));
     }
 
-    @Operation(summary = "دریافت داده حیوان خانگی بر اساس شناسه مشاوره و نوع داده")
+    @Operation(summary = "Get shared pet data by consultation and type")
 
     @GetMapping("/consultation/{consultationId}/type/{dataType}")
     public ResponseEntity<ConsultationSharedPetDataDto> findByConsultationIdAndDataType(
@@ -66,7 +66,7 @@ public class ConsultationSharedPetDataController {
         return ResponseEntity.ok(consultationSharedPetDataService.findByConsultationIdAndDataType(consultationId, dataType));
     }
 
-    @Operation(summary = "به‌روزرسانی داده حیوان خانگی")
+    @Operation(summary = "Update shared pet data")
 
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationSharedPetDataDto> update(
@@ -77,7 +77,7 @@ public class ConsultationSharedPetDataController {
         return ResponseEntity.ok(consultationSharedPetDataService.update(sharedPetDataDto));
     }
 
-    @Operation(summary = "حذف داده حیوان خانگی بر اساس شناسه")
+    @Operation(summary = "Delete a shared pet data record")
 
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {

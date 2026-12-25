@@ -20,12 +20,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/consultation-messages")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "پیام‌های مشاوره", description = "مدیریت پیام‌های مکالمه در مشاوره")
+@Tag(name = "Consultation Messages", description = "Creates and manages consultation messages and retrieves messages by consultation or current sender.")
 public class ConsultationMessageController {
 
     private final ConsultationMessageService consultationMessageService;
 
-    @Operation(summary = "ارسال پیام جدید در مشاوره")
+    @Operation(summary = "Send a consultation message")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -34,7 +34,7 @@ public class ConsultationMessageController {
         return ResponseEntity.status(HttpStatus.CREATED).body(consultationMessageService.create(messageDto));
     }
 
-    @Operation(summary = "دریافت پیام بر اساس شناسه")
+    @Operation(summary = "Get a consultation message by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationMessageDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
@@ -42,21 +42,21 @@ public class ConsultationMessageController {
         return ResponseEntity.ok(consultationMessageService.findById(id));
     }
 
-    @Operation(summary = "دریافت تمام پیام‌ها")
+    @Operation(summary = "List consultation messages")
     @ApiResponse(responseCode = "200", description = "لیست پیام‌ها با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<ConsultationMessageDto>> findAll() {
         return ResponseEntity.ok(consultationMessageService.findAll());
     }
 
-    @Operation(summary = "دریافت پیام‌های یک مشاوره (مرتب‌شده بر اساس زمان)")
+    @Operation(summary = "List messages in a consultation by time")
     @ApiResponse(responseCode = "200", description = "لیست پیام‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}")
     public ResponseEntity<List<ConsultationMessageDto>> findByConsultationId(@Parameter(description = "شناسه مورد") @PathVariable String consultationId) {
         return ResponseEntity.ok(consultationMessageService.findByConsultationId(consultationId));
     }
 
-    @Operation(summary = "دریافت پیام‌های من در یک مشاوره")
+    @Operation(summary = "List the current user’s messages in a consultation")
     @ApiResponse(responseCode = "200", description = "لیست پیام‌ها با موفقیت دریافت شد")
     @GetMapping("/consultation/{consultationId}/me")
     public ResponseEntity<List<ConsultationMessageDto>> findMyMessagesByConsultationId(
@@ -64,7 +64,7 @@ public class ConsultationMessageController {
         return ResponseEntity.ok(consultationMessageService.findByConsultationIdAndCurrentSender(consultationId));
     }
 
-    @Operation(summary = "به‌روزرسانی پیام")
+    @Operation(summary = "Update a consultation message")
 
     @PutMapping("/{id}")
     public ResponseEntity<ConsultationMessageDto> update(
@@ -75,7 +75,7 @@ public class ConsultationMessageController {
         return ResponseEntity.ok(consultationMessageService.update(messageDto));
     }
 
-    @Operation(summary = "حذف پیام بر اساس شناسه")
+    @Operation(summary = "Delete a consultation message")
 
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable String id) {

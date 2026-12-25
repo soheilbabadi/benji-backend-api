@@ -38,7 +38,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * ROLE_ADMIN) inside the service layer. The caller identity always comes from
  * the verified JWT principal, never from the request body.
  */
-@Tag(name = "Blog", description = "Blog API endpoints")
+@Tag(name = "Blog Posts & Comments", description = "Exposes blog post discovery and author-owned post management, plus comment threads, reactions, and moderation.")
 @RestController
 @RequestMapping("/api/blog")
 @RequiredArgsConstructor
@@ -47,7 +47,7 @@ public class BlogController {
     private final BlogPostService blogPostService;
     private final BlogCommentService blogCommentService;
 
-    @Operation(summary = "List posts", description = "Executes the listPosts endpoint.")
+    @Operation(summary = "List blog posts by status")
     @GetMapping("/posts")
     public ResponseEntity<Page<BlogPostDto>> listPosts(
             @Parameter(description = "status parameter") @RequestParam(required = false) BlogPostStatus status,
@@ -59,28 +59,28 @@ public class BlogController {
         return ResponseEntity.ok(blogPostService.list(status, page, size));
     }
 
-    @Operation(summary = "Get post by id", description = "Executes the getPostById endpoint.")
+    @Operation(summary = "Get a blog post by ID")
 
     @GetMapping("/posts/{id}")
     public ResponseEntity<BlogPostDto> getPostById(@Parameter(description = "resource identifier") @PathVariable String id) {
         return ResponseEntity.ok(blogPostService.findById(id));
     }
 
-    @Operation(summary = "Get post by slug", description = "Executes the getPostBySlug endpoint.")
+    @Operation(summary = "Get a blog post by slug")
 
     @GetMapping("/posts/slug/{slug}")
     public ResponseEntity<BlogPostDto> getPostBySlug(@Parameter(description = "resource identifier") @PathVariable String slug) {
         return ResponseEntity.ok(blogPostService.findBySlug(slug));
     }
 
-    @Operation(summary = "Get posts by author", description = "Executes the getPostsByAuthor endpoint.")
+    @Operation(summary = "List blog posts by author")
 
     @GetMapping("/posts/author/{authorId}")
     public ResponseEntity<List<BlogPostDto>> getPostsByAuthor(@Parameter(description = "resource identifier") @PathVariable String authorId) {
         return ResponseEntity.ok(blogPostService.findByAuthorId(authorId));
     }
 
-    @Operation(summary = "Create post", description = "Executes the createPost endpoint.")
+    @Operation(summary = "Create a blog post")
 
     @PostMapping("/posts")
     public ResponseEntity<BlogPostDto> createPost(
@@ -89,7 +89,7 @@ public class BlogController {
         return ResponseEntity.status(HttpStatus.CREATED).body(blogPostService.create(dto, principal));
     }
 
-    @Operation(summary = "Update post", description = "Executes the updatePost endpoint.")
+    @Operation(summary = "Update a blog post")
 
     @PutMapping("/posts/{id}")
     public ResponseEntity<BlogPostDto> updatePost(
@@ -99,7 +99,7 @@ public class BlogController {
         return ResponseEntity.ok(blogPostService.update(id, dto, principal));
     }
 
-    @Operation(summary = "Delete post", description = "Executes the deletePost endpoint.")
+    @Operation(summary = "Delete a blog post")
 
     @DeleteMapping("/posts/{id}")
     public ResponseEntity<Void> deletePost(
@@ -109,7 +109,7 @@ public class BlogController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "List comments by post", description = "Executes the listCommentsByPost endpoint.")
+    @Operation(summary = "List paginated comments for a blog post")
 
     @GetMapping("/comments/post/{blogPostId}")
     public ResponseEntity<Page<BlogCommentDto>> listCommentsByPost(
@@ -119,28 +119,28 @@ public class BlogController {
         return ResponseEntity.ok(blogCommentService.listByPost(blogPostId, page, size));
     }
 
-    @Operation(summary = "Get all comments by post", description = "Executes the getAllCommentsByPost endpoint.")
+    @Operation(summary = "List all comments for a blog post")
 
     @GetMapping("/comments/post/{blogPostId}/all")
     public ResponseEntity<List<BlogCommentDto>> getAllCommentsByPost(@Parameter(description = "resource identifier") @PathVariable String blogPostId) {
         return ResponseEntity.ok(blogCommentService.findAllByPost(blogPostId));
     }
 
-    @Operation(summary = "Get comment thread", description = "Executes the getCommentThread endpoint.")
+    @Operation(summary = "Get a blog comment thread")
 
     @GetMapping("/comments/thread/{rootCommentId}")
     public ResponseEntity<List<BlogCommentDto>> getCommentThread(@Parameter(description = "resource identifier") @PathVariable String rootCommentId) {
         return ResponseEntity.ok(blogCommentService.findThread(rootCommentId));
     }
 
-    @Operation(summary = "Get comment by id", description = "Executes the getCommentById endpoint.")
+    @Operation(summary = "Get a blog comment by ID")
 
     @GetMapping("/comments/{id}")
     public ResponseEntity<BlogCommentDto> getCommentById(@Parameter(description = "resource identifier") @PathVariable String id) {
         return ResponseEntity.ok(blogCommentService.findById(id));
     }
 
-    @Operation(summary = "Create comment", description = "Executes the createComment endpoint.")
+    @Operation(summary = "Create a blog comment")
 
     @PostMapping("/comments")
     public ResponseEntity<BlogCommentDto> createComment(
@@ -149,21 +149,21 @@ public class BlogController {
         return ResponseEntity.status(HttpStatus.CREATED).body(blogCommentService.create(dto, principal));
     }
 
-    @Operation(summary = "Like comment", description = "Executes the likeComment endpoint.")
+    @Operation(summary = "Like a blog comment")
 
     @PostMapping("/comments/{id}/like")
     public ResponseEntity<BlogCommentDto> likeComment(@Parameter(description = "resource identifier") @PathVariable String id) {
         return ResponseEntity.ok(blogCommentService.like(id));
     }
 
-    @Operation(summary = "Unlike comment", description = "Executes the unlikeComment endpoint.")
+    @Operation(summary = "Remove a like from a blog comment")
 
     @DeleteMapping("/comments/{id}/like")
     public ResponseEntity<BlogCommentDto> unlikeComment(@Parameter(description = "resource identifier") @PathVariable String id) {
         return ResponseEntity.ok(blogCommentService.unlike(id));
     }
 
-    @Operation(summary = "Moderate comment", description = "Executes the moderateComment endpoint.")
+    @Operation(summary = "Moderate a blog comment")
 
     @PatchMapping("/comments/{id}/moderate")
     public ResponseEntity<Void> moderateComment(
@@ -175,7 +175,7 @@ public class BlogController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Delete comment", description = "Executes the deleteComment endpoint.")
+    @Operation(summary = "Delete a blog comment")
 
     @DeleteMapping("/comments/{id}")
     public ResponseEntity<Void> deleteComment(

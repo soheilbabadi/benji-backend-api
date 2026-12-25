@@ -37,28 +37,28 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/lookups")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "مقادیر مرجع", description = "داده‌های lookup و فهرست‌های مرجع سیستم")
+@Tag(name = "Reference Lookups", description = "Serves active reference values and categories, with administrator operations to create, edit, activate, replace, and delete lookup entries.")
 public class LookupController {
 
     private final LookupService lookupService;
 
     // ------------------------------------------------------------------ read
 
-    @Operation(summary = "دریافت تمام مقادیر فعال")
+    @Operation(summary = "List active reference values")
     @ApiResponse(responseCode = "200", description = "لیست مقادیر فعال با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<LookupDto>> listActive() {
         return ResponseEntity.ok(lookupService.listActive());
     }
 
-    @Operation(summary = "دریافت دسته‌بندی‌های موجود")
+    @Operation(summary = "List available lookup categories")
     @ApiResponse(responseCode = "200", description = "لیست دسته‌بندی‌ها با موفقیت دریافت شد")
     @GetMapping("/categories")
     public ResponseEntity<List<String>> listCategories() {
         return ResponseEntity.ok(lookupService.listCategories());
     }
 
-    @Operation(summary = "دریافت یک مقدار مرجع بر اساس شناسه")
+    @Operation(summary = "Get a reference value by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<LookupDto> findById(@Parameter(description = "شناسه مورد") @PathVariable Long id) {
@@ -66,14 +66,14 @@ public class LookupController {
         return ResponseEntity.ok(lookupService.findById(id));
     }
 
-    @Operation(summary = "دریافت مقادیر فعال یک دسته‌بندی")
+    @Operation(summary = "List active values in a lookup category")
 
     @GetMapping("/category/{category}")
     public ResponseEntity<List<LookupDto>> listByCategory(@Parameter(description = "شناسه مورد") @PathVariable String category) {
         return ResponseEntity.ok(lookupService.listByCategory(category));
     }
 
-    @Operation(summary = "دریافت همه مقادیر یک دسته‌بندی شامل غیرفعال‌ها (مدیریت)")
+    @Operation(summary = "List lookup values in a category including inactive values")
     @ApiResponse(responseCode = "200", description = "لیست کامل مقادیر با موفقیت دریافت شد")
     @GetMapping("/category/{category}/all")
     public ResponseEntity<List<LookupDto>> listAllByCategory(@Parameter(description = "پارامتر category") @PathVariable String category,
@@ -83,7 +83,7 @@ public class LookupController {
                 : lookupService.listByCategory(category));
     }
 
-    @Operation(summary = "دریافت یک مقدار مرجع بر اساس دسته‌بندی و کد")
+    @Operation(summary = "Get a reference value by category and code")
 
     @GetMapping("/category/{category}/code/{code}")
     public ResponseEntity<LookupDto> findByCategoryAndCode(@Parameter(description = "پارامتر category") @PathVariable String category,
@@ -94,7 +94,7 @@ public class LookupController {
     // ----------------------------------------------------------------- write
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "ایجاد مقدار مرجع جدید")
+    @Operation(summary = "Create a reference value")
 
     @PostMapping
     public ResponseEntity<LookupDto> create(@Valid @RequestBody CreateLookupDto dto) {
@@ -103,7 +103,7 @@ public class LookupController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "به‌روزرسانی جزئی مقدار مرجع (فیلدهای null تغییر نمی‌کنند)")
+    @Operation(summary = "Partially update a reference value")
 
     @PatchMapping("/{id}")
     public ResponseEntity<LookupDto> update(@Parameter(description = "شناسه مورد") @PathVariable Long id,
@@ -113,7 +113,7 @@ public class LookupController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "فعال یا غیرفعال کردن مقدار مرجع")
+    @Operation(summary = "Set a reference value’s active state")
 
     @PatchMapping("/{id}/active")
     public ResponseEntity<LookupDto> setActive(@Parameter(description = "شناسه مورد") @PathVariable Long id,
@@ -123,7 +123,7 @@ public class LookupController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "جایگزینی کامل مقدار مرجع")
+    @Operation(summary = "Replace a reference value")
 
     @PutMapping("/{id}")
     public ResponseEntity<LookupDto> replace(@Parameter(description = "شناسه مورد") @PathVariable Long id,
@@ -133,7 +133,7 @@ public class LookupController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "حذف مقدار مرجع بر اساس شناسه")
+    @Operation(summary = "Delete a reference value")
 
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteById(@Parameter(description = "شناسه مورد") @PathVariable Long id) {

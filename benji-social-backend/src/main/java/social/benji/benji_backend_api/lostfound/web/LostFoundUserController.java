@@ -31,7 +31,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * never from a request body or query param. There is deliberately NO endpoint that sets status
  * to PUBLISHED: Lost activation happens exclusively via the verified payment event.
  */
-@Tag(name = "Controller", description = "Controller API endpoints")
+@Tag(name = "My Lost & Found Advertisements", description = "Lets authenticated users create and manage their lost & found advertisements, images, payment initiation, resubmission, and resolution.")
 @RestController
 @RequestMapping("/api/v1/lost-found")
 class LostFoundUserController {
@@ -51,7 +51,7 @@ class LostFoundUserController {
         this.paymentUseCase = paymentUseCase;
     }
 
-    @Operation(summary = "Create lost", description = "Executes the createLost endpoint.")
+    @Operation(summary = "Create a lost-pet advertisement")
 
     @PostMapping("/ads/lost")
     public ResponseEntity<ManagedAdvertisementDto> createLost(
@@ -61,7 +61,7 @@ class LostFoundUserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toManaged(ad));
     }
 
-    @Operation(summary = "Create found", description = "Executes the createFound endpoint.")
+    @Operation(summary = "Create a found-pet advertisement")
 
     @PostMapping("/ads/found")
     public ResponseEntity<ManagedAdvertisementDto> createFound(
@@ -71,7 +71,7 @@ class LostFoundUserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toManaged(ad));
     }
 
-    @Operation(summary = "My ads", description = "Executes the myAds endpoint.")
+    @Operation(summary = "List the current user’s advertisements")
 
     @GetMapping("/ads")
     public Page<ManagedAdvertisementDto> myAds(@AuthenticationPrincipal UserPrincipal me,
@@ -79,7 +79,7 @@ class LostFoundUserController {
         return service.myAdvertisements(me.id(), pageable).map(mapper::toManaged);
     }
 
-    @Operation(summary = "Get my ad", description = "Executes the getMyAd endpoint.")
+    @Operation(summary = "Get an advertisement owned by the current user")
 
     @GetMapping("/ads/{publicId}")
     public ManagedAdvertisementDto getMyAd(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -88,7 +88,7 @@ class LostFoundUserController {
     }
 
     /** Edit allowed only in REJECTED; type, pet link and status are immutable here. */
-    @Operation(summary = "Update", description = "Executes the update endpoint.")
+    @Operation(summary = "Update an owned rejected advertisement")
 
     @PatchMapping("/ads/{publicId}")
     public ManagedAdvertisementDto update(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -114,7 +114,7 @@ class LostFoundUserController {
         return mapper.toManaged(ad);
     }
 
-    @Operation(summary = "Initiate lost payment", description = "Executes the initiateLostPayment endpoint.")
+    @Operation(summary = "Initiate payment for a lost-pet advertisement")
 
     @PostMapping("/ads/{publicId}/payment")
     public PaymentResponse initiateLostPayment(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -125,7 +125,7 @@ class LostFoundUserController {
     }
 
     /** Permanent resolution: remove the Lost advertisement and its advertisement-specific data. */
-    @Operation(summary = "Resolve", description = "Executes the resolve endpoint.")
+    @Operation(summary = "Resolve an owned lost-pet advertisement")
 
     @PostMapping("/ads/{publicId}/resolve")
     public ResponseEntity<Void> resolve(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -135,7 +135,7 @@ class LostFoundUserController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Resubmit", description = "Executes the resubmit endpoint.")
+    @Operation(summary = "Resubmit an owned advertisement for review")
 
     @PostMapping("/ads/{publicId}/resubmit")
     public ManagedAdvertisementDto resubmit(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -143,7 +143,7 @@ class LostFoundUserController {
         return mapper.toManaged(service.resubmit(me.id(), publicId));
     }
 
-    @Operation(summary = "Close", description = "Executes the close endpoint.")
+    @Operation(summary = "Cancel or close an owned advertisement")
 
     @DeleteMapping("/ads/{publicId}")
     public ResponseEntity<Void> close(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -154,7 +154,7 @@ class LostFoundUserController {
 
     // ---- Images (max 5 × 5MB, JPEG/PNG/WebP, private object storage) ------------------------
 
-    @Operation(summary = "Upload image", description = "Executes the uploadImage endpoint.")
+    @Operation(summary = "Upload an image to an owned advertisement")
 
     @PostMapping(value = "/ads/{publicId}/images", consumes = "multipart/form-data")
     public ResponseEntity<ImageDto> uploadImage(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -170,7 +170,7 @@ class LostFoundUserController {
         }
     }
 
-    @Operation(summary = "Delete image", description = "Executes the deleteImage endpoint.")
+    @Operation(summary = "Delete an image from an owned advertisement")
 
     @DeleteMapping("/ads/{publicId}/images/{imageId}")
     public ResponseEntity<Void> deleteImage(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -180,7 +180,7 @@ class LostFoundUserController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "List images", description = "Executes the listImages endpoint.")
+    @Operation(summary = "List images for an owned advertisement")
 
     @GetMapping("/ads/{publicId}/images")
     public List<ImageDto> listImages(@Parameter(description = "public identifier") @PathVariable UUID publicId,

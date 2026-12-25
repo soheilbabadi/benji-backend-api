@@ -12,7 +12,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "Controller", description = "Controller API endpoints")
+@Tag(name = "Lost & Found Audit", description = "Provides administrator-only audit history for a lost & found advertisement, including its recorded revisions.")
 @RestController
 @RequestMapping("/api/admin/audit")
 @PreAuthorize("hasRole('ADMIN')")
@@ -23,7 +23,7 @@ class LostFoundAuditAdminController {
         this.auditService = auditService;
     }
 
-    @Operation(summary = "Lost found history", description = "Executes the lostFoundHistory endpoint.")
+    @Operation(summary = "List audit revisions for a lost & found advertisement")
 
     @GetMapping("/lost-found/{publicId}")
     public List<LostFoundAuditService.AuditRevisionDto> lostFoundHistory(

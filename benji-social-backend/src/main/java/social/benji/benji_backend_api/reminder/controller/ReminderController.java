@@ -29,7 +29,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "Reminder", description = "Reminder API endpoints")
+@Tag(name = "Pet Reminders", description = "Creates and retrieves owner-scoped pet reminders, updates reminder details, changes reminder status, and cancels reminders.")
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
@@ -37,7 +37,7 @@ public class ReminderController {
 
     private final ReminderService reminderService;
 
-    @Operation(summary = "List by owner", description = "Executes the listByOwner endpoint.")
+    @Operation(summary = "List the current owner’s reminders by status")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/reminders")
@@ -49,7 +49,7 @@ public class ReminderController {
                 status));
     }
 
-    @Operation(summary = "Create", description = "Executes the create endpoint.")
+    @Operation(summary = "Create a reminder for a pet")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/pets/{petId}/reminders")
@@ -64,7 +64,7 @@ public class ReminderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @Operation(summary = "List by pet", description = "Executes the listByPet endpoint.")
+    @Operation(summary = "List a pet’s reminders by status")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/pets/{petId}/reminders")
@@ -78,7 +78,7 @@ public class ReminderController {
                 status));
     }
 
-    @Operation(summary = "Get by id", description = "Executes the getById endpoint.")
+    @Operation(summary = "Get an owned reminder by ID")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/reminders/{id}")
@@ -90,7 +90,7 @@ public class ReminderController {
                 requireCallerId(principal)));
     }
 
-    @Operation(summary = "Update", description = "Executes the update endpoint.")
+    @Operation(summary = "Update an owned reminder")
 
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/reminders/{id}")
@@ -104,7 +104,7 @@ public class ReminderController {
                 requireCallerId(principal)));
     }
 
-    @Operation(summary = "Complete", description = "Executes the complete endpoint.")
+    @Operation(summary = "Mark an owned reminder complete")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/reminders/{id}/complete")
@@ -116,7 +116,7 @@ public class ReminderController {
                 requireCallerId(principal)));
     }
 
-    @Operation(summary = "Pause", description = "Executes the pause endpoint.")
+    @Operation(summary = "Pause an owned reminder")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/reminders/{id}/pause")
@@ -128,7 +128,7 @@ public class ReminderController {
                 requireCallerId(principal)));
     }
 
-    @Operation(summary = "Resume", description = "Executes the resume endpoint.")
+    @Operation(summary = "Resume an owned reminder")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/reminders/{id}/resume")
@@ -140,7 +140,7 @@ public class ReminderController {
                 requireCallerId(principal)));
     }
 
-    @Operation(summary = "Cancel", description = "Executes the cancel endpoint.")
+    @Operation(summary = "Cancel an owned reminder")
 
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/reminders/{id}")

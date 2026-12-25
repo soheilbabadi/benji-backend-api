@@ -32,7 +32,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-@Tag(name = "Daily Check-ins", description = "Daily pet health check-in CRUD APIs")
+@Tag(name = "Daily Pet Check-ins", description = "Creates and retrieves daily pet health check-ins, supports date-range queries and partial updates, and deletes check-in records.")
 @RestController
 @RequestMapping("/api/v1/pets/{petId}/check-ins")
 @RequiredArgsConstructor
@@ -40,9 +40,7 @@ public class DailyCheckInController {
 
     private final DailyCheckInService dailyCheckInService;
 
-    @Operation(
-            summary = "Create today's check-in",
-            description = "Creates one daily check-in for an owned pet using today's UTC date.")
+    @Operation(summary = "Create today’s pet health check-in", description = "Creates one daily check-in for an owned pet using today's UTC date.")
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<DailyCheckInResponse> create(
@@ -53,9 +51,7 @@ public class DailyCheckInController {
                 dailyCheckInService.createToday(petId, request, requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Get today's check-in",
-            description = "Returns the owned pet's check-in for today's UTC date.")
+    @Operation(summary = "Get today’s pet health check-in", description = "Returns the owned pet's check-in for today's UTC date.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/today")
     public ResponseEntity<DailyCheckInResponse> getToday(
@@ -66,9 +62,7 @@ public class DailyCheckInController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Get check-in by ID",
-            description = "Returns a check-in only when it belongs to the owned pet.")
+    @Operation(summary = "Get a pet check-in by ID", description = "Returns a check-in only when it belongs to the owned pet.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public ResponseEntity<DailyCheckInResponse> getById(
@@ -81,9 +75,7 @@ public class DailyCheckInController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "List daily check-ins",
-            description = "Lists check-ins for an owned pet in descending check-in-date order.")
+    @Operation(summary = "List a pet’s daily check-ins", description = "Lists check-ins for an owned pet in descending check-in-date order.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<Page<DailyCheckInResponse>> list(
@@ -97,9 +89,7 @@ public class DailyCheckInController {
                 PageRequest.of(page, size)));
     }
 
-    @Operation(
-            summary = "List check-ins in a date range",
-            description = "Lists check-ins in descending date order within the inclusive date range.")
+    @Operation(summary = "List a pet’s check-ins within a date range", description = "Lists check-ins in descending date order within the inclusive date range.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/range")
     public ResponseEntity<List<DailyCheckInResponse>> listByDateRange(
@@ -116,9 +106,7 @@ public class DailyCheckInController {
                 to));
     }
 
-    @Operation(
-            summary = "Update a daily check-in",
-            description = "Updates supplied check-in fields and clears notes when an empty value is submitted.")
+    @Operation(summary = "Update a pet health check-in", description = "Updates supplied check-in fields and clears notes when an empty value is submitted.")
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}")
     public ResponseEntity<DailyCheckInResponse> update(
@@ -133,9 +121,7 @@ public class DailyCheckInController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Delete a daily check-in",
-            description = "Hard-deletes a check-in without deleting symptoms that reference it loosely.")
+    @Operation(summary = "Delete a pet health check-in", description = "Hard-deletes a check-in without deleting symptoms that reference it loosely.")
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(

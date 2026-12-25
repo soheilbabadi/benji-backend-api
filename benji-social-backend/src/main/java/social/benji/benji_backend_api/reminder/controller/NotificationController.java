@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "Notification", description = "Notification API endpoints")
+@Tag(name = "Notifications", description = "Lists the authenticated user’s unread or paginated notifications and marks an owned notification as read.")
 @RestController
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
@@ -31,7 +31,7 @@ public class NotificationController {
 
     private final NotificationService notificationService;
 
-    @Operation(summary = "List unread", description = "Executes the listUnread endpoint.")
+    @Operation(summary = "List unread notifications for the current user")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping
@@ -41,7 +41,7 @@ public class NotificationController {
                 requireUserId(principal)));
     }
 
-    @Operation(summary = "List all", description = "Executes the listAll endpoint.")
+    @Operation(summary = "List the current user’s notifications")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/all")
@@ -54,7 +54,7 @@ public class NotificationController {
                 PageRequest.of(page, size)));
     }
 
-    @Operation(summary = "Mark read", description = "Executes the markRead endpoint.")
+    @Operation(summary = "Mark an owned notification as read")
 
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}/read")

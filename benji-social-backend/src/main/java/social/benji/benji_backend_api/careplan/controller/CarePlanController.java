@@ -1,37 +1,29 @@
 package social.benji.benji_backend_api.careplan.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import social.benji.benji_backend_api.careplan.controller.dto.CarePlanTemplateResponse;
 import social.benji.benji_backend_api.careplan.controller.dto.CreateCarePlanRequest;
 import social.benji.benji_backend_api.careplan.controller.dto.PetCarePlanResponse;
 import social.benji.benji_backend_api.careplan.controller.dto.UpdateCarePlanRequest;
-import social.benji.benji_backend_api.careplan.service.CarePlanService;
 import social.benji.benji_backend_api.careplan.domain.valueobject.AgeGroup;
 import social.benji.benji_backend_api.careplan.domain.valueobject.PetSpecies;
+import social.benji.benji_backend_api.careplan.service.CarePlanService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
 import java.util.List;
 import java.util.UUID;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "CarePlan", description = "CarePlan API endpoints")
+@Tag(name = "Care Plans", description = "Exposes care-plan template administration and authenticated pet-owner operations to activate, view, and deactivate a pet care plan.")
 @RestController
 @RequestMapping
 @RequiredArgsConstructor
@@ -39,7 +31,7 @@ public class CarePlanController {
 
     private final CarePlanService carePlanService;
 
-    @Operation(summary = "Create", description = "Executes the create endpoint.")
+    @Operation(summary = "Create a care-plan template")
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/api/v1/care-plans")
@@ -49,7 +41,7 @@ public class CarePlanController {
                 .body(carePlanService.createTemplate(request));
     }
 
-    @Operation(summary = "Update", description = "Executes the update endpoint.")
+    @Operation(summary = "Update a care-plan template")
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/api/v1/care-plans/{id}")
@@ -59,7 +51,7 @@ public class CarePlanController {
         return ResponseEntity.ok(carePlanService.updateTemplate(id, request));
     }
 
-    @Operation(summary = "Get", description = "Executes the get endpoint.")
+    @Operation(summary = "Get a care-plan template by ID")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/care-plans/{id}")
@@ -67,7 +59,7 @@ public class CarePlanController {
         return ResponseEntity.ok(carePlanService.getTemplate(id));
     }
 
-    @Operation(summary = "List", description = "Executes the list endpoint.")
+    @Operation(summary = "List active care-plan templates")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/care-plans")
@@ -77,7 +69,7 @@ public class CarePlanController {
         return ResponseEntity.ok(carePlanService.listActiveTemplates(species, ageGroup));
     }
 
-    @Operation(summary = "Delete", description = "Executes the delete endpoint.")
+    @Operation(summary = "Delete a care-plan template")
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/api/v1/care-plans/{id}")
@@ -86,7 +78,7 @@ public class CarePlanController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Activate", description = "Executes the activate endpoint.")
+    @Operation(summary = "Activate a care plan for a pet")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/api/v1/pets/{petId}/care-plans/{carePlanId}/activate")
@@ -101,7 +93,7 @@ public class CarePlanController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @Operation(summary = "List pet care plans", description = "Executes the listPetCarePlans endpoint.")
+    @Operation(summary = "List care plans for a pet")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/pets/{petId}/care-plans")
@@ -113,7 +105,7 @@ public class CarePlanController {
                 requireCallerId(principal)));
     }
 
-    @Operation(summary = "Get pet care plan", description = "Executes the getPetCarePlan endpoint.")
+    @Operation(summary = "Get an activated pet care plan")
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/api/v1/pet-care-plans/{id}")
@@ -125,7 +117,7 @@ public class CarePlanController {
                 requireCallerId(principal)));
     }
 
-    @Operation(summary = "Deactivate", description = "Executes the deactivate endpoint.")
+    @Operation(summary = "Deactivate a pet care plan")
 
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/api/v1/pet-care-plans/{id}")

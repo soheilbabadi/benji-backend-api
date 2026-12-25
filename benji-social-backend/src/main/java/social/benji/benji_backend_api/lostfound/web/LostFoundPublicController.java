@@ -31,7 +31,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * POST /report and the contact reveal require authentication where noted. Anonymous GETs never
  * see unmasked phone numbers or owner identifiers.
  */
-@Tag(name = "Controller", description = "Controller API endpoints")
+@Tag(name = "Public Lost & Found", description = "Searches and displays published lost & found advertisements, redirects to advertisement images, and supports authenticated contact reveals and reports.")
 @RestController
 @RequestMapping("/api/public/lost-found")
 class LostFoundPublicController {
@@ -49,7 +49,7 @@ class LostFoundPublicController {
     }
 
     /** Search only currently published advertisements. */
-    @Operation(summary = "Search", description = "Executes the search endpoint.")
+    @Operation(summary = "Search published lost & found advertisements")
 
     @GetMapping("/ads")
     public Page<PublicAdvertisementDto> search(
@@ -69,7 +69,7 @@ class LostFoundPublicController {
                 .map(mapper::toPublic);
     }
 
-    @Operation(summary = "Get ad", description = "Executes the getAd endpoint.")
+    @Operation(summary = "Get a published lost & found advertisement")
 
     @GetMapping("/ads/{publicId}")
     public PublicAdvertisementDto getAd(@Parameter(description = "resource identifier") @PathVariable UUID publicId) {
@@ -77,7 +77,7 @@ class LostFoundPublicController {
     }
 
     /** Image delivery: returns a short-lived presigned URL for one private-bucket object. */
-    @Operation(summary = "Image url", description = "Executes the imageUrl endpoint.")
+    @Operation(summary = "Redirect to a lost & found advertisement image")
 
     @GetMapping("/ads/{publicId}/images/{imageId}")
     public ResponseEntity<Void> imageUrl(@Parameter(description = "resource identifier") @PathVariable UUID publicId, @PathVariable UUID imageId) {
@@ -93,7 +93,7 @@ class LostFoundPublicController {
      * Requires authentication (anonymous users must sign in first — deters scraping) and every
      * reveal is audit-logged with rate limiting.
      */
-    @Operation(summary = "Reveal contact", description = "Executes the revealContact endpoint.")
+    @Operation(summary = "Reveal an advertisement contact number")
 
     @PostMapping("/ads/{publicId}/contact")
     public ContactRevealResponse revealContact(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -110,7 +110,7 @@ class LostFoundPublicController {
     }
 
     /** Minimal MVP moderation entry point (approved: implement minimal POST /report). */
-    @Operation(summary = "Report", description = "Executes the report endpoint.")
+    @Operation(summary = "Submit a report about a lost & found advertisement")
 
     @PostMapping("/ads/{publicId}/report")
     public ResponseEntity<Void> report(@Parameter(description = "public identifier") @PathVariable UUID publicId,

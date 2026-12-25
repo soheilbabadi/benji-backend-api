@@ -25,12 +25,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/consultations")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "مشاوره‌ها", description = "مدیریت مشاوره‌های پزشکی")
+@Tag(name = "Consultations", description = "Creates and queries consultations, retrieves owner or assigned-expert views, manages consultation records, and appends consultation results to a pet life record.")
 public class ConsultationController {
 
     private final ConsultationService consultationService;
 
-    @Operation(summary = "ایجاد مشاوره جدید")
+    @Operation(summary = "Create a consultation")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -39,7 +39,7 @@ public class ConsultationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(consultationService.create(consultationDto));
     }
 
-    @Operation(summary = "دریافت مشاوره بر اساس شناسه")
+    @Operation(summary = "Get a consultation by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultationDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
@@ -47,35 +47,35 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.findById(id));
     }
 
-    @Operation(summary = "دریافت تمام مشاوره‌ها")
+    @Operation(summary = "List consultations")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<ConsultationDto>> findAll() {
         return ResponseEntity.ok(consultationService.findAll());
     }
 
-    @Operation(summary = "دریافت مشاوره‌های من به‌عنوان صاحب حیوان")
+    @Operation(summary = "List consultations for the current pet owner")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping("/owner/me")
     public ResponseEntity<List<ConsultationDto>> findMyOwnerConsultations() {
         return ResponseEntity.ok(consultationService.findMyOwnerConsultations());
     }
 
-    @Operation(summary = "دریافت مشاوره‌های من به‌عنوان متخصص")
+    @Operation(summary = "List consultations assigned to the current expert")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping("/expert/me")
     public ResponseEntity<List<ConsultationDto>> findMyAssignedExpertConsultations() {
         return ResponseEntity.ok(consultationService.findMyAssignedExpertConsultations());
     }
 
-    @Operation(summary = "دریافت مشاوره‌ها بر اساس وضعیت")
+    @Operation(summary = "List consultations by status")
     @ApiResponse(responseCode = "200", description = "لیست مشاوره‌ها با موفقیت دریافت شد")
     @GetMapping("/status/{status}")
     public ResponseEntity<List<ConsultationDto>> findByStatus(@Parameter(description = "شناسه مورد") @PathVariable ConsultationStatus status) {
         return ResponseEntity.ok(consultationService.findByStatus(status));
     }
 
-    @Operation(summary = "افزودن نتیجه مشاوره به پرونده سلامت حیوان")
+    @Operation(summary = "Append a consultation result to a pet life record")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{publicId}/append-to-pet-life-record")
@@ -92,7 +92,7 @@ public class ConsultationController {
                 consultationService.appendToPetLifeRecord(publicId, request, principal.id().toString()));
     }
 
-    @Operation(summary = "به‌روزرسانی مشاوره")
+    @Operation(summary = "Update a consultation")
 
     @PreAuthorize("hasRole(\'ADMIN\')")
     @PutMapping("/{id}")
@@ -104,7 +104,7 @@ public class ConsultationController {
         return ResponseEntity.ok(consultationService.update(consultationDto));
     }
 
-    @Operation(summary = "حذف مشاوره بر اساس شناسه")
+    @Operation(summary = "Delete a consultation")
 
     @PreAuthorize("hasRole(\'ADMIN\')")
     @DeleteMapping("/{id}")

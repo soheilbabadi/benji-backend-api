@@ -35,7 +35,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Tag(name = "Symptoms", description = "Pet symptom CRUD and trend APIs")
+@Tag(name = "Pet Symptoms", description = "Records and queries pet symptoms, including check-in links, time-range filters, and aggregated symptom trends.")
 @RestController
 @RequestMapping("/api/v1/pets/{petId}/symptoms")
 @RequiredArgsConstructor
@@ -43,9 +43,7 @@ public class SymptomController {
 
     private final SymptomService symptomService;
 
-    @Operation(
-            summary = "Create a symptom",
-            description = "Creates a symptom for an owned pet and optionally links it to an owned check-in.")
+    @Operation(summary = "Record a symptom for a pet", description = "Creates a symptom for an owned pet and optionally links it to an owned check-in.")
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<SymptomResponse> create(
@@ -56,9 +54,7 @@ public class SymptomController {
                 symptomService.create(petId, request, requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Get a symptom",
-            description = "Returns a symptom only when it belongs to the owned pet.")
+    @Operation(summary = "Get a pet symptom by ID", description = "Returns a symptom only when it belongs to the owned pet.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public ResponseEntity<SymptomResponse> getById(
@@ -71,9 +67,7 @@ public class SymptomController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "List symptoms",
-            description = "Lists owned-pet symptoms in descending recorded-time order, optionally filtered by type.")
+    @Operation(summary = "List a pet’s symptoms by type", description = "Lists owned-pet symptoms in descending recorded-time order, optionally filtered by type.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<Page<SymptomResponse>> list(
@@ -90,9 +84,7 @@ public class SymptomController {
                 PageRequest.of(page, size)));
     }
 
-    @Operation(
-            summary = "List symptoms in a date range",
-            description = "Lists symptoms in ascending recorded-time order within the requested range.")
+    @Operation(summary = "List a pet’s symptoms within a date range", description = "Lists symptoms in ascending recorded-time order within the requested range.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/range")
     public ResponseEntity<List<SymptomResponse>> listByDateRange(
@@ -109,9 +101,7 @@ public class SymptomController {
                 to));
     }
 
-    @Operation(
-            summary = "List symptoms by check-in",
-            description = "Lists symptoms linked to an owned check-in for the same pet.")
+    @Operation(summary = "List symptoms linked to a check-in", description = "Lists symptoms linked to an owned check-in for the same pet.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/by-check-in/{checkInId}")
     public ResponseEntity<List<SymptomResponse>> listByCheckIn(
@@ -124,9 +114,7 @@ public class SymptomController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Update a symptom",
-            description = "Partially updates symptom fields and optionally changes or adds its check-in link.")
+    @Operation(summary = "Update a pet symptom", description = "Partially updates symptom fields and optionally changes or adds its check-in link.")
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}")
     public ResponseEntity<SymptomResponse> update(
@@ -141,9 +129,7 @@ public class SymptomController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Delete a symptom",
-            description = "Hard-deletes a symptom for an owned pet.")
+    @Operation(summary = "Delete a pet symptom", description = "Hard-deletes a symptom for an owned pet.")
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
@@ -154,9 +140,7 @@ public class SymptomController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(
-            summary = "Get symptom trend",
-            description = "Aggregates symptom occurrences by type and daily, weekly, or monthly buckets.")
+    @Operation(summary = "Get aggregated symptom trends for a pet", description = "Aggregates symptom occurrences by type and daily, weekly, or monthly buckets.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/trend")
     public ResponseEntity<SymptomTrendResponse> getTrend(

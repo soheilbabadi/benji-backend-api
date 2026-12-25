@@ -21,12 +21,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 @RequestMapping("/api/expert-profiles")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "پروفایل متخصصان", description = "مدیریت پروفایل متخصصان تأییدشده")
+@Tag(name = "Expert Profiles", description = "Creates and queries expert profiles by verification status and specialty, exposes active experts, and supports profile and administrator-field updates.")
 public class ExpertProfileController {
 
     private final ExpertProfileService expertProfileService;
 
-    @Operation(summary = "ایجاد پروفایل متخصص جدید")
+    @Operation(summary = "Create an expert profile")
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -35,7 +35,7 @@ public class ExpertProfileController {
         return ResponseEntity.status(HttpStatus.CREATED).body(expertProfileService.create(expertProfileDto));
     }
 
-    @Operation(summary = "دریافت پروفایل متخصص بر اساس شناسه")
+    @Operation(summary = "Get an expert profile by ID")
 
     @GetMapping("/{id}")
     public ResponseEntity<ExpertProfileDto> findById(@Parameter(description = "شناسه مورد") @PathVariable String id) {
@@ -43,42 +43,42 @@ public class ExpertProfileController {
         return ResponseEntity.ok(expertProfileService.findById(id));
     }
 
-    @Operation(summary = "دریافت تمام پروفایل‌های متخصصان")
+    @Operation(summary = "List expert profiles")
     @ApiResponse(responseCode = "200", description = "لیست پروفایل‌ها با موفقیت دریافت شد")
     @GetMapping
     public ResponseEntity<List<ExpertProfileDto>> findAll() {
         return ResponseEntity.ok(expertProfileService.findAll());
     }
 
-    @Operation(summary = "دریافت پروفایل متخصص من")
+    @Operation(summary = "Get the current expert’s profile")
 
     @GetMapping("/me")
     public ResponseEntity<ExpertProfileDto> findMine() {
         return ResponseEntity.ok(expertProfileService.findMine());
     }
 
-    @Operation(summary = "دریافت متخصصان بر اساس وضعیت تأیید")
+    @Operation(summary = "List expert profiles by verification status")
     @ApiResponse(responseCode = "200", description = "لیست متخصصان با موفقیت دریافت شد")
     @GetMapping("/status/{verificationStatus}")
     public ResponseEntity<List<ExpertProfileDto>> findByVerificationStatus(@Parameter(description = "شناسه مورد") @PathVariable ExpertVerificationStatus verificationStatus) {
         return ResponseEntity.ok(expertProfileService.findByVerificationStatus(verificationStatus));
     }
 
-    @Operation(summary = "دریافت تمام متخصصان فعال")
+    @Operation(summary = "List active expert profiles")
     @ApiResponse(responseCode = "200", description = "لیست متخصصان فعال با موفقیت دریافت شد")
     @GetMapping("/active")
     public ResponseEntity<List<ExpertProfileDto>> findAllActive() {
         return ResponseEntity.ok(expertProfileService.findAllActive());
     }
 
-    @Operation(summary = "دریافت متخصصان بر اساس تخصص")
+    @Operation(summary = "List expert profiles by specialty")
     @ApiResponse(responseCode = "200", description = "لیست متخصصان با موفقیت دریافت شد")
     @GetMapping("/specialty/{specialty}")
     public ResponseEntity<List<ExpertProfileDto>> findBySpecialty(@Parameter(description = "شناسه مورد") @PathVariable String specialty) {
         return ResponseEntity.ok(expertProfileService.findBySpecialty(specialty));
     }
 
-    @Operation(summary = "به‌روزرسانی پروفایل متخصص")
+    @Operation(summary = "Update an expert profile")
 
     @PutMapping("/{id}")
     public ResponseEntity<ExpertProfileDto> update(
@@ -89,7 +89,7 @@ public class ExpertProfileController {
         return ResponseEntity.ok(expertProfileService.update(expertProfileDto));
     }
 
-    @Operation(summary = "به‌روزرسانی فیلدهای مدیریتی پروفایل متخصص")
+    @Operation(summary = "Update an expert’s verification status or active state")
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/admin")
@@ -101,7 +101,7 @@ public class ExpertProfileController {
         return ResponseEntity.ok(expertProfileService.updateAdminFields(id, verificationStatus, active));
     }
 
-    @Operation(summary = "حذف پروفایل متخصص بر اساس شناسه")
+    @Operation(summary = "Delete an expert profile")
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")

@@ -34,7 +34,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Tag(name = "Weight Measurements", description = "Pet weight measurement CRUD APIs")
+@Tag(name = "Pet Weight Measurements", description = "Records and queries owner-scoped pet weight history, provides period-based charts, and updates or deletes measurements while maintaining the pet weight snapshot.")
 @RestController
 @RequestMapping("/api/v1/pets/{petId}/weight-measurements")
 @RequiredArgsConstructor
@@ -42,9 +42,7 @@ public class WeightMeasurementController {
 
     private final WeightMeasurementService weightMeasurementService;
 
-    @Operation(
-            summary = "Create a weight measurement",
-            description = "Creates a measurement for an owned pet and updates the pet weight snapshot.")
+    @Operation(summary = "Record a weight measurement for a pet", description = "Creates a measurement for an owned pet and updates the pet weight snapshot.")
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<WeightMeasurementResponse> create(
@@ -55,9 +53,7 @@ public class WeightMeasurementController {
                 weightMeasurementService.create(petId, request, requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Get weight chart",
-            description = "Aggregates owned-pet weight measurements by daily, weekly, or monthly buckets.")
+    @Operation(summary = "Get a pet weight chart for a date range", description = "Aggregates owned-pet weight measurements by daily, weekly, or monthly buckets.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/chart")
     public ResponseEntity<WeightChartResponse> getChart(
@@ -77,9 +73,7 @@ public class WeightMeasurementController {
                 to));
     }
 
-    @Operation(
-            summary = "List weight measurements",
-            description = "Lists measurements for an owned pet in descending measurement-time order.")
+    @Operation(summary = "List a pet’s weight measurements", description = "Lists measurements for an owned pet in descending measurement-time order.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<Page<WeightMeasurementResponse>> list(
@@ -93,9 +87,7 @@ public class WeightMeasurementController {
                 PageRequest.of(page, size)));
     }
 
-    @Operation(
-            summary = "Get a weight measurement",
-            description = "Returns a measurement only when it belongs to the owned pet.")
+    @Operation(summary = "Get a pet weight measurement by ID", description = "Returns a measurement only when it belongs to the owned pet.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public ResponseEntity<WeightMeasurementResponse> getById(
@@ -108,9 +100,7 @@ public class WeightMeasurementController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "List measurements in a date range",
-            description = "Lists measurements in ascending time order within an inclusive UTC range.")
+    @Operation(summary = "List a pet’s weight measurements within a date range", description = "Lists measurements in ascending time order within an inclusive UTC range.")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/range")
     public ResponseEntity<List<WeightMeasurementResponse>> listByDateRange(
@@ -127,9 +117,7 @@ public class WeightMeasurementController {
                 to));
     }
 
-    @Operation(
-            summary = "Update a weight measurement",
-            description = "Updates measurement fields and refreshes the pet weight snapshot if it is latest.")
+    @Operation(summary = "Update a pet weight measurement", description = "Updates measurement fields and refreshes the pet weight snapshot if it is latest.")
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}")
     public ResponseEntity<WeightMeasurementResponse> update(
@@ -144,9 +132,7 @@ public class WeightMeasurementController {
                 requireCallerId(principal)));
     }
 
-    @Operation(
-            summary = "Delete a weight measurement",
-            description = "Hard-deletes a measurement and recomputes the pet snapshot when deleting the latest.")
+    @Operation(summary = "Delete a pet weight measurement", description = "Hard-deletes a measurement and recomputes the pet snapshot when deleting the latest.")
     @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(

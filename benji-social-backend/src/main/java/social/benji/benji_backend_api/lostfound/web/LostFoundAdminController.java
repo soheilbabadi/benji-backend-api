@@ -19,7 +19,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** Minimal MVP moderation console for admins (ROLE_ADMIN enforced by SecurityConfig). */
-@Tag(name = "Controller", description = "Controller API endpoints")
+@Tag(name = "Lost & Found Administration", description = "Provides administrator moderation for lost & found advertisements and reports, including approval, rejection, deactivation, review, and eligible deletion.")
 @RestController
 @RequestMapping("/api/admin/lost-found")
 @PreAuthorize("hasRole('ADMIN')")
@@ -37,7 +37,7 @@ class LostFoundAdminController {
         this.mapper = mapper;
     }
 
-    @Operation(summary = "Open reports", description = "Executes the openReports endpoint.")
+    @Operation(summary = "List open lost & found reports")
 
     @GetMapping("/reports")
     public Page<social.benji.benji_backend_api.lostfound.domain.AdvertisementReportEntity> openReports(
@@ -45,7 +45,7 @@ class LostFoundAdminController {
         return reports.findByStatusOrderByCreatedAtAsc(ReportStatus.OPEN, pageable);
     }
 
-    @Operation(summary = "Approve", description = "Executes the approve endpoint.")
+    @Operation(summary = "Approve a lost & found advertisement")
 
     @PostMapping("/ads/{publicId}/approve")
     public ManagedAdvertisementDto approve(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -53,7 +53,7 @@ class LostFoundAdminController {
         return mapper.toManaged(service.approve(admin.id(), publicId));
     }
 
-    @Operation(summary = "Reject", description = "Executes the reject endpoint.")
+    @Operation(summary = "Reject a lost & found advertisement")
 
     @PostMapping("/ads/{publicId}/reject")
     public ManagedAdvertisementDto reject(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -62,7 +62,7 @@ class LostFoundAdminController {
         return mapper.toManaged(service.reject(admin.id(), publicId, body.reason()));
     }
 
-    @Operation(summary = "Deactivate", description = "Executes the deactivate endpoint.")
+    @Operation(summary = "Deactivate a lost & found advertisement")
 
     @PostMapping("/ads/{publicId}/deactivate")
     public ManagedAdvertisementDto deactivate(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -71,7 +71,7 @@ class LostFoundAdminController {
         return mapper.toManaged(service.hideByAdmin(admin.id(), publicId, body.reason()));
     }
 
-    @Operation(summary = "Delete expired or deactivated", description = "Executes the deleteExpiredOrDeactivated endpoint.")
+    @Operation(summary = "Delete an expired or deactivated advertisement")
 
     @DeleteMapping("/ads/{publicId}")
     public void deleteExpiredOrDeactivated(@Parameter(description = "public identifier") @PathVariable UUID publicId,
@@ -79,7 +79,7 @@ class LostFoundAdminController {
         service.deleteExpiredOrDeactivatedByAdmin(admin.id(), publicId);
     }
 
-    @Operation(summary = "Review", description = "Executes the review endpoint.")
+    @Operation(summary = "Review a lost & found report")
 
     @PostMapping("/reports/{reportId}/review")
     public void review(@Parameter(description = "report identifier") @PathVariable UUID reportId,
