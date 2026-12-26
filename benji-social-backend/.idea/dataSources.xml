@@ -26,21 +26,5 @@
       </jdbc-additional-properties>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
-    <data-source source="LOCAL" name="jdbc:postgresql://localhost:5432/benji_db [DEBUG]" group="​BenjiBackendApiApplication" uuid="f17b1f9b-5b01-43c0-9c05-62fb9f0d32ee">
-      <driver-ref>postgresql</driver-ref>
-      <synchronize>true</synchronize>
-      <imported>true</imported>
-      <jdbc-driver>org.postgresql.Driver</jdbc-driver>
-      <jdbc-url>jdbc:postgresql://localhost:5432/benji_db</jdbc-url>
-      <working-dir>$ProjectFileDir$</working-dir>
-    </data-source>
-    <data-source source="LOCAL" name="mongodb://admin:admin@localhost:27017/benji_db?authSource=admin [DEBUG]" group="​BenjiBackendApiApplication" uuid="5410c327-0f21-4fea-8b84-3bd569a10e55">
-      <driver-ref>mongo.4</driver-ref>
-      <synchronize>true</synchronize>
-      <imported>true</imported>
-      <jdbc-driver>com.dbschema.MongoJdbcDriver</jdbc-driver>
-      <jdbc-url>mongodb://admin:admin@localhost:27017/benji_db?authSource=admin</jdbc-url>
-      <working-dir>$ProjectFileDir$</working-dir>
-    </data-source>
   </component>
 </project>

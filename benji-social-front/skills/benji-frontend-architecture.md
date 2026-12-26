@@ -1,5 +1,6 @@
+---
 name: benji-frontend-architecture
-description: Enforces the architectural standards, separation of concerns, coding conventions, API integration, validation, UI development, and MUI usage rules for the Benji Social frontend. Use this skill whenever creating, modifying, reviewing, or refactoring frontend code, especially any code that uses Material UI.
+description: Enforces the architectural standards, separation of concerns, coding conventions, API integration, validation, UI development, MUI usage rules, font setup, route groups, auth feature structure, RTL/Persian specifics, and Next.js 16 / MUI 9 conventions for the Benji Social frontend. Use this skill whenever creating, modifying, reviewing, or refactoring frontend code.
 ---
 
 # Benji Social Frontend Architecture
@@ -10,9 +11,11 @@ The frontend application MUST use the following technologies:
 
 - Next.js 16 with App Router
 - TypeScript (strict mode)
-- React
-- Material UI (MUI) — primary UI library
+- React 19
+- Material UI (MUI) 9 — primary UI library
 - Emotion for MUI styling
+- `stylis-plugin-rtl` for RTL
+- `@mui/material-nextjs` (v16-appRouter) for Next.js integration
 - Axios for HTTP communication
 - TanStack Query for server-state management
 - React Hook Form for form management
@@ -48,7 +51,7 @@ These rules apply to the entire application without exceptions.
 Every feature MUST separate the following responsibilities.
 
 ### 3.1 API Service Layer
-Location: `features/{feature}/api/`
+Location: `src/features/{feature}/api/`
 
 Responsibilities:
 - Communicate with backend APIs
@@ -70,7 +73,7 @@ Rules:
 Services must be reusable independently of the presentation layer.
 
 ### 3.2 Validation Layer
-Location: `features/{feature}/validation/`
+Location: `src/features/{feature}/validation/`
 
 Responsibilities:
 - Define Zod schemas
@@ -86,7 +89,7 @@ Rules:
 - Do not duplicate validation rules across components
 
 ### 3.3 Types and DTO Layer
-Location: `features/{feature}/types/`
+Location: `src/features/{feature}/types/`
 
 Responsibilities:
 - Define backend request DTOs and response DTOs
@@ -101,7 +104,7 @@ Rules:
 - Follow actual backend API contracts
 
 ### 3.4 Hooks Layer
-Location: `features/{feature}/hooks/`
+Location: `src/features/{feature}/hooks/`
 
 Responsibilities:
 - Integrate API services with TanStack Query
@@ -119,7 +122,7 @@ Rules:
 - Avoid duplicating query logic
 
 ### 3.5 Presentation Layer
-Location: `features/{feature}/components/`
+Location: `src/features/{feature}/components/`
 
 Responsibilities:
 - Display information
@@ -138,7 +141,7 @@ Rules:
 - Separate reusable presentation components from feature-specific components
 
 ### 3.6 Pages Layer
-Location: `features/{feature}/pages/`
+Location: `src/features/{feature}/pages/`
 
 Responsibilities:
 - Compose feature components
@@ -155,79 +158,110 @@ Rules:
 
 ## 4. Global Application Architecture
 
-Standard structure:
+The project MUST use a `src/` directory. The standard structure is:
 
 ```text
 src/
 ├── app/
 │   ├── (public)/
+│   │   ├── layout.tsx          # AppShell + AppNavbar
+│   │   ├── page.tsx            # Home
+│   │   ├── lost-found/
+│   │   └── blog/
 │   ├── (auth)/
+│   │   ├── layout.tsx          # NO navbar
+│   │   └── login/
 │   ├── dashboard/
-│   ├── layout.tsx
-│   └── providers.tsx
+│   │   ├── layout.tsx          # AppShell + AppNavbar + auth guard
+│   │   ├── pets/
+│   │   ├── consultations/
+│   │   ├── profile/
+│   │   ├── lost-found/my-ads/
+│   │   └── notifications/
+│   ├── layout.tsx              # root: html, body, providers
+│   ├── providers.tsx           # client providers
+│   └── globals.css
 │
 ├── components/
 │   ├── common/
-│   ├── layout/
+│   ├── layout/                 # AppNavbar, NavbarLogo, NavbarLinks,
+│   │                           # NavbarDrawer, NavbarUserMenu, AppShell
 │   ├── forms/
 │   └── ui/
 │
 ├── features/
+│   ├── auth/
 │   ├── pets/
 │   ├── users/
-│   ├── health/
-│   ├── vaccines/
-│   ├── medications/
-│   ├── nutrition/
-│   ├── activity/
-│   ├── grooming/
 │   ├── lost-found/
-│   ├── adoption/
 │   ├── consultations/
 │   └── blog/
 │
 ├── lib/
-│   ├── axios.ts
-│   ├── query-client.ts
+│   ├── axios.ts                # shared Axios instance + token store
+│   ├── query-client.ts         # TanStack Query client config
 │   └── utils.ts
 │
 ├── providers/
+│   ├── ThemeProvider.tsx
+│   ├── AuthProvider.tsx
+│   └── ...
+│
 ├── theme/
+│   ├── theme.ts
+│   ├── palette.ts
+│   ├── typography.ts
+│   ├── breakpoints.ts
+│   └── components.ts
+│
 ├── types/
 └── config/
 ```
+
+### 4.1 Path Aliases
+
+`tsconfig.json` MUST use:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+```
+
+All imports MUST use the `@/` alias (e.g., `@/lib/axios`, `@/features/auth/api/auth.service`). Relative imports are allowed only within the same feature module when the path is short.
+
+### 4.2 Feature Structure
 
 Each feature MUST follow the same internal architectural conventions.
 
 Example:
 
 ```text
-features/pets/
+src/features/pets/
 ├── api/
 │   ├── pets.service.ts
 │   └── pets.endpoints.ts
-│
 ├── validation/
 │   └── pet.schema.ts
-│
 ├── types/
 │   ├── pet.types.ts
 │   ├── pet.dto.ts
 │   └── pet.models.ts
-│
 ├── hooks/
 │   ├── use-pets.ts
 │   └── use-pet-mutations.ts
-│
 ├── components/
 │   ├── PetList.tsx
 │   ├── PetCard.tsx
 │   ├── PetForm.tsx
 │   └── PetDetails.tsx
-│
 ├── pages/
 │   └── PetsPage.tsx
-│
 └── index.ts
 ```
 
@@ -241,19 +275,24 @@ All backend communication MUST follow a centralized HTTP architecture.
 
 ### Axios Configuration
 
-Create one shared Axios instance.
+Create one shared Axios instance at `src/lib/axios.ts`.
 
 Responsibilities:
-- Configure API base URL through environment variables
+- Configure API base URL through environment variables (`NEXT_PUBLIC_API_BASE_URL`)
 - Configure default headers
-- Handle authentication headers
+- Handle authentication headers (Bearer token)
 - Handle common HTTP errors
 - Configure request and response interceptors when necessary
 - Avoid duplicated configuration
+- Centralize token storage access (do not read/write `localStorage` from components)
 
 ### Service Example
 
 ```typescript
+// src/features/pets/api/pets.service.ts
+import { apiClient } from '@/lib/axios';
+import type { PetDto, CreatePetDto } from '../types/pet.dto';
+
 export const petsService = {
   getAll: async (): Promise<PetDto[]> => {
     const response = await apiClient.get<PetDto[]>('/pets');
@@ -290,6 +329,9 @@ Validation schemas MUST be defined outside UI components.
 Example:
 
 ```typescript
+// src/features/pets/validation/pet.schema.ts
+import { z } from 'zod';
+
 export const petSchema = z.object({
   name: z.string().min(1),
   species: z.string().min(1),
@@ -306,7 +348,21 @@ Form components are responsible for:
 
 Do not mix validation definitions, API communication, and UI rendering in one file.
 
-**MUI + RHF rule:** never manually wire `value` / `onChange` on MUI inputs when RHF is in use. Always use `<Controller name="..." control={control} render={({ field, fieldState }) => ( <TextField {...field} error={!!fieldState.error} helperText={fieldState.error?.message} /> )} />`.
+**MUI + RHF rule:** never manually wire `value` / `onChange` on MUI inputs when RHF is in use. Always use:
+
+```tsx
+<Controller
+  name="mobile"
+  control={control}
+  render={({ field, fieldState }) => (
+    <TextField
+      {...field}
+      error={!!fieldState.error}
+      helperText={fieldState.error?.message}
+    />
+  )}
+/>
+```
 
 ---
 
@@ -318,6 +374,7 @@ Use the following rules:
 - React state: Local component state
 - React Hook Form: Form state
 - Context API: Shared application state only when appropriate
+- Auth state: dedicated `AuthProvider` context (see Section 26)
 
 Do not introduce Redux or another global state library without explicit approval.
 
@@ -337,6 +394,8 @@ Do not use TanStack Query as a replacement for local UI state.
 - Avoid duplicating server and client responsibilities
 - Use proper loading and error boundaries
 - Use Next.js conventions for routing and layouts
+- `cacheComponents: true` is enabled in Next 16 — layouts MUST NOT perform blocking sync IO or prerender-blocking operations
+- Verify non-standard `next.config.ts` flags (e.g., `partialPrefetching`) against the installed Next.js version before relying on them
 
 ---
 
@@ -347,7 +406,7 @@ Material UI MUST be the primary UI library.
 Requirements:
 - Use a centralized MUI theme (`src/theme/`)
 - Support RTL
-- Support Persian language and typography
+- Support Persian language and typography (Vazirmatn)
 - Support responsive layouts (mobile-first)
 - Use reusable theme tokens
 - Maintain consistent spacing and typography
@@ -356,20 +415,21 @@ Requirements:
 - Prefer theme-based styling and reusable styled components
 - Use MUI Icons consistently
 
-For detailed MUI rules, see **Section 18** and **Section 19** below.
+For detailed MUI rules, see **Sections 18–22** below.
 
 ---
 
 ## 10. Authentication and Security
 
-- Follow the backend authentication contract
+- Follow the backend authentication contract (inspect Swagger before implementing)
 - Use Bearer Token authentication where required
-- Centralize authentication header handling
+- Centralize authentication header handling in `src/lib/axios.ts`
 - Never hardcode credentials, tokens, or secrets
 - Use environment variables for configuration
 - Do not expose server-only secrets to client-side code
-- Handle unauthorized responses consistently
+- Handle unauthorized responses consistently (401 → clear tokens → redirect to login)
 - Do not assume that hiding a UI element replaces backend authorization
+- Token storage and refresh strategy MUST live in `src/lib/axios.ts` and `src/features/auth/`, not in components
 
 ---
 
@@ -378,7 +438,7 @@ For detailed MUI rules, see **Section 18** and **Section 19** below.
 Implement centralized error handling.
 
 Requirements:
-- Handle common HTTP errors centrally
+- Handle common HTTP errors centrally (in `src/lib/axios.ts`)
 - Handle feature-specific errors at the appropriate layer
 - Keep user-facing messages separate from technical error details
 - Avoid exposing backend stack traces
@@ -386,6 +446,7 @@ Requirements:
 - Provide consistent loading, success, and error feedback through the presentation layer
 - Use MUI `Snackbar` / `Alert` for user-facing feedback
 - Use MUI `Skeleton` for loading states where appropriate
+- Map backend error codes to Persian user-facing messages in the feature layer
 
 ---
 
@@ -397,12 +458,13 @@ Requirements:
 - Avoid duplicated code
 - Use meaningful names
 - Keep functions focused
-- Follow existing naming conventions
+- Follow existing naming conventions (PascalCase for component files, kebab-case for hooks/services/schemas)
 - Prefer composition over inheritance
 - Do not introduce unnecessary abstractions
 - Do not create generic utilities without a real reuse requirement
 - Do not modify unrelated files
 - Do not silently change existing application behavior
+- **No tests:** do NOT create, modify, or add ANY test class or test file (unit, integration, or E2E). Verification is manual only.
 
 ---
 
@@ -412,8 +474,8 @@ The backend is the source of truth for API contracts.
 
 Before implementing a feature:
 
-1. Inspect the existing backend API implementation
-2. Identify available endpoints
+1. Inspect the live backend API (Swagger UI at `http://localhost:8080/swagger-ui/index.html` or the OpenAPI spec)
+2. Identify available endpoints (method + path)
 3. Inspect request DTOs
 4. Inspect response DTOs
 5. Identify authentication requirements
@@ -440,9 +502,10 @@ Before implementing any feature:
 3. Identify the affected feature modules
 4. Check whether reusable components or utilities already exist
 5. Follow the established architecture
-6. Implement each responsibility in its appropriate layer
-7. Avoid unnecessary dependencies
-8. Review all changes for architectural consistency
+6. Fetch MUI docs for every component used (Section 18)
+7. Implement each responsibility in its appropriate layer
+8. Avoid unnecessary dependencies
+9. Review all changes for architectural consistency
 
 When modifying existing features:
 - Preserve existing functionality
@@ -463,12 +526,13 @@ Before considering any task complete, verify:
 - [ ] Components do not call Axios or services directly
 - [ ] Presentation components do not contain business logic
 - [ ] Pages only compose and coordinate components
-- [ ] Shared HTTP configuration is centralized
+- [ ] Shared HTTP configuration is centralized in `src/lib/axios.ts`
 - [ ] Material UI conventions are followed (see Section 20)
 - [ ] TypeScript strictness is preserved
 - [ ] No duplicated implementation has been introduced
 - [ ] Existing backend contracts have been respected
 - [ ] All architectural rules apply consistently across features
+- [ ] No test files were created or modified
 
 If an implementation violates these rules, correct it before completing the task.
 
@@ -488,7 +552,7 @@ The primary goal is a maintainable, modular, scalable, and type-safe frontend th
 
 The official Material UI docs are the single source of truth for all MUI usage.
 
-**Important:** the llms.txt file is an **INDEX**, not documentation. Do NOT treat its link list as content. For every component or concept you use, fetch the specific `.md` page listed there.
+**Important:** the `llms.txt` file is an **INDEX**, not documentation. Do NOT treat its link list as content. For every component or concept you use, fetch the specific `.md` page listed there.
 
 Reference URLs:
 
@@ -540,9 +604,10 @@ If a doc page cannot be fetched, state this explicitly in the response and fall 
 
 - Use `slotProps` / `slots` (MUI v6+) instead of deprecated `InputProps`, `inputProps`, `PaperProps`, `TransitionProps`, etc.
 - Use `Grid` (v2) with `size={{ xs: 12, md: 6 }}` — NOT `GridLegacy` with `item xs={12}`.
-- Use `TextField` with `slotProps={{ inputLabel: ... , htmlInput: ... }}` — NOT `InputLabelProps` / `inputProps`.
+- Use `TextField` with `slotProps={{ inputLabel: ..., htmlInput: ... }}` — NOT `InputLabelProps` / `inputProps`.
 - Use `Dialog` with `slotProps={{ paper: ... }}` — NOT `PaperProps`.
 - Use `Menu` / `Popover` with `slotProps` — NOT `PaperProps` / `TransitionProps`.
+- Use `Drawer` with `slotProps={{ paper: { sx: { width: ... } } }}` — NOT `PaperProps`.
 - For forms: use `Controller` from React Hook Form with MUI inputs; never manually wire `value`/`onChange` if RHF is in use.
 - Use MUI's built-in `loading` prop on `Button` instead of custom spinners.
 - Use `Autocomplete` for searchable selects; use `Select` for small fixed option sets.
@@ -550,7 +615,7 @@ If a doc page cannot be fetched, state this explicitly in the response and fall 
 ### 19.3 Next.js App Router Integration
 
 - Follow https://mui.com/material-ui/integrations/nextjs.md
-- Use `@mui/material-nextjs/v15-appRouter` (or the version matching the installed MUI) with `AppRouterCacheProvider` in `app/providers.tsx`.
+- Use `@mui/material-nextjs/v16-appRouter` (MUI 9 + Next 16) with `AppRouterCacheProvider` in `src/app/providers.tsx`.
 - Client components that use MUI interactive components MUST have `"use client"`.
 - Theme provider and Emotion cache MUST be set up exactly as documented.
 - Do not wrap server components in client providers unnecessarily.
@@ -560,23 +625,29 @@ If a doc page cannot be fetched, state this explicitly in the response and fall 
 - Follow https://mui.com/material-ui/customization/right-to-left.md
 - Use `stylis-plugin-rtl` with `CacheProvider` and `prefixer`.
 - Set `direction: 'rtl'` in theme.
-- Use a Persian font (e.g., Vazirmatn) in the typography config.
+- Use Vazirmatn (via `next/font/local`, see Section 23) in the typography config.
 - Verify layouts with RTL — do not assume LTR positioning.
+- Drawer anchor in RTL MUST be `right` (the start edge).
+- Chevron/directional icons flip automatically under RTL in MUI — do not manually reverse them.
 
 ### 19.5 Accessibility
 
 - Every form input MUST have a label (visible or `aria-label`).
 - Dialogs MUST have `aria-labelledby` / `aria-describedby`.
-- Icons used as buttons MUST have `aria-label`.
+- Icons used as buttons MUST have `aria-label` (Persian).
 - Use MUI's `focusVisible` and built-in focus management; do not override focus styles blindly.
 - Use semantic MUI components (`Button`, `IconButton`, `Link`) rather than `div` with `onClick`.
+- Active navigation links MUST expose `aria-current="page"`.
+- Mobile Drawer manages focus trap and Escape-to-close via MUI Modal — do not override.
+- Return focus to the trigger on Drawer/Menu close (MUI default; verify, don't break it).
 
 ### 19.6 Theme
 
 - All theme customization lives in `src/theme/`.
-- Use `createTheme` with `palette`, `typography`, `shape`, `spacing`, `breakpoints`, and `components` overrides.
+- Use `createTheme` with `palette`, `typography`, `shape`, `spacing`, `breakpoints`, `direction: 'rtl'`, and `components` overrides.
 - Do not scatter theme configuration across files.
 - Prefer `components` overrides in the theme over per-component `sx` for repeated patterns.
+- Use only semantic palette tokens (`background.*`, `text.*`, `divider`, `primary`, etc.) — never hardcoded hex.
 
 ---
 
@@ -626,6 +697,14 @@ If MCP is unavailable, fetch the `.md` URLs directly from the index in `llms.txt
 | Tabs | https://mui.com/material-ui/react-tabs.md |
 | Snackbar | https://mui.com/material-ui/react-snackbar.md |
 | Skeleton | https://mui.com/material-ui/react-skeleton.md |
+| AppBar | https://mui.com/material-ui/react-app-bar.md |
+| Drawer | https://mui.com/material-ui/react-drawer.md |
+| Menu | https://mui.com/material-ui/react-menu.md |
+| List | https://mui.com/material-ui/react-list.md |
+| Avatar | https://mui.com/material-ui/react-avatar.md |
+| IconButton | https://mui.com/material-ui/react-button.md |
+| Badge | https://mui.com/material-ui/react-badge.md |
+| Alert | https://mui.com/material-ui/react-alert.md |
 | Theme | https://mui.com/material-ui/customization/theming.md |
 | Themed components | https://mui.com/material-ui/customization/theme-components.md |
 | Palette | https://mui.com/material-ui/customization/palette.md |
@@ -639,3 +718,215 @@ If MCP is unavailable, fetch the `.md` URLs directly from the index in `llms.txt
 
 For components not listed here, look them up in the index:
 https://mui.com/material-ui/llms.txt
+
+---
+
+## 23. Font Setup
+
+Persian font MUST be set up with `next/font/local` (self-hosted, no external CDN).
+
+### 23.1 File Location
+
+Font files MUST be placed in:
+
+```text
+src/app/fonts/
+├── Vazirmatn-Regular.woff2    # 400
+├── Vazirmatn-Medium.woff2     # 500
+├── Vazirmatn-SemiBold.woff2   # 600
+└── Vazirmatn-Bold.woff2       # 700
+```
+
+Only `.woff2` is required (all modern browsers support it).
+
+### 23.2 Font Definition
+
+Create `src/app/fonts/vazirmatn.ts`:
+
+```typescript
+import localFont from 'next/font/local';
+
+export const vazirmatn = localFont({
+  src: [
+    { path: './Vazirmatn-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './Vazirmatn-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './Vazirmatn-SemiBold.woff2', weight: '600', style: 'normal' },
+    { path: './Vazirmatn-Bold.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-vazirmatn',
+  display: 'swap',
+});
+```
+
+### 23.3 Root Layout Integration
+
+In `src/app/layout.tsx`:
+
+```tsx
+import { vazirmatn } from './fonts/vazirmatn';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fa" dir="rtl" className={vazirmatn.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+### 23.4 Theme Integration
+
+In `src/theme/typography.ts`:
+
+```typescript
+typography: {
+  fontFamily: 'var(--font-vazirmatn), sans-serif',
+}
+```
+
+Rules:
+- NEVER load fonts from external CDNs (Google Fonts, etc.)
+- NEVER use `@font-face` in CSS when `next/font/local` can be used
+- Font files MUST be committed to the repository
+- `display: 'swap'` MUST be set
+
+---
+
+## 24. Route Groups & Layouts
+
+The app MUST use route groups to control which layout (and whether the navbar) applies to each route.
+
+### 24.1 Route Groups
+
+| Group | Path | Navbar | Auth Guard |
+|---|---|---|---|
+| `(public)` | `/`, `/lost-found`, `/blog` | YES | NO |
+| `(auth)` | `/login`, `/register` | NO | NO (redirects if already authenticated) |
+| `dashboard` | `/dashboard/*` | YES | YES (redirect to `/login` if anonymous) |
+
+### 24.2 Layout Composition
+
+- `src/app/layout.tsx` — root: `<html lang="fa" dir="rtl">`, `<body>`, providers only. NO navbar.
+- `src/app/(public)/layout.tsx` — `<AppShell>{children}</AppShell>` (AppShell includes AppNavbar + main).
+- `src/app/(auth)/layout.tsx` — minimal auth layout, NO navbar.
+- `src/app/dashboard/layout.tsx` — `<AppShell>{children}</AppShell>` + auth guard.
+
+### 24.3 Navbar Mounting Rule
+
+The navbar MUST be mounted via route-group layouts, NOT via a client-side `usePathname` check in the root layout. This keeps the root layout server-only and avoids client-only logic on every route.
+
+---
+
+## 25. `src/` Directory & Path Aliases
+
+- The project MUST use a `src/` directory.
+- `tsconfig.json` MUST map `@/*` to `./src/*`.
+- All cross-feature imports MUST use `@/` alias.
+- Relative imports are allowed only within the same feature module when the path is short.
+
+---
+
+## 26. Auth Feature Structure
+
+The auth feature MUST live at `src/features/auth/` and follow the standard feature structure.
+
+### 26.1 Required Files
+
+```text
+src/features/auth/
+├── api/
+│   ├── auth.endpoints.ts       # endpoint path constants
+│   └── auth.service.ts         # HTTP calls via shared apiClient
+├── validation/
+│   └── auth.schema.ts          # Zod schemas (mobile, otp code)
+├── types/
+│   ├── auth.dto.ts             # request/response DTOs from Swagger
+│   └── auth.models.ts          # UI models (AuthStatus, etc.)
+├── hooks/
+│   ├── use-auth.ts             # context selector hook
+│   └── use-auth-mutations.ts   # requestOtp, verifyOtp, logout
+├── components/
+│   ├── MobileStep.tsx
+│   ├── OtpStep.tsx
+│   ├── OtpCountdown.tsx
+│   └── AuthCard.tsx
+├── pages/
+│   └── AuthPage.tsx
+└── index.ts
+```
+
+### 26.2 AuthProvider
+
+`src/providers/AuthProvider.tsx` (client component) MUST expose:
+
+```typescript
+type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
+
+interface AuthContextValue {
+  status: AuthStatus;
+  userId: string | null;
+  login: (tokens: AuthTokens, userId: string) => void;
+  logout: () => Promise<void>;
+}
+```
+
+Rules:
+- `status` resolves on mount from stored tokens (and optional refresh call).
+- `login` stores tokens via the shared token store in `src/lib/axios.ts`.
+- `logout` calls the backend logout endpoint, clears tokens, sets status to `anonymous`, invalidates queries, and redirects to `/`.
+- Components MUST read auth state via `useAuth()`, never via `localStorage` directly.
+- Token storage keys and refresh strategy MUST be centralized in `src/lib/axios.ts`.
+
+### 26.3 Route Guard
+
+- `dashboard/layout.tsx` MUST redirect to `/login` when `status === 'anonymous'`.
+- `(auth)/layout.tsx` MAY redirect to `/` when `status === 'authenticated'`.
+- While `status === 'loading'`, render a loading state (e.g., MUI `Skeleton`) — do not flash the login page or redirect prematurely.
+
+---
+
+## 27. No Tests Constraint
+
+- Do NOT create, modify, or add ANY test class or test file.
+- This includes unit tests, integration tests, and E2E tests.
+- Verification is manual only: run the dev server, check desktop/mobile widths, RTL, anonymous/authenticated states, keyboard navigation, and aria-labels.
+- If the agent believes a test is needed, it MUST report this in the response instead of writing one.
+
+---
+
+## 28. RTL & Persian Specifics
+
+- `<html lang="fa" dir="rtl">` in `src/app/layout.tsx`.
+- `theme.direction = 'rtl'`.
+- `CacheProvider` with `stylis-plugin-rtl` per MUI RTL docs.
+- All user-facing labels MUST be Persian.
+- Font MUST be Vazirmatn via `next/font/local` (Section 23).
+- Drawer anchor in RTL MUST be `right` (start edge).
+- Menus MUST align with `anchorOrigin` / `transformOrigin` using start/end tokens.
+- Directional icons (chevrons) flip automatically under RTL — do not manually reverse.
+- Numbers and mobile numbers MUST be handled carefully (accept Persian digits in input, normalize to Latin digits before sending to backend if the backend expects Latin).
+
+---
+
+## 29. MUI 9 & Next 16 Specifics
+
+- MUI 9: use `slotProps` / `slots` everywhere; deprecated props are forbidden (Section 19.2).
+- `@mui/material-nextjs/v16-appRouter` MUST be used with `AppRouterCacheProvider`.
+- Next 16 `cacheComponents: true`: layouts MUST NOT perform blocking sync IO or prerender-blocking operations.
+- Non-standard `next.config.ts` flags (e.g., `partialPrefetching`) MUST be verified against the installed Next.js version before relying on them.
+- `@mui/material-nextjs/v16-appRouter` import path MUST match the installed MUI version.
+
+---
+
+## 30. Navbar & Layout Conventions
+
+### 30.1 AppBar
+
+- `position="sticky"`, `elevation={0}`, `borderBottom: 1px solid palette.divider`.
+- Sticky keeps content in normal flow — no spacer needed.
+- If a transparent-over-hero variant is desired later, switch to `fixed` and add a `Toolbar` spacer.
+
+### 30.2 Navbar Items
+
+- Anonymous: Home (`/`), Lost & Found (`/lost-found`), Blog (`/blog`), Login CTA (`/login`).
+- Authenticated: Home (`/`), My Pets (`/dashboard/pets`),
