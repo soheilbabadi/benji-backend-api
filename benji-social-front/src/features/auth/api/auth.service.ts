@@ -1,21 +1,23 @@
 import apiClient from "@/lib/axios";
 import type {
   AuthResponseDto,
-  OtpRequestDto,
-  OtpVerifyRequestDto,
+  EmailOtpRequestDto,
+  EmailOtpVerifyRequestDto,
 } from "../types/auth.types";
 import { AUTH_ENDPOINTS } from "./auth.endpoints";
 
 export const authService = {
-  requestOtp: async (data: OtpRequestDto): Promise<void> => {
-    await apiClient.post<void>(AUTH_ENDPOINTS.requestOtp, data, {
+  /** Send an email OTP (signup/login entry point; phone is optional). */
+  requestEmailOtp: async (data: EmailOtpRequestDto): Promise<void> => {
+    await apiClient.post<void>(AUTH_ENDPOINTS.requestEmailOtp, data, {
       _skipAuthRefresh: true,
     });
   },
 
-  verifyOtp: async (data: OtpVerifyRequestDto): Promise<AuthResponseDto> => {
+  /** Verify an email OTP and sign in; the account is created on first use. */
+  login: async (data: EmailOtpVerifyRequestDto): Promise<AuthResponseDto> => {
     const response = await apiClient.post<AuthResponseDto>(
-      AUTH_ENDPOINTS.verifyOtp,
+      AUTH_ENDPOINTS.login,
       data,
       { _skipAuthRefresh: true },
     );

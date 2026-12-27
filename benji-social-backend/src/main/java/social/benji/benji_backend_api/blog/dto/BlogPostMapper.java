@@ -59,7 +59,7 @@ public final class BlogPostMapper {
 
         String displayName = (dto.getAuthorName() != null && !dto.getAuthorName().isBlank())
                 ? dto.getAuthorName().trim()
-                : creator.maskedMobile();
+                : (creator.maskedMobile() != null ? creator.maskedMobile() : "user-" + creator.id());
 
         return BlogPostModel.builder()
                 .title(dto.getTitle())

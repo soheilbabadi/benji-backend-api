@@ -14,6 +14,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   OTP_RATE_LIMITED:
     "درخواست‌های شما بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.",
   USER_BLOCKED: "حساب شما اجازه ورود ندارد.",
+  INVALID_EMAIL: "ایمیل معتبر نیست.",
   VALIDATION_FAILED: "اطلاعات وارد شده معتبر نیست.",
 };
 

@@ -38,7 +38,19 @@ public class OtpChallenge {
     @Column(name = "id", updatable = false, nullable = false)
     private UUID id;
 
-    @Column(name = "mobile_number", nullable = false, length = 20)
+    /** Login identifier for an email OTP challenge; {@code null} for legacy SMS challenges. */
+    @Column(name = "email", length = 254)
+    private String email;
+
+    /**
+     * Optional phone number supplied at signup, carried until the account is
+     * created on verification. Not an identifier and not unique.
+     */
+    @Column(name = "signup_phone", length = 20)
+    private String signupPhone;
+
+    /** Legacy SMS challenges only; {@code null} for email challenges. */
+    @Column(name = "mobile_number", length = 20)
     private String mobileNumber;
 
     /**

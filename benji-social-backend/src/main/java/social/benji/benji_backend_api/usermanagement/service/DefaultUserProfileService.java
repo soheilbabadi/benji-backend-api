@@ -71,16 +71,7 @@ public class DefaultUserProfileService implements UserProfileService {
             }
             user.setUsername(candidate);
         }
-        if (request.email() != null && !request.email().isBlank()) {
-            String normalizedEmail = request.email().trim().toLowerCase();
-            if (!normalizedEmail.equals(user.getEmail())
-                    && userRepository.existsByEmailAndDeletedAtIsNull(normalizedEmail)) {
-                throw UserManagementErrors.emailAlreadyInUse();
-            }
-            user.setEmail(normalizedEmail);
-            // Ownership of an address is only proven through a future verification flow.
-            user.setEmailVerified(false);
-        }
+        // Email is the login identifier and is intentionally NOT editable here.
         if (request.city() != null) {
             user.setCity(blankToNull(request.city()));
         }

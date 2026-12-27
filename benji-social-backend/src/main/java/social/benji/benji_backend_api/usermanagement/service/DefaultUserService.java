@@ -31,6 +31,39 @@ public class DefaultUserService implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public java.util.Optional<User> findByEmail(String normalizedEmail) {
+        return userRepository.findLiveByEmail(normalizedEmail);
+    }
+
+    @Override
+    @Transactional
+    public User registerWithVerifiedEmail(String normalizedEmail, String phone) {
+        // Concurrent signups for the same address settle on the unique email index;
+        // the loser adopts the winner's row.
+        boolean createdHere = false;
+        User user;
+        try {
+            user = userRepository.saveAndFlush(User.builder()
+                    .id(java.util.UUID.randomUUID())
+                    .email(normalizedEmail)
+                    .emailVerified(true)
+                    .phone(phone == null || phone.isBlank() ? null : phone.trim())
+                    .status(UserStatus.ACTIVE)
+                    .role(UserRole.USER)
+                    .build());
+            createdHere = true;
+        } catch (DataIntegrityViolationException e) {
+            user = userRepository.findLiveByEmail(normalizedEmail)
+                    .orElseThrow(UserManagementErrors::emailAlreadyInUse);
+        }
+        if (createdHere) {
+            seedDefaultAvatar(user);
+        }
+        return user;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public java.util.Optional<User> findByMobile(String normalizedMobile) {
         return userRepository.findLiveByMobile(normalizedMobile);
     }
@@ -56,21 +89,27 @@ public class DefaultUserService implements UserService {
                     .orElseThrow(UserManagementErrors::authenticationFailed);
         }
         if (createdHere) {
-            // Brand-new account: seed the default picsum avatar so a fresh user
-            // always has a picture; they can replace it later via the avatar API.
-            // REQUIRES_NEW inside the service isolates the external fetch from
-            // this transaction; any failure is logged and swallowed there.
-            try {
-                userAvatarService.assignDefaultAvatar(user.getId());
-            } catch (RuntimeException ignored) {
-                // seeding must never break registration
-            }
+            seedDefaultAvatar(user);
         }
         return user;
     }
 
+    /**
+     * Brand-new accounts get the default picsum avatar so they always have a
+     * picture; they can replace it via the avatar API. Any failure is swallowed
+     * so seeding never breaks registration.
+     */
+    private void seedDefaultAvatar(User user) {
+        try {
+            userAvatarService.assignDefaultAvatar(user.getId());
+        } catch (RuntimeException ignored) {
+            // seeding must never break registration
+        }
+    }
+
     @Override
     @Transactional
+    @Deprecated
     public User updateProfile(java.util.UUID userId, String firstName, String lastName, String email) {
         User user = findById(userId);
         if (firstName != null) {
@@ -79,15 +118,9 @@ public class DefaultUserService implements UserService {
         if (lastName != null) {
             user.setLastName(lastName.isBlank() ? null : lastName.trim());
         }
+        // Email is the login identifier and must not be changed through the profile.
         if (email != null && !email.isBlank()) {
-            String normalizedEmail = email.trim().toLowerCase();
-            if (!normalizedEmail.equals(user.getEmail())
-                    && userRepository.existsByEmailAndDeletedAtIsNull(normalizedEmail)) {
-                throw UserManagementErrors.emailAlreadyInUse();
-            }
-            user.setEmail(normalizedEmail);
-            // Ownership of an address is only proven through a future verification flow.
-            user.setEmailVerified(false);
+            throw UserManagementErrors.emailReadOnly();
         }
         return userRepository.save(user);
     }

@@ -36,14 +36,19 @@ public class User {
     @Column(name = "id", updatable = false, nullable = false)
     private UUID id;
 
-    /** Normalized E.164 international representation, e.g. +989121234567. */
-    @Column(name = "mobile_number", nullable = false, unique = true, length = 20)
+    /**
+     * Optional normalized E.164 number, e.g. +989121234567. No longer the account
+     * identifier (email is); uniqueness among live rows is enforced by the
+     * {@code ux_users_mobile_live} partial index, not a column constraint.
+     */
+    @Column(name = "mobile_number", length = 20)
     private String mobileNumber;
 
     @Column(name = "mobile_verified", nullable = false)
     @Builder.Default
     private boolean mobileVerified = false;
 
+    /** Normalized (lowercase) primary identifier; unique among live accounts. */
     @Column(name = "email", length = 254)
     private String email;
 

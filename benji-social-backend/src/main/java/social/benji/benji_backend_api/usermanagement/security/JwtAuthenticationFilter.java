@@ -73,14 +73,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return Optional.empty();
     }
 
-    /** Minimal authenticated identity carried in the security context. */
+    /**
+     * Minimal authenticated identity carried in the security context.
+     * {@code maskedMobile} is retained for display-name fallbacks; it is null for
+     * accounts that signed up by email without a phone.
+     */
     public record UserPrincipal(UUID id, String maskedMobile,
                                 List<SimpleGrantedAuthority> authorities) {
 
         public static UserPrincipal of(User user) {
+            String maskedMobile = user.getMobileNumber() == null
+                    ? null
+                    : MobileNumberNormalizer.mask(user.getMobileNumber());
             return new UserPrincipal(
                     user.getId(),
-                    MobileNumberNormalizer.mask(user.getMobileNumber()),
+                    maskedMobile,
                     List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
         }
     }

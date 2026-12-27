@@ -12,6 +12,9 @@ import jakarta.validation.Valid;
 import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 import social.benji.benji_backend_api.usermanagement.service.AuthenticationService;
+import social.benji.benji_backend_api.usermanagement.web.dto.AuthResponse;
+import social.benji.benji_backend_api.usermanagement.web.dto.EmailOtpRequest;
+import social.benji.benji_backend_api.usermanagement.web.dto.EmailOtpVerifyRequest;
 import social.benji.benji_backend_api.usermanagement.web.dto.OtpRequest;
 import social.benji.benji_backend_api.usermanagement.web.dto.OtpVerifyRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,10 +25,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * Public entry point of the sign-up/sign-in cycle. Lives under {@code /api/auth/**}
  * which SecurityConfig already permits anonymously, so no token is needed here.
  *
- * <p>Flow: {@code POST otp} asks the SmsSender port — backed by the Kavenegar
- * API in production — to deliver a one-time code; {@code POST otp/verify}
- * consumes the code, creates the account on first use (role USER + default
- * picsum avatar) and returns JWT tokens.
+ * <p>Flow: {@code POST otp} generates and stores a one-time code; no SMS
+ * provider is currently configured, so delivery is not automated.
+ * {@code POST otp/verify} consumes the code, creates the account on first use
+ * (role USER + default picsum avatar) and returns JWT tokens.
+ * The frontend-facing one-call sign-in facade is {@code POST /api/auth/login}
+ * ({@code AuthController}): it verifies a presented code and issues tokens in a
+ * single round trip, delegating to the same {@code AuthenticationService}.
  */
 @Tag(name = "OTP Authentication", description = "Requests one-time passcodes by mobile number, verifies codes to issue tokens, refreshes sessions, and revokes one or all refresh sessions.")
 @RestController
@@ -38,8 +44,31 @@ public class OtpAuthController {
         this.authenticationService = authenticationService;
     }
 
-    /** Request (or resend, subject to the service-side cooldown) an OTP via Kavenegar SMS. */
-    @Operation(summary = "Request a one-time passcode for a mobile number")
+    /**
+     * Primary signup/login: request (or resend) an email OTP. {@code phone} is
+     * optional at signup and attached to the account on verification.
+     */
+    @Operation(summary = "Request a one-time passcode by email (signup / login)",
+            description = "Sends a one-time code to the given email. If the email has no "
+                    + "account yet, verifying the code creates one. Phone is optional.")
+    @PostMapping("/email")
+    public ResponseEntity<Void> requestEmailOtp(@Valid @RequestBody EmailOtpRequest request) {
+        authenticationService.requestEmailOtp(request.email(), request.phone());
+        return ResponseEntity.accepted().build(); // 202
+    }
+
+    /** Verify an email OTP; on first use an account is created and tokens returned. */
+    @Operation(summary = "Verify an email one-time passcode and issue authentication tokens")
+    @PostMapping("/email/verify")
+    public ResponseEntity<AuthResponse> verifyEmail(@Valid @RequestBody EmailOtpVerifyRequest request) {
+        AuthenticationService.AuthTokens tokens =
+                authenticationService.verifyAndAuthenticateByEmail(request.email(), request.code());
+        return ResponseEntity.ok(new AuthResponse(
+                tokens.accessToken(), tokens.refreshToken(), tokens.expiresInSeconds(), tokens.userId()));
+    }
+
+    /** Legacy SMS OTP request for mobile-only accounts. */
+    @Operation(summary = "Request a one-time passcode for a mobile number (legacy)")
 
     @PostMapping
     public ResponseEntity<Void> requestOtp(@Valid @RequestBody OtpRequest request) {
@@ -96,10 +125,6 @@ public class OtpAuthController {
         }
         authenticationService.logoutAll(principal.id());
         return ResponseEntity.noContent().build(); // 204
-    }
-
-    public record AuthResponse(String accessToken, String refreshToken,
-                               long expiresInSeconds, java.util.UUID userId) {
     }
 
     public record RefreshRequest(String refreshToken) {

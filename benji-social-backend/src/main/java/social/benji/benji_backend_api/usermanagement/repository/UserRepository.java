@@ -20,6 +20,10 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("select u from User u where u.mobileNumber = :mobile and u.deletedAt is null")
     Optional<User> findLiveByMobile(@Param("mobile") String mobile);
 
+    /** Lookup by the primary (email) identifier, case-insensitively, live rows only. */
+    @Query("select u from User u where lower(u.email) = lower(:email) and u.deletedAt is null")
+    Optional<User> findLiveByEmail(@Param("email") String email);
+
     boolean existsByEmailAndDeletedAtIsNull(String email);
 
     Optional<User> findByUsernameIgnoreCaseAndDeletedAtIsNull(String username);

@@ -21,6 +21,13 @@ public final class UserManagementErrors {
                 HttpStatus.BAD_REQUEST);
     }
 
+    public static BenjiCustomException invalidEmail() {
+        return new BenjiCustomException(
+                "INVALID_EMAIL",
+                "The email address is not valid.",
+                HttpStatus.BAD_REQUEST);
+    }
+
     public static BenjiCustomException otpInvalid() {
         return new BenjiCustomException(
                 "OTP_INVALID",
@@ -86,6 +93,13 @@ public final class UserManagementErrors {
                 "EMAIL_ALREADY_IN_USE",
                 "This email address is already in use.",
                 HttpStatus.CONFLICT);
+    }
+
+    public static BenjiCustomException emailReadOnly() {
+        return new BenjiCustomException(
+                "EMAIL_READ_ONLY",
+                "The email address is your login identifier and cannot be changed here.",
+                HttpStatus.BAD_REQUEST);
     }
 
     public static BenjiCustomException invalidUsername() {

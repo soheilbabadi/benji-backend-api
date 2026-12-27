@@ -2,12 +2,9 @@
 <project version="4">
   <component name="db-forest-configuration">
     <data version="2">.
-	1:0:f81b0e4f-801e-4f95-a62b-1553c5e64c38:​BenjiBackendApiApplication
 	----------------------------------------
-	2:1:03290167-6528-426a-96d0-2b93cbeebb3d
-	3:1:3625b301-e2b0-4f39-8f67-90ff5da6884e
-	4:0:f2740607-198e-45a3-8fcc-4ba3f5908b43
-	5:0:42ba804a-9346-41d8-a685-2d0ee9c3d953
+	1:0:f2740607-198e-45a3-8fcc-4ba3f5908b43
+	2:0:42ba804a-9346-41d8-a685-2d0ee9c3d953
 		.</data>
   </component>
   <component name="db-tree-configuration">

@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import social.benji.benji_backend_api.usermanagement.domain.OtpChallenge;
 import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.domain.UserStatus;
 import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
@@ -17,8 +18,12 @@ import social.benji.benji_backend_api.usermanagement.security.JwtTokenProvider;
 /**
  * Orchestrates the login use case: OTP verification -> account resolution or
  * creation -> token issuance. User creation happens only AFTER a code is
- * verified, so unverified numbers can never create rows (no phantom-account
+ * verified, so an unverified address can never create a row (no phantom-account
  * DoS, no enumeration side effects).
+ *
+ * <p>Email is the primary identifier ({@link #requestEmailOtp},
+ * {@link #verifyAndAuthenticateByEmail}); the mobile OTP methods are a legacy
+ * path for accounts without an email.
  */
 @Service
 public class AuthenticationService {
@@ -46,6 +51,29 @@ public class AuthenticationService {
         this.clock = clock;
     }
 
+    /** Primary signup/login: send an OTP to the email identifier. */
+    public void requestEmailOtp(String rawEmail, String rawPhone) {
+        String email = OtpService.normalizeEmail(rawEmail);
+        // Reject a malformed optional phone up front instead of failing at signup.
+        String phone = (rawPhone == null || rawPhone.isBlank())
+                ? null
+                : normalizer.normalize(rawPhone);
+        otpService.requestEmailOtp(email, phone);
+    }
+
+    /** Verify an email OTP; on first use an account is created for that email. */
+    @Transactional
+    public AuthTokens verifyAndAuthenticateByEmail(String rawEmail, String code) {
+        String email = OtpService.normalizeEmail(rawEmail);
+        OtpChallenge challenge = otpService.verifyEmailOtp(email, code);
+
+        User user = userService.findByEmail(email)
+                .orElseGet(() -> userService.registerWithVerifiedEmail(
+                        email, challenge.getSignupPhone()));
+
+        return issueTokens(user);
+    }
+
     public void requestOtp(String rawMobile) {
         otpService.requestOtp(normalizer.normalize(rawMobile));
     }
@@ -58,19 +86,23 @@ public class AuthenticationService {
         User user = userService.findByMobile(mobile)
                 .orElseGet(() -> userService.registerWithVerifiedMobile(mobile));
 
+        return issueTokens(user);
+    }
+
+    /** Shared post-authentication steps: status checks + token issuance. */
+    private AuthTokens issueTokens(User user) {
         if (user.getStatus() == UserStatus.BLOCKED || user.getStatus() == UserStatus.SUSPENDED) {
             log.warn("Blocked/suspended sign-in attempt for userId={}", user.getId());
             throw UserManagementErrors.userBlocked();
         }
         if (!UserService.isActive(user)) {
-            // Deleted-but-released identity: treat as a fresh registration path is
-            // impossible here because deletedAt rows are excluded from lookup,
+            // Deleted-but-released identity: deletedAt rows are excluded from lookup,
             // so reaching this branch means a race — fail closed.
             throw UserManagementErrors.authenticationFailed();
         }
 
         String accessToken = jwtTokenProvider.createAccessToken(
-                user.getId(), user.getMobileNumber(),
+                user.getId(), user.getEmail(), user.getMobileNumber(),
                 List.of("ROLE_" + user.getRole().name()), user.isMobileVerified());
         String refreshToken = tokenService.issue(user.getId());
 
@@ -85,7 +117,7 @@ public class AuthenticationService {
         TokenService.RefreshResult result = tokenService.refresh(refreshToken);
         User user = userService.findById(result.userId());
         String accessToken = jwtTokenProvider.createAccessToken(
-                user.getId(), user.getMobileNumber(),
+                user.getId(), user.getEmail(), user.getMobileNumber(),
                 List.of("ROLE_" + user.getRole().name()), user.isMobileVerified());
         return new AuthTokens(accessToken, result.newRawToken(),
                 jwtTokenProvider.accessTokenTtl().toSeconds(), user.getId());

@@ -7,6 +7,7 @@
 It reads the configured `lookahead-hours`, defaulting to 24 hours.
 
 Scheduling is already enabled globally by `@EnableScheduling` on
+
 `BenjiBackendApiApplication`.
 
 ## Materialization Window

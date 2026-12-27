@@ -44,10 +44,12 @@ public class JwtTokenProvider {
         return accessTokenTtl;
     }
 
-    public String createAccessToken(UUID userId, String mobileNumber, List<String> roles, boolean mobileVerified) {
+    public String createAccessToken(UUID userId, String email, String mobileNumber,
+                                    List<String> roles, boolean mobileVerified) {
         Instant now = Instant.now();
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .subject(userId.toString())
+                .claim("email", email)
                 .claim("mobile", mobileNumber)
                 .claim(CLAIM_ROLES, roles)
                 .claim(CLAIM_MOBILE_VERIFIED, mobileVerified)

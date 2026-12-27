@@ -6,22 +6,30 @@ import { ROUTES } from "@/config/navigation";
 import { authService } from "../api/auth.service";
 import type {
   AuthResponseDto,
-  OtpRequestDto,
-  OtpVerifyRequestDto,
+  EmailOtpRequestDto,
+  EmailOtpVerifyRequestDto,
 } from "../types/auth.types";
 import { useAuth } from "./use-auth";
 
-export function useRequestOtp() {
-  return useMutation<void, unknown, OtpRequestDto>({
-    mutationFn: (data) => authService.requestOtp(data),
+/**
+ * Request an email OTP (signup/login entry point; phone is optional). Drives
+ * step 1 of the auth flow.
+ */
+export function useRequestEmailOtp() {
+  return useMutation<void, unknown, EmailOtpRequestDto>({
+    mutationFn: (data) => authService.requestEmailOtp(data),
   });
 }
 
-export function useVerifyOtp() {
+/**
+ * One-call sign-in: verify a presented email code and store the session.
+ * Driven by step 2 of the auth flow.
+ */
+export function useLogin() {
   const { signIn } = useAuth();
 
-  return useMutation<AuthResponseDto, unknown, OtpVerifyRequestDto>({
-    mutationFn: (data) => authService.verifyOtp(data),
+  return useMutation<AuthResponseDto, unknown, EmailOtpVerifyRequestDto>({
+    mutationFn: (data) => authService.login(data),
     onSuccess: (response) => {
       signIn(response);
     },

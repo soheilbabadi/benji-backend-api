@@ -1,12 +1,14 @@
 package social.benji.benji_backend_api.usermanagement.web.dto;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
  * Partial-update request for the authenticated user's profile. Only supplied
  * (non-null) fields are applied; blank values clear optional fields.
+ *
+ * <p>Email is intentionally absent: it is the login identifier and cannot be
+ * changed through this endpoint.
  */
 public record UpdateUserProfileRequest(
 
@@ -17,10 +19,6 @@ public record UpdateUserProfileRequest(
         @Pattern(regexp = "^[a-zA-Z0-9._]+$",
                 message = "Username may only contain letters, digits, dots and underscores.")
         String username,
-
-        @Email(message = "Email address is not valid.")
-        @Size(max = 254, message = "Email must be at most 254 characters.")
-        String email,
 
         @Size(max = 100, message = "City must be at most 100 characters.")
         String city,

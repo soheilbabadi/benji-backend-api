@@ -32,15 +32,7 @@
 		<lombok.version>1.18.42</lombok.version>
 		<testcontainers.version>1.20.4</testcontainers.version>
 		<aws.sdk.version>2.29.50</aws.sdk.version>
-		<kavenegar.version>v2.0.1</kavenegar.version>
 	</properties>
-	<!-- Kavenegar's official Java SDK is only published on JitPack. -->
-	<repositories>
-		<repository>
-			<id>jitpack.io</id>
-			<url>https://jitpack.io</url>
-		</repository>
-	</repositories>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -79,11 +71,6 @@
 			<groupId>com.nimbusds</groupId>
 			<artifactId>nimbus-jose-jwt</artifactId>
 			<version>10.1</version>
-		</dependency>
-		<dependency>
-			<groupId>com.github.kavenegar</groupId>
-			<artifactId>kavenegar-java</artifactId>
-			<version>${kavenegar.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

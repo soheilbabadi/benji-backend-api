@@ -72,6 +72,7 @@ guard (redirects to `/login` when anonymous).
 | `/dashboard/blog/posts/[id]/edit` | Edit post form |
 | `/dashboard/blog/comments` | Comments for a selected post: approve, mark spam, delete |
 | `/dashboard/blog/moderation` | Moderation queue of pending comments: approve / spam / delete |
+| `/dashboard/profile` | Edit profile: name, username, email, optional phone (`PATCH /api/users/profile/me`) |
 
 ### Login / token
 
@@ -81,6 +82,19 @@ as `Authorization: Bearer <token>`. There is no "paste token" page; use the
 normal `/login` OTP flow. To exercise admin write actions you need an account
 whose posts you own, or a `ROLE_ADMIN` account (only admins can moderate/delete
 other users' content).
+
+### Profile (email / phone)
+
+The account identifier is the **mobile number**; there is no email or password
+login. Email is an optional, unverified profile field used for contact only.
+
+`/dashboard/profile` edits name, username, email and phone via
+`PATCH /api/users/profile/me` (`UpdateUserProfileRequest`). All fields are
+optional; only the fields the user fills in are sent. The **phone** field here
+is a secondary contact number — it does not replace the mobile login and the
+backend has no uniqueness rule for it. Username and email are unique per
+account, so a clash returns `USERNAME_ALREADY_IN_USE` / `EMAIL_ALREADY_IN_USE`
+(409), mapped to Persian messages in `src/features/users/lib/user-errors.ts`.
 
 ## Not implemented (not in Swagger)
 

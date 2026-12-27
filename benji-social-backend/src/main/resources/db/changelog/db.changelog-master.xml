@@ -7,4 +7,5 @@
 
     <include file="db/changelog/baseline/001-hibernate-baseline.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/seed/001-seed-admin-user-and-otp.yaml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/migrations/001-email-auth.yaml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

@@ -15,6 +15,14 @@ export interface UserProfileDto {
   updatedAt?: string;
 }
 
+/**
+ * Mirrors the backend `UpdateUserProfileRequest` for PATCH /api/users/profile/me.
+ * Every field is optional: only supplied fields are applied. Sending a value
+ * that is blank clears that field; omitting a field leaves it untouched.
+ *
+ * The backend does NOT accept the mobile number here (it is the account
+ * identifier); `phone` is the optional secondary contact number.
+ */
 export interface UpdateUserProfileDto {
   name?: string;
   username?: string;

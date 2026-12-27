@@ -25,29 +25,5 @@
       <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="MONGO" />
       <schema-mapping />
     </data-source>
-    <data-source name="jdbc:postgresql://localhost:5432/benji_db [DEBUG]" uuid="03290167-6528-426a-96d0-2b93cbeebb3d">
-      <database-info product="PostgreSQL" version="16.16 (Debian 16.16-1.pgdg13+1)" jdbc-version="4.2" driver-name="PostgreSQL JDBC Driver" driver-version="42.7.13" dbms="POSTGRES" exact-version="16.16" exact-driver-version="42.7">
-        <identifier-quote-string>&quot;</identifier-quote-string>
-      </database-info>
-      <case-sensitivity plain-identifiers="lower" quoted-identifiers="exact" />
-      <user-name>admin</user-name>
-      <schema-mapping>
-        <introspection-scope>
-          <node kind="database" qname="@">
-            <node kind="schema" qname="@" />
-          </node>
-        </introspection-scope>
-      </schema-mapping>
-    </data-source>
-    <data-source name="mongodb://admin:admin@localhost:27017/benji_db?authSource=admin [DEBUG]" uuid="3625b301-e2b0-4f39-8f67-90ff5da6884e">
-      <database-info product="Mongo DB" version="4.4.30" jdbc-version="4.2" driver-name="MongoDB JDBC Driver" driver-version="1.24" dbms="MONGO" exact-version="4.4.30" exact-driver-version="1.24" />
-      <case-sensitivity plain-identifiers="mixed" quoted-identifiers="mixed" />
-      <user-name>admin</user-name>
-      <schema-mapping>
-        <introspection-scope>
-          <node kind="schema" qname="@" />
-        </introspection-scope>
-      </schema-mapping>
-    </data-source>
   </component>
 </project>

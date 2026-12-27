@@ -34,16 +34,21 @@ spring:
       shouldSnapshotRecycleBinObjects: false
 
   mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:babadishyl@gmail.com}
+    # Gmail App Password (16 chars, generated in the Google account's
+    # Security > App passwords). Not the account password.
+    password: ${MAIL_PASSWORD:zjjlibqadafbfega}
     properties:
       mail:
         smtp:
           auth: true
           starttls:
             enable: true
+
+    # Spring's MailSender auto-configuration is the single source of the
+    # JavaMailSender bean; it reads the block above.
 
   servlet:
     multipart:
@@ -87,6 +92,13 @@ benji:
       secret: ${BENJI_SECURITY_JWT_SECRET:benji-test-jwt-secret-key-12345678901234567890}
       algorithm: ${BENJI_SECURITY_JWT_ALGORITHM:HS256}
       access-token-ttl: ${BENJI_SECURITY_JWT_ACCESS_TOKEN_TTL:15m}
+    refresh-token:
+      # Long-lived on purpose: existing users should not have to re-request an
+      # email OTP to come back. The TTL is the *inactivity* window — rotation
+      # slides it forward on every refresh, so an active user's session lasts
+      # indefinitely and only lapses after `ttl` of no use.
+      ttl: ${BENJI_SECURITY_REFRESH_TOKEN_TTL:30d}
+      rotation-enabled: true
 
     otp:
       length: 6
@@ -94,15 +106,6 @@ benji:
       resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:180}
       max-requests-per-hour: 5
       max-attempts: 5
-
-  sms:
-    kavenegar:
-      # The official SDK hardcodes the endpoint and its HTTP timeouts, so only
-      # the credentials are configurable here.
-      api-token: ${KAVENEGAR_API_TOKEN:6C474962395150716A4669484D574934457179615A574A6B4D62536A304A55312B2F4D4C4933624542514D3D}
-      # Sender line exactly as registered in the Kavenegar panel; leading zeros
-      # are significant and the value is sent verbatim.
-      sender: ${KAVENEGAR_SENDER:10004346}
 
 app:
   migration:

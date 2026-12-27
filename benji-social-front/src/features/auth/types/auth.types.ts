@@ -1,9 +1,13 @@
-export interface OtpRequestDto {
-  mobile: string;
+/** `POST /api/auth/otp/email` — primary signup/login entry point. */
+export interface EmailOtpRequestDto {
+  email: string;
+  /** Optional phone, attached to the account on first sign-in. */
+  phone?: string | null;
 }
 
-export interface OtpVerifyRequestDto {
-  mobile: string;
+/** `POST /api/auth/login` and `POST /api/auth/otp/email/verify`. */
+export interface EmailOtpVerifyRequestDto {
+  email: string;
   code: string;
 }
 
