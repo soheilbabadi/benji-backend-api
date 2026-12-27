@@ -29,7 +29,7 @@ public class ReminderNotificationScheduler {
     private final NotificationRepository notificationRepository;
     private final ReminderRepository reminderRepository;
 
-    @Scheduled(fixedDelayString = "${app.reminder.notification.fixed-delay-ms:30000}")
+    //@Scheduled(fixedDelayString = "${app.reminder.notification.fixed-delay-ms:30000}")
     @Transactional
     public void notifyDueReminders() {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);

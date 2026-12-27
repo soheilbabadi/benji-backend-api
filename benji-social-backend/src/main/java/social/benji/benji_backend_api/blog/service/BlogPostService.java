@@ -11,9 +11,12 @@ import java.util.List;
 
 public interface BlogPostService {
 
-    /** Paginated list of posts with the given status, newest first. */
-    Page<BlogPostDto> list(BlogPostStatus status, int page, int size);
-    Page<BlogPostDto> list(int page, int size);
+    /**
+     * Paginated list of posts, newest first. Unpublished posts (DRAFT,
+     * PENDING_REVIEW, ARCHIVED) are only visible to ROLE_ADMIN; any other caller
+     * always receives PUBLISHED posts regardless of the requested status.
+     */
+    Page<BlogPostDto> list(BlogPostStatus status, int page, int size, UserPrincipal viewer);
 
     BlogPostDto findById(String id);
 

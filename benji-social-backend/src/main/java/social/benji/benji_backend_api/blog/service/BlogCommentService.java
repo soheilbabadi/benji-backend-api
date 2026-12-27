@@ -24,13 +24,13 @@ public interface BlogCommentService {
     /** Creates a comment authored by {@code author}; payload identity fields are ignored. */
     BlogCommentDto create(CreateBlogCommentDto dto, UserPrincipal author);
 
-    BlogCommentDto like(String id);
-
-    BlogCommentDto unlike(String id);
-
     /** Moderation is restricted to ROLE_ADMIN. */
     void moderate(String id, CommentStatus status, UserPrincipal moderator, String note);
 
-    /** Deletes a comment; rejected unless the caller authored it or has ROLE_ADMIN. */
+    /**
+     * Deletes a comment; rejected unless the caller authored it or has ROLE_ADMIN.
+     * Direct replies are reparented to the deleted comment's parent so other
+     * authors' comments stay reachable instead of being orphaned.
+     */
     void deleteById(String id, UserPrincipal requester);
 }

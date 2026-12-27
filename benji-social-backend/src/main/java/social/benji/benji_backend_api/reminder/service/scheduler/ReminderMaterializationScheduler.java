@@ -33,7 +33,7 @@ public class ReminderMaterializationScheduler {
     @Value("${app.reminder.materialization.fixed-delay-ms:60000}")
     private long fixedDelayMs;
 
-    @Scheduled(fixedDelayString = "${app.reminder.materialization.fixed-delay-ms:60000}")
+    //@Scheduled(fixedDelayString = "${app.reminder.materialization.fixed-delay-ms:60000}")
     @Transactional
     public void materializeDueReminders() {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);

@@ -6,18 +6,19 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import social.benji.benji_backend_api.usermanagement.port.SmsDeliveryReceipt;
 import social.benji.benji_backend_api.usermanagement.port.SmsSender;
 
+import java.util.List;
+
 /**
- * Production {@link SmsSender} that routes OTP messages through the SMS
- * notification service ({@link KavenegarSmsSender}, backed by the Kavenegar
- * API) and records the delivery as a notification. This keeps OTP traffic on
- * the same audited pipeline as other user notifications while preserving the
- * {@link SmsSender} port contract used by {@code OtpService}.
+ * Production {@link SmsSender} that routes OTP messages through the Kavenegar
+ * provider ({@link KavenegarSmsSender}) and logs the delivery outcome. Kept as
+ * the {@code @Primary} bean so {@code OtpService} has a single injection point
+ * for production-specific behaviour (retries, audit) while
+ * {@link LoggingSmsSender} stays active in dev.
  *
- * <p>Registered as {@code @Primary} under non-dev profiles so OtpService picks
- * the notification-backed path; {@link LoggingSmsSender} stays active in dev.
- * OTP bodies are treated as secret material: they are never logged here.
+ * <p>OTP bodies are treated as secret material: they are never logged here.
  */
 @Component
 @Primary
@@ -33,12 +34,14 @@ public class SmsNotificationSender implements SmsSender {
     }
 
     @Override
-    public void send(String to, String message) {
-        // Delegate to the Kavenegar-backed SMS notification sender; it performs
-        // the actual HTTP call and throws if the provider rejects the message.
-        kavenegarSmsSender.send(to, message);
+    public List<SmsDeliveryReceipt> send(String to, String message) {
+        // Delegate to the Kavenegar-backed sender; it performs the actual HTTP
+        // call and throws if the provider rejects the message.
+        List<SmsDeliveryReceipt> receipts = kavenegarSmsSender.send(to, message);
 
-        log.info("OTP sent via SMS notification service for {}", mask(to));
+        log.debug("OTP sent via SMS notification service for {} (providerMessageId={})",
+                mask(to), receipts.isEmpty() ? "n/a" : receipts.get(0).messageId());
+        return receipts;
     }
 
     private String mask(String mobile) {

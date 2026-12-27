@@ -47,16 +47,16 @@ public class BlogController {
     private final BlogPostService blogPostService;
     private final BlogCommentService blogCommentService;
 
-    @Operation(summary = "List blog posts by status")
+    @Operation(summary = "List blog posts",
+            description = "Lists posts newest first. Only PUBLISHED posts are returned to anonymous callers "
+                    + "and regular users; the status filter is honoured for ROLE_ADMIN only.")
     @GetMapping("/posts")
     public ResponseEntity<Page<BlogPostDto>> listPosts(
             @Parameter(description = "status parameter") @RequestParam(required = false) BlogPostStatus status,
             @Parameter(description = "page parameter") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "param parameter") @RequestParam(defaultValue = "10") int size) {
-        if (status == null) {
-            return ResponseEntity.ok(blogPostService.list(page, size));
-        }
-        return ResponseEntity.ok(blogPostService.list(status, page, size));
+            @Parameter(description = "param parameter") @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogPostService.list(status, page, size, principal));
     }
 
     @Operation(summary = "Get a blog post by ID")
@@ -147,20 +147,6 @@ public class BlogController {
             @Valid @RequestBody CreateBlogCommentDto dto,
             @AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.status(HttpStatus.CREATED).body(blogCommentService.create(dto, principal));
-    }
-
-    @Operation(summary = "Like a blog comment")
-
-    @PostMapping("/comments/{id}/like")
-    public ResponseEntity<BlogCommentDto> likeComment(@Parameter(description = "resource identifier") @PathVariable String id) {
-        return ResponseEntity.ok(blogCommentService.like(id));
-    }
-
-    @Operation(summary = "Remove a like from a blog comment")
-
-    @DeleteMapping("/comments/{id}/like")
-    public ResponseEntity<BlogCommentDto> unlikeComment(@Parameter(description = "resource identifier") @PathVariable String id) {
-        return ResponseEntity.ok(blogCommentService.unlike(id));
     }
 
     @Operation(summary = "Moderate a blog comment")

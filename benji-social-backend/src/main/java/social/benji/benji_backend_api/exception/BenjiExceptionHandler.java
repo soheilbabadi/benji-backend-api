@@ -18,6 +18,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
 import java.time.Instant;
@@ -78,6 +79,18 @@ public class BenjiExceptionHandler {
                 .collect(Collectors.joining(", "));
         String localizedMessage = getMessage("exception.constraint_violation", message);
         return build(HttpStatus.valueOf(422), localizedMessage, request);
+    }
+
+    /**
+     * Malformed query strings (non-numeric page, unknown enum value, wrong
+     * parameter type) are client errors, not server failures.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        String message = "'" + ex.getValue() + "' is not a valid value for parameter '" + ex.getName() + "'";
+        log.warn("Bad request parameter at {} — {}", request.getRequestURI(), message);
+        return build(HttpStatus.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(TransactionException.class)

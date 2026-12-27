@@ -36,7 +36,7 @@ public class LostPaymentDeadlineScheduler {
         this.lifecycle = lifecycle;
     }
 
-    @Scheduled(fixedDelayString = "${benji.lostfound.payment-deadline-scan-ms:300000}")
+    //@Scheduled(fixedDelayString = "${benji.lostfound.payment-deadline-scan-ms:300000}")
     @Transactional
     public void processPaymentDeadlines() {
         Instant now = Instant.now();

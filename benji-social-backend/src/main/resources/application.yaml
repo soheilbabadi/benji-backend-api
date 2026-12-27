@@ -97,11 +97,12 @@ benji:
 
   sms:
     kavenegar:
-      base-url: ${KAVENEGAR_BASE_URL:https://api.kavenegar.com/v1}
-      api-token: ${KAVENEGAR_API_TOKEN:}
-      sender: ${KAVENEGAR_SENDER:}
-      connect-timeout: 5s
-      read-timeout: 10s
+      # The official SDK hardcodes the endpoint and its HTTP timeouts, so only
+      # the credentials are configurable here.
+      api-token: ${KAVENEGAR_API_TOKEN:6C474962395150716A4669484D574934457179615A574A6B4D62536A304A55312B2F4D4C4933624542514D3D}
+      # Sender line exactly as registered in the Kavenegar panel; leading zeros
+      # are significant and the value is sent verbatim.
+      sender: ${KAVENEGAR_SENDER:10004346}
 
 app:
   migration:

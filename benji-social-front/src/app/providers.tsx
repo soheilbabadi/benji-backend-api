@@ -8,6 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import rtlPlugin from "@mui/stylis-plugin-rtl";
 import { prefixer } from "stylis";
 import { createQueryClient } from "@/lib/query-client";
+import { ToastProvider } from "@/lib/toast-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import theme from "@/theme/theme";
 
@@ -24,7 +25,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <QueryClientProvider client={queryClient}>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </AuthProvider>
         </QueryClientProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>

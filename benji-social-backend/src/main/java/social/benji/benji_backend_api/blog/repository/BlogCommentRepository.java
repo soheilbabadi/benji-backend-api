@@ -15,6 +15,7 @@ public interface BlogCommentRepository extends MongoRepository<BlogCommentModel,
     List<BlogCommentModel> findByBlogPostIdAndStatus(String blogPostId, CommentStatus status);
 
     List<BlogCommentModel> findByBlogPostId(String blogPostId);
+    List<BlogCommentModel> findByParentId(String parentId);
 
     List<BlogCommentModel> findByRootCommentId(String rootCommentId);
     List<BlogCommentModel> findByRootCommentIdAndStatus(String rootCommentId, CommentStatus status);

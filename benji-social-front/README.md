@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Benji Social Frontend
 
-## Getting Started
+Next.js 16 + TypeScript + Material UI frontend for the Benji pet social network.
+Consumes the REST API documented at `http://localhost:8080/swagger-ui/index.html`.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, `cacheComponents`), **React 19**, **TypeScript** (strict)
+- **Material UI 9** + Emotion, **RTL** + Persian (Vazirmatn)
+- **TanStack Query** for server state, **axios** for HTTP
+- **React Hook Form** + **Zod** for forms/validation
+
+> The pasted build spec called for React+Vite+Tailwind. This app already had a
+> complete Next.js+MUI+RTL infrastructure (auth provider, axios interceptor,
+> layouts, theme), so the blog feature was built on that stack instead, reusing
+> the existing `src/lib/axios.ts` token handling and the `(dashboard)` auth-guarded
+> layout for the admin section.
+
+## Running
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local` and set the backend base URL (default
+`http://localhost:8080`):
 
-## Learn More
+```bash
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+```
 
-To learn more about Next.js, take a look at the following resources:
+The backend must be running at that address. Swagger UI is at
+`http://localhost:8080/swagger-ui/index.html`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Endpoints used
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See [API_MAP.md](./API_MAP.md) for the full map. Summary:
 
-## Deploy on Vercel
+| Area | Endpoints |
+|---|---|
+| Posts | `GET /api/blog/posts` · `GET /api/blog/posts/{id}` · `POST /api/blog/posts` · `PUT /api/blog/posts/{id}` · `DELETE /api/blog/posts/{id}` |
+| Comments | `GET /api/blog/comments/post/{postId}` · `GET /api/blog/comments/post/{postId}/all` · `GET /api/blog/comments/thread/{root}` · `POST /api/blog/comments` · `PATCH /api/blog/comments/{id}/moderate` · `DELETE /api/blog/comments/{id}` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+GET endpoints are public. All writes require a **Bearer** token (attached
+automatically by the axios interceptor from `localStorage`). Moderation and
+delete additionally require ownership or `ROLE_ADMIN`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Routes
+
+### Public (anonymous) — no login required
+
+| Route | Description |
+|---|---|
+| `/` | Home |
+| `/blog` | Published post cards with pagination |
+| `/blog/posts/[id]` | Post detail + comment thread. Commenting requires login (a clear prompt is shown to anonymous users). |
+
+### Admin — requires login
+
+The admin section lives under `/dashboard/*`, which is protected by an auth
+guard (redirects to `/login` when anonymous).
+
+| Route | Description |
+|---|---|
+| `/dashboard/blog` | Posts table: title, author, status, date, comment count; filter by status, search, create/edit/delete |
+| `/dashboard/blog/posts/new` | Create post form |
+| `/dashboard/blog/posts/[id]/edit` | Edit post form |
+| `/dashboard/blog/comments` | Comments for a selected post: approve, mark spam, delete |
+| `/dashboard/blog/moderation` | Moderation queue of pending comments: approve / spam / delete |
+
+### Login / token
+
+Auth is the OTP flow at `/login` (mobile → code → tokens). The access token is
+stored in `localStorage` by `src/lib/token-storage.ts` and attached to requests
+as `Authorization: Bearer <token>`. There is no "paste token" page; use the
+normal `/login` OTP flow. To exercise admin write actions you need an account
+whose posts you own, or a `ROLE_ADMIN` account (only admins can moderate/delete
+other users' content).
+
+## Not implemented (not in Swagger)
+
+- **Reactions** (like/dislike): no reaction endpoints exist in the backend blog
+  API, so reactions are omitted.
+- **Anonymous comments**: `CreateBlogCommentDto` has no name/email fields; the
+  author is always the authenticated JWT principal. Anonymous users see a
+  "log in to comment" prompt instead.
+
+## Notes
+
+- **CORS / proxy**: the axios client calls the backend directly at
+  `NEXT_PUBLIC_API_BASE_URL`. If the backend's CORS config blocks the browser,
+  run the frontend dev server with a proxy instead (e.g. set the base URL to a
+  Next.js rewrite). No mock data is used in production code.
+- No tests are included by project convention; verification is manual.

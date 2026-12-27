@@ -43,8 +43,10 @@ public class BlogCommentModel {
     /** The comment text itself. */
     private String content;
     /** Immediate parent comment id; null for top-level comments. */
+    @Indexed
     private String parentId;
     /** Top-level ancestor of a thread, so whole threads load in one query. */
+    @Indexed
     private String rootCommentId;
     /** True when this comment starts a thread (denormalized for fast queries). */
     private Boolean topLevel;
@@ -52,8 +54,6 @@ public class BlogCommentModel {
     private Integer depth;
     /** Number of direct replies, cached to avoid counting on read. */
     private Integer repliesCount = 0;
-    /** Number of likes for the comment, updated on each like/unlike action. */
-    private Integer likesCount = 0;
     /** Moderation state; only APPROVED comments show publicly. */
     @Indexed
     private CommentStatus status;

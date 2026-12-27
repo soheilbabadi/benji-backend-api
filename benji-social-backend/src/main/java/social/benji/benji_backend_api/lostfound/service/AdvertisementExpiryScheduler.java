@@ -27,7 +27,7 @@ class AdvertisementExpiryScheduler {
         this.lifecycle = lifecycle;
     }
 
-    @Scheduled(fixedDelayString = "${benji.lostfound.expiry-scan-ms:3600000}")
+    //@Scheduled(fixedDelayString = "${benji.lostfound.expiry-scan-ms:3600000}")
     @Transactional
     public void expireDueAdvertisements() {
         Instant now = Instant.now();

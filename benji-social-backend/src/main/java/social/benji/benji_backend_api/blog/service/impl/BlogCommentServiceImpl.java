@@ -27,6 +27,7 @@ import java.util.List;
 public class BlogCommentServiceImpl implements BlogCommentService {
 
     private static final int MAX_DEPTH = 10;
+    private static final int MAX_PAGE_SIZE = 100;
     private static final String ROLE_ADMIN = "ROLE_ADMIN";
 
     private final BlogCommentRepository blogCommentRepository;
@@ -35,7 +36,8 @@ public class BlogCommentServiceImpl implements BlogCommentService {
     @Override
     public Page<BlogCommentDto> listByPost(String blogPostId, int page, int size) {
         requirePublishedPost(blogPostId);
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable pageable = PageRequest.of(
+                requireValidPage(page), requireValidPageSize(size), Sort.by(Sort.Direction.DESC, "createdAt"));
         return blogCommentRepository.findByBlogPostIdAndStatus(blogPostId, CommentStatus.APPROVED, pageable)
                 .map(BlogCommentMapper::toDto);
     }
@@ -115,7 +117,6 @@ public class BlogCommentServiceImpl implements BlogCommentService {
                 .topLevel(parent == null)
                 .depth(parent == null ? 0 : parent.getDepth() + 1)
                 .repliesCount(0)
-                .likesCount(0)
                 .status(CommentStatus.PENDING)
                 .edited(false)
                 .clientRequestId(dto.getClientRequestId())
@@ -138,16 +139,6 @@ public class BlogCommentServiceImpl implements BlogCommentService {
         blogPostRepository.save(post);
 
         return BlogCommentMapper.toDto(saved);
-    }
-
-    @Override
-    public BlogCommentDto like(String id) {
-        return updateLikes(id, 1);
-    }
-
-    @Override
-    public BlogCommentDto unlike(String id) {
-        return updateLikes(id, -1);
     }
 
     @Override
@@ -177,6 +168,7 @@ public class BlogCommentServiceImpl implements BlogCommentService {
             }
         }
 
+        // Decrement the original parent's reply counter before relinking children.
         if (comment.getParentId() != null) {
             blogCommentRepository.findById(comment.getParentId()).ifPresent(parent -> {
                 int count = parent.getRepliesCount() == null ? 0 : parent.getRepliesCount();
@@ -185,16 +177,59 @@ public class BlogCommentServiceImpl implements BlogCommentService {
             });
         }
 
+        // Keeps other authors' replies reachable: they are relinked onto the deleted
+        // comment's parent instead of pointing at a document that no longer exists
+        // (which made thread lookups 404 while the replies still sat in the DB).
+        reparentChildren(comment);
+
         blogCommentRepository.deleteById(id);
         refreshPostCommentCount(comment.getBlogPostId());
     }
 
-    private BlogCommentDto updateLikes(String id, int delta) {
-        BlogCommentModel comment = getExisting(id);
-        int currentLikes = comment.getLikesCount() == null ? 0 : comment.getLikesCount();
-        comment.setLikesCount(Math.max(0, currentLikes + delta));
-        comment.setUpdatedAt(Instant.now());
-        return BlogCommentMapper.toDto(blogCommentRepository.save(comment));
+    private void reparentChildren(BlogCommentModel deleted) {
+        List<BlogCommentModel> children = blogCommentRepository.findByParentId(deleted.getId());
+        if (children.isEmpty()) {
+            return;
+        }
+        String newParentId = deleted.getParentId();
+        for (BlogCommentModel child : children) {
+            child.setParentId(newParentId);
+            if (newParentId == null) {
+                // Child of a top-level root becomes a new thread root.
+                child.setRootCommentId(child.getId());
+                child.setTopLevel(true);
+                child.setDepth(0);
+            } else {
+                // Child keeps its original thread; only the direct parent changed.
+                child.setTopLevel(false);
+                child.setDepth(Math.max(0, (deleted.getDepth() == null ? 0 : deleted.getDepth())));
+            }
+        }
+        blogCommentRepository.saveAll(children);
+        // Relinked children are now direct replies of the surviving parent (when
+        // there is none, they became roots and no counter needs updating).
+        if (newParentId != null) {
+            blogCommentRepository.findById(newParentId).ifPresent(parent -> {
+                int count = parent.getRepliesCount() == null ? 0 : parent.getRepliesCount();
+                parent.setRepliesCount(count + children.size());
+                blogCommentRepository.save(parent);
+            });
+        }
+    }
+
+    private int requireValidPage(int page) {
+        if (page < 0) {
+            throw new BenjiCustomException.ValidationException("page must be zero or greater");
+        }
+        return page;
+    }
+
+    private int requireValidPageSize(int size) {
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            throw new BenjiCustomException.ValidationException(
+                    "size must be between 1 and " + MAX_PAGE_SIZE);
+        }
+        return size;
     }
 
     private void refreshPostCommentCount(String blogPostId) {

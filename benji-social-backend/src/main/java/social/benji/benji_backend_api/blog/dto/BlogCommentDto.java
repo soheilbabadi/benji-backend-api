@@ -29,7 +29,6 @@ public class BlogCommentDto {
     private Boolean topLevel;
     private Integer depth;
     private Integer repliesCount;
-    private Integer likesCount;
     private CommentStatus status;
     private Boolean edited;
     private Instant createdAt;

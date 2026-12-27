@@ -20,7 +20,7 @@ public class PaymentOutboxProcessor {
     @org.springframework.beans.factory.annotation.Value("${app.payment.outbox.max-retries:10}")
     private int maxRetries;
 
-    @Scheduled(fixedDelayString = "${app.payment.outbox.fixed-delay-ms:5000}")
+    //@Scheduled(fixedDelayString = "${app.payment.outbox.fixed-delay-ms:5000}")
     public void processPendingEvents() {
         for (PaymentEventOutboxEntity event
                 : outboxRepository.findAllByProcessedFalseOrderByOccurredAtAsc(PageRequest.of(0, BATCH_SIZE))) {

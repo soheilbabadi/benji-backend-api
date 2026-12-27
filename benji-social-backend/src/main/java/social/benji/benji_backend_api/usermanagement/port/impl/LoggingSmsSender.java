@@ -5,7 +5,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import social.benji.benji_backend_api.usermanagement.port.SmsDeliveryReceipt;
 import social.benji.benji_backend_api.usermanagement.port.SmsSender;
+
+import java.util.List;
 
 /**
  * Development-only sender. Logs the destination but NEVER the OTP body, even in
@@ -19,8 +22,9 @@ public class LoggingSmsSender implements SmsSender {
     private static final Logger log = LoggerFactory.getLogger(LoggingSmsSender.class);
 
     @Override
-    public void send(String to, String message) {
+    public List<SmsDeliveryReceipt> send(String to, String message) {
         log.info("SMS requested to {} (body suppressed)", mask(to));
+        return List.of();
     }
 
     private String mask(String mobile) {

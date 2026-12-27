@@ -31,7 +31,6 @@ public final class BlogCommentMapper {
                 .topLevel(model.getTopLevel())
                 .depth(model.getDepth())
                 .repliesCount(model.getRepliesCount() != null ? model.getRepliesCount() : 0)
-                .likesCount(model.getLikesCount() != null ? model.getLikesCount() : 0)
                 .status(model.getStatus())
                 .edited(model.getEdited())
                 .createdAt(model.getCreatedAt())

@@ -9,6 +9,7 @@ import java.time.Instant;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,13 +17,14 @@ import social.benji.benji_backend_api.usermanagement.config.OtpProperties;
 import social.benji.benji_backend_api.usermanagement.domain.OtpChallenge;
 import social.benji.benji_backend_api.usermanagement.domain.OtpChallengeStatus;
 import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
-import social.benji.benji_backend_api.usermanagement.port.SmsSender;
+import social.benji.benji_backend_api.usermanagement.event.OtpRequestedEvent;
 import social.benji.benji_backend_api.usermanagement.repository.OtpChallengeRepository;
 
 /**
  * Owns the OTP challenge lifecycle: request, resend throttling, verification,
- * attempt accounting and replay prevention. Knows nothing about SMS providers
- * beyond the {@link SmsSender} port and never touches the User entity.
+ * attempt accounting and replay prevention. Delivery is asynchronous via
+ * {@link OtpRequestedEvent}, so this class never touches a provider or the
+ * User entity.
  */
 @Service
 public class OtpService {
@@ -31,18 +33,18 @@ public class OtpService {
     private static final int OTP_BOUND = 1_000_000;
 
     private final OtpChallengeRepository challengeRepository;
-    private final SmsSender smsSender;
+    private final ApplicationEventPublisher eventPublisher;
     private final OtpProperties properties;
     private final SecureRandom random;
     private final Clock clock;
 
     public OtpService(OtpChallengeRepository challengeRepository,
-                      SmsSender smsSender,
+                      ApplicationEventPublisher eventPublisher,
                       OtpProperties properties,
                       SecureRandom secureRandom,
                       Clock clock) {
         this.challengeRepository = challengeRepository;
-        this.smsSender = smsSender;
+        this.eventPublisher = eventPublisher;
         this.properties = properties;
         this.random = secureRandom;
         this.clock = clock;
@@ -83,7 +85,8 @@ public class OtpService {
         challengeRepository.save(challenge);
 
         log.info("OTP requested for mobile={}", mask(normalizedMobile));
-        smsSender.send(normalizedMobile, "Benji verification code: " + code);
+        // Delivery happens after this transaction commits; see OtpSmsNotifier.
+        eventPublisher.publishEvent(new OtpRequestedEvent(normalizedMobile, code));
     }
 
     /**

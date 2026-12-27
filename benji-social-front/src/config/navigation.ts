@@ -17,6 +17,8 @@ export const ROUTES = {
   notifications: "/dashboard/notifications",
   profile: "/dashboard/profile",
   myAds: "/dashboard/lost-found/my-ads",
+  blogAdmin: "/dashboard/blog",
+  blogAdminNew: "/dashboard/blog/posts/new",
 } as const;
 
 export const PUBLIC_NAV_ITEMS: readonly NavItem[] = [
@@ -28,6 +30,10 @@ export const PUBLIC_NAV_ITEMS: readonly NavItem[] = [
 export const AUTHENTICATED_NAV_ITEMS: readonly NavItem[] = [
   { href: ROUTES.pets, label: "حیوانات من", requiresAuth: true },
   { href: ROUTES.consultations, label: "مشاوره‌ها", requiresAuth: true },
+];
+
+export const BLOG_ADMIN_NAV_ITEMS: readonly NavItem[] = [
+  { href: ROUTES.blogAdmin, label: "مدیریت وبلاگ", requiresAuth: true },
 ];
 
 export const USER_MENU_ITEMS: readonly NavItem[] = [

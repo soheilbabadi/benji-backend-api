@@ -1,0 +1,16 @@
+export const BLOG_ENDPOINTS = {
+  listPosts: "/api/blog/posts",
+  getPostById: (id: string) => `/api/blog/posts/${id}`,
+  getPostBySlug: (slug: string) => `/api/blog/posts/slug/${slug}`,
+  listPostsByAuthor: (authorId: string) => `/api/blog/posts/author/${authorId}`,
+  createPost: "/api/blog/posts",
+  updatePost: (id: string) => `/api/blog/posts/${id}`,
+  deletePost: (id: string) => `/api/blog/posts/${id}`,
+  listCommentsByPost: (blogPostId: string) => `/api/blog/comments/post/${blogPostId}`,
+  listAllCommentsByPost: (blogPostId: string) => `/api/blog/comments/post/${blogPostId}/all`,
+  getCommentThread: (rootCommentId: string) => `/api/blog/comments/thread/${rootCommentId}`,
+  getCommentById: (id: string) => `/api/blog/comments/${id}`,
+  createComment: "/api/blog/comments",
+  moderateComment: (id: string) => `/api/blog/comments/${id}/moderate`,
+  deleteComment: (id: string) => `/api/blog/comments/${id}`,
+} as const;

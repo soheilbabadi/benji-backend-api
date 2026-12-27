@@ -36,7 +36,7 @@ public class AdvertisementDeletionCleanupScheduler {
         this.storageProperties = storageProperties;
     }
 
-    @Scheduled(fixedDelayString = "${benji.lostfound.deletion-cleanup-ms:300000}")
+    //@Scheduled(fixedDelayString = "${benji.lostfound.deletion-cleanup-ms:300000}")
     @Transactional
     public void processPendingDeletionCleanup() {
         List<AdvertisementDeletionCleanupEntity> jobs = new ArrayList<>(
