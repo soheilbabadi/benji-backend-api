@@ -14,6 +14,9 @@ public interface BlogCommentRepository extends MongoRepository<BlogCommentModel,
     Page<BlogCommentModel> findByBlogPostIdAndStatus(String blogPostId, CommentStatus status, Pageable pageable);
     List<BlogCommentModel> findByBlogPostIdAndStatus(String blogPostId, CommentStatus status);
 
+    /** Every status, for the administrator moderation view. */
+    Page<BlogCommentModel> findByBlogPostId(String blogPostId, Pageable pageable);
+
     List<BlogCommentModel> findByBlogPostId(String blogPostId);
     List<BlogCommentModel> findByParentId(String parentId);
 

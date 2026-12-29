@@ -18,6 +18,7 @@ export const blogPostQueryKeys = {
   all: ["blog", "posts"] as const,
   list: (params: ListPostsParams) => [...blogPostQueryKeys.all, "list", params] as const,
   detail: (id: string) => [...blogPostQueryKeys.all, "detail", id] as const,
+  byAuthor: (authorId: string) => [...blogPostQueryKeys.all, "author", authorId] as const,
 };
 
 export function useBlogPosts(params: ListPostsParams) {
@@ -33,6 +34,14 @@ export function useBlogPost(id: string) {
     queryKey: blogPostQueryKeys.detail(id),
     queryFn: () => blogService.getPostById(id),
     enabled: !!id,
+  });
+}
+
+export function useBlogPostsByAuthor(authorId: string) {
+  return useQuery({
+    queryKey: blogPostQueryKeys.byAuthor(authorId),
+    queryFn: () => blogService.listPostsByAuthor(authorId),
+    enabled: !!authorId,
   });
 }
 

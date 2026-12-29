@@ -6,16 +6,19 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import social.benji.benji_backend_api.blog.domain.BlogCommentModel;
 import social.benji.benji_backend_api.blog.domain.BlogPostModel;
 import social.benji.benji_backend_api.blog.dto.BlogCommentDto;
-import social.benji.benji_backend_api.blog.dto.BlogCommentMapper;
 import social.benji.benji_backend_api.blog.dto.CreateBlogCommentDto;
 import social.benji.benji_backend_api.blog.enums.BlogPostStatus;
 import social.benji.benji_backend_api.blog.enums.CommentStatus;
+import social.benji.benji_backend_api.blog.mapper.BlogCommentMapper;
 import social.benji.benji_backend_api.blog.repository.BlogCommentRepository;
 import social.benji.benji_backend_api.blog.repository.BlogPostRepository;
+import social.benji.benji_backend_api.blog.security.BlogAuthorizationService;
 import social.benji.benji_backend_api.blog.service.BlogCommentService;
+import social.benji.benji_backend_api.blog.service.CommentSubmissionRateLimiter;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 
@@ -28,46 +31,68 @@ public class BlogCommentServiceImpl implements BlogCommentService {
 
     private static final int MAX_DEPTH = 10;
     private static final int MAX_PAGE_SIZE = 100;
-    private static final String ROLE_ADMIN = "ROLE_ADMIN";
 
     private final BlogCommentRepository blogCommentRepository;
     private final BlogPostRepository blogPostRepository;
+    private final BlogCommentMapper blogCommentMapper;
+    private final BlogAuthorizationService blogAuthorization;
+    private final CommentSubmissionRateLimiter commentRateLimiter;
 
     @Override
-    public Page<BlogCommentDto> listByPost(String blogPostId, int page, int size) {
+    public Page<BlogCommentDto> listByPost(String blogPostId, int page, int size,
+                                           CommentStatus status, UserPrincipal viewer) {
         requirePublishedPost(blogPostId);
         Pageable pageable = PageRequest.of(
                 requireValidPage(page), requireValidPageSize(size), Sort.by(Sort.Direction.DESC, "createdAt"));
+        // Administrators see every status (optionally narrowed by `status`);
+        // everyone else only ever sees approved comments.
+        if (blogAuthorization.isAdmin(viewer)) {
+            return status == null
+                    ? blogCommentRepository.findByBlogPostId(blogPostId, pageable).map(blogCommentMapper::toDto)
+                    : blogCommentRepository.findByBlogPostIdAndStatus(blogPostId, status, pageable)
+                            .map(blogCommentMapper::toDto);
+        }
         return blogCommentRepository.findByBlogPostIdAndStatus(blogPostId, CommentStatus.APPROVED, pageable)
-                .map(BlogCommentMapper::toDto);
+                .map(blogCommentMapper::toDto);
     }
 
     @Override
-    public List<BlogCommentDto> findAllByPost(String blogPostId) {
+    public List<BlogCommentDto> findAllByPost(String blogPostId, CommentStatus status, UserPrincipal viewer) {
         requirePublishedPost(blogPostId);
-        return BlogCommentMapper.toDtoList(
+        if (blogAuthorization.isAdmin(viewer)) {
+            return status == null
+                    ? blogCommentMapper.toDtoList(blogCommentRepository.findByBlogPostId(blogPostId))
+                    : blogCommentMapper.toDtoList(
+                            blogCommentRepository.findByBlogPostIdAndStatus(blogPostId, status));
+        }
+        return blogCommentMapper.toDtoList(
                 blogCommentRepository.findByBlogPostIdAndStatus(blogPostId, CommentStatus.APPROVED));
     }
 
     @Override
-    public List<BlogCommentDto> findThread(String rootCommentId) {
-        BlogCommentModel root = blogCommentRepository.findByIdAndStatus(rootCommentId, CommentStatus.APPROVED)
-                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException(
-                        "Comment not found with id: " + rootCommentId));
+    public List<BlogCommentDto> findThread(String rootCommentId, UserPrincipal viewer) {
+        BlogCommentModel root = requireVisibleRoot(rootCommentId, viewer);
         requirePublishedPost(root.getBlogPostId());
-        return BlogCommentMapper.toDtoList(
+        if (blogAuthorization.isAdmin(viewer)) {
+            return blogCommentMapper.toDtoList(blogCommentRepository.findByRootCommentId(rootCommentId));
+        }
+        return blogCommentMapper.toDtoList(
                 blogCommentRepository.findByRootCommentIdAndStatus(rootCommentId, CommentStatus.APPROVED));
     }
 
     @Override
-    public BlogCommentDto findById(String id) {
-        BlogCommentModel comment = blogCommentRepository.findByIdAndStatus(id, CommentStatus.APPROVED)
-                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Comment not found with id: " + id));
+    public BlogCommentDto findById(String id, UserPrincipal viewer) {
+        BlogCommentModel comment = blogAuthorization.isAdmin(viewer)
+                ? blogCommentRepository.findById(id)
+                        .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Comment not found with id: " + id))
+                : blogCommentRepository.findByIdAndStatus(id, CommentStatus.APPROVED)
+                        .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Comment not found with id: " + id));
         requirePublishedPost(comment.getBlogPostId());
-        return BlogCommentMapper.toDto(comment);
+        return blogCommentMapper.toDto(comment);
     }
 
     @Override
+    @Transactional
     public BlogCommentDto create(CreateBlogCommentDto dto, UserPrincipal author) {
         if (dto == null || dto.getContent() == null || dto.getContent().isBlank()) {
             throw new BenjiCustomException.ValidationException("Comment content must not be blank");
@@ -75,16 +100,21 @@ public class BlogCommentServiceImpl implements BlogCommentService {
         if (dto.getBlogPostId() == null || dto.getBlogPostId().isBlank()) {
             throw new BenjiCustomException.ValidationException("blogPostId is required");
         }
-        String authorId = author != null && author.id() != null ? author.id().toString() : null;
-        if (authorId == null) {
-            throw new BenjiCustomException.ResourceUnauthorizedException("Sign in to comment on a blog post");
+
+        // Anonymous submissions carry no principal; their identity is the display
+        // name from the payload and their authorId stays null.
+        boolean anonymous = author == null || author.id() == null;
+        String authorId = anonymous ? null : author.id().toString();
+        if (anonymous) {
+            commentRateLimiter.acquire();
+            requireAnonymousAuthorName(dto.getAuthorName());
         }
 
         // Idempotency: return the already-created comment for a repeated client request id.
         if (dto.getClientRequestId() != null && !dto.getClientRequestId().isBlank()) {
             var existing = blogCommentRepository.findByClientRequestId(dto.getClientRequestId());
             if (existing.isPresent()) {
-                return BlogCommentMapper.toDto(existing.get());
+                return blogCommentMapper.toDto(existing.get());
             }
         }
 
@@ -102,15 +132,19 @@ public class BlogCommentServiceImpl implements BlogCommentService {
             }
         }
 
-        // Identity always comes from the verified principal, never from the payload.
-        String displayName = (author.maskedMobile() != null && !author.maskedMobile().isBlank())
-                ? author.maskedMobile()
-                : "user-" + authorId;
+        // Authenticated authors are identified by the verified principal; anonymous
+        // ones by the display name they submitted.
+        String displayName = anonymous
+                ? dto.getAuthorName().trim()
+                : (author.maskedMobile() != null && !author.maskedMobile().isBlank()
+                        ? author.maskedMobile()
+                        : "user-" + authorId);
 
         BlogCommentModel model = BlogCommentModel.builder()
                 .blogPostId(post.getId())
                 .authorId(authorId)
                 .authorName(displayName)
+                .authorEmail(anonymous ? trimToNull(dto.getAuthorEmail()) : null)
                 .content(dto.getContent())
                 .parentId(parent != null ? parent.getId() : null)
                 .rootCommentId(parent == null ? null : (Boolean.TRUE.equals(parent.getTopLevel()) ? parent.getId() : parent.getRootCommentId()))
@@ -138,14 +172,13 @@ public class BlogCommentServiceImpl implements BlogCommentService {
         post.setCommentsCount((int) blogCommentRepository.countByBlogPostIdAndStatus(post.getId(), CommentStatus.APPROVED));
         blogPostRepository.save(post);
 
-        return BlogCommentMapper.toDto(saved);
+        return blogCommentMapper.toDto(saved);
     }
 
     @Override
+    @Transactional
     public void moderate(String id, CommentStatus status, UserPrincipal moderator, String note) {
-        if (!isAdmin(moderator)) {
-            throw new BenjiCustomException.ResourceForbiddenException("Only an admin can moderate comments");
-        }
+        blogAuthorization.requireAdmin(moderator);
         BlogCommentModel comment = getExisting(id);
         comment.setStatus(status);
         comment.setModeratedBy(moderator != null && moderator.id() != null ? moderator.id().toString() : null);
@@ -157,16 +190,11 @@ public class BlogCommentServiceImpl implements BlogCommentService {
     }
 
     @Override
+    @Transactional
     public void deleteById(String id, UserPrincipal requester) {
+        // Only the blog administrator deletes comments, regardless of authorId.
+        blogAuthorization.requireAdmin(requester);
         BlogCommentModel comment = getExisting(id);
-
-        if (!isAdmin(requester)) {
-            String callerId = requester != null && requester.id() != null ? requester.id().toString() : null;
-            if (callerId == null || !callerId.equals(comment.getAuthorId())) {
-                throw new BenjiCustomException.ResourceForbiddenException(
-                        "Only the author or an admin can delete this comment");
-            }
-        }
 
         // Decrement the original parent's reply counter before relinking children.
         if (comment.getParentId() != null) {
@@ -244,14 +272,33 @@ public class BlogCommentServiceImpl implements BlogCommentService {
                 .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException("Comment not found with id: " + id));
     }
 
+    /** A thread root is visible to admins in any status, to others only when approved. */
+    private BlogCommentModel requireVisibleRoot(String rootCommentId, UserPrincipal viewer) {
+        if (blogAuthorization.isAdmin(viewer)) {
+            return getExisting(rootCommentId);
+        }
+        return blogCommentRepository.findByIdAndStatus(rootCommentId, CommentStatus.APPROVED)
+                .orElseThrow(() -> new BenjiCustomException.ResourceNotFoundException(
+                        "Comment not found with id: " + rootCommentId));
+    }
+
+    private void requireAnonymousAuthorName(String authorName) {
+        if (authorName == null || authorName.isBlank()) {
+            throw new BenjiCustomException.ValidationException("authorName is required for anonymous comments");
+        }
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     private void requirePublishedPost(String blogPostId) {
         if (!blogPostRepository.existsByIdAndBlogPostStatus(blogPostId, BlogPostStatus.PUBLISHED)) {
             throw new BenjiCustomException.ResourceNotFoundException("Blog post not found with id: " + blogPostId);
         }
-    }
-
-    private boolean isAdmin(UserPrincipal principal) {
-        return principal != null && principal.authorities() != null
-                && principal.authorities().stream().anyMatch(a -> ROLE_ADMIN.equals(a.getAuthority()));
     }
 }

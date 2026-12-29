@@ -59,7 +59,10 @@ export default function PostForm({
     },
   });
 
-  // Re-sync the form when editing an already-loaded post.
+  // Re-sync the form when a different post is loaded for editing. Keyed on the
+  // post id (not the object reference) so a background refetch of the same post
+  // does not clobber in-progress edits.
+  const initialId = initial?.id;
   useEffect(() => {
     if (initial) {
       reset({
@@ -70,7 +73,8 @@ export default function PostForm({
         blogPostStatus: initial.blogPostStatus ?? "DRAFT",
       });
     }
-  }, [initial, reset]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialId, reset]);
 
   if (isLoading) {
     return (

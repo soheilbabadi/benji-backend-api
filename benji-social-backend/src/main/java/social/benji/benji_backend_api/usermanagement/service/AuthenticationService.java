@@ -9,10 +9,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.domain.OtpChallenge;
 import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.domain.UserStatus;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.security.JwtTokenProvider;
 
 /**
@@ -93,12 +93,12 @@ public class AuthenticationService {
     private AuthTokens issueTokens(User user) {
         if (user.getStatus() == UserStatus.BLOCKED || user.getStatus() == UserStatus.SUSPENDED) {
             log.warn("Blocked/suspended sign-in attempt for userId={}", user.getId());
-            throw UserManagementErrors.userBlocked();
+            throw new BenjiCustomException.UserBlockedException();
         }
         if (!UserService.isActive(user)) {
             // Deleted-but-released identity: deletedAt rows are excluded from lookup,
             // so reaching this branch means a race — fail closed.
-            throw UserManagementErrors.authenticationFailed();
+            throw new BenjiCustomException.AuthenticationFailedException();
         }
 
         String accessToken = jwtTokenProvider.createAccessToken(
@@ -133,7 +133,7 @@ public class AuthenticationService {
     @Transactional
     public void logout(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
-            throw UserManagementErrors.invalidRefreshToken();
+            throw new BenjiCustomException.InvalidRefreshTokenException();
         }
         tokenService.revoke(refreshToken);
         log.info("Logout: refresh token revoked");

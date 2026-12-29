@@ -11,7 +11,6 @@ import { ROUTES } from "@/config/navigation";
 const TABS = [
   { label: "مقالات", href: ROUTES.blogAdmin },
   { label: "دیدگاه‌ها", href: `${ROUTES.blogAdmin}/comments` },
-  { label: "مدیریت محتوا", href: `${ROUTES.blogAdmin}/moderation` },
 ];
 
 export default function BlogAdminLayout({

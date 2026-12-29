@@ -59,25 +59,34 @@ public class BlogController {
         return ResponseEntity.ok(blogPostService.list(status, page, size, principal));
     }
 
-    @Operation(summary = "Get a blog post by ID")
+    @Operation(summary = "Get a blog post by ID",
+            description = "Administrators can read a post of any status; any other caller sees published posts only.")
 
     @GetMapping("/posts/{id}")
-    public ResponseEntity<BlogPostDto> getPostById(@Parameter(description = "resource identifier") @PathVariable String id) {
-        return ResponseEntity.ok(blogPostService.findById(id));
+    public ResponseEntity<BlogPostDto> getPostById(
+            @Parameter(description = "resource identifier") @PathVariable String id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogPostService.findById(id, principal));
     }
 
-    @Operation(summary = "Get a blog post by slug")
+    @Operation(summary = "Get a blog post by slug",
+            description = "Administrators can read a post of any status; any other caller sees published posts only.")
 
     @GetMapping("/posts/slug/{slug}")
-    public ResponseEntity<BlogPostDto> getPostBySlug(@Parameter(description = "resource identifier") @PathVariable String slug) {
-        return ResponseEntity.ok(blogPostService.findBySlug(slug));
+    public ResponseEntity<BlogPostDto> getPostBySlug(
+            @Parameter(description = "resource identifier") @PathVariable String slug,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogPostService.findBySlug(slug, principal));
     }
 
-    @Operation(summary = "List blog posts by author")
+    @Operation(summary = "List blog posts by author",
+            description = "Administrators see posts of every status by this author; any other caller sees published posts only.")
 
     @GetMapping("/posts/author/{authorId}")
-    public ResponseEntity<List<BlogPostDto>> getPostsByAuthor(@Parameter(description = "resource identifier") @PathVariable String authorId) {
-        return ResponseEntity.ok(blogPostService.findByAuthorId(authorId));
+    public ResponseEntity<List<BlogPostDto>> getPostsByAuthor(
+            @Parameter(description = "resource identifier") @PathVariable String authorId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogPostService.findByAuthorId(authorId, principal));
     }
 
     @Operation(summary = "Create a blog post")
@@ -109,35 +118,50 @@ public class BlogController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "List paginated comments for a blog post")
+    @Operation(summary = "List paginated comments for a blog post",
+            description = "Administrators receive comments of every status (optionally narrowed by `status`); "
+                    + "any other caller receives approved comments only.")
 
     @GetMapping("/comments/post/{blogPostId}")
     public ResponseEntity<Page<BlogCommentDto>> listCommentsByPost(
             @Parameter(description = "blog post identifier") @PathVariable String blogPostId,
             @Parameter(description = "page parameter") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "param parameter") @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(blogCommentService.listByPost(blogPostId, page, size));
+            @Parameter(description = "param parameter") @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "status filter, honored for administrators only")
+            @RequestParam(required = false) CommentStatus status,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogCommentService.listByPost(blogPostId, page, size, status, principal));
     }
 
-    @Operation(summary = "List all comments for a blog post")
+    @Operation(summary = "List all comments for a blog post",
+            description = "Administrators receive comments of every status (optionally narrowed by `status`); "
+                    + "any other caller receives approved comments only.")
 
     @GetMapping("/comments/post/{blogPostId}/all")
-    public ResponseEntity<List<BlogCommentDto>> getAllCommentsByPost(@Parameter(description = "resource identifier") @PathVariable String blogPostId) {
-        return ResponseEntity.ok(blogCommentService.findAllByPost(blogPostId));
+    public ResponseEntity<List<BlogCommentDto>> getAllCommentsByPost(
+            @Parameter(description = "resource identifier") @PathVariable String blogPostId,
+            @Parameter(description = "status filter, honored for administrators only")
+            @RequestParam(required = false) CommentStatus status,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogCommentService.findAllByPost(blogPostId, status, principal));
     }
 
     @Operation(summary = "Get a blog comment thread")
 
     @GetMapping("/comments/thread/{rootCommentId}")
-    public ResponseEntity<List<BlogCommentDto>> getCommentThread(@Parameter(description = "resource identifier") @PathVariable String rootCommentId) {
-        return ResponseEntity.ok(blogCommentService.findThread(rootCommentId));
+    public ResponseEntity<List<BlogCommentDto>> getCommentThread(
+            @Parameter(description = "resource identifier") @PathVariable String rootCommentId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogCommentService.findThread(rootCommentId, principal));
     }
 
     @Operation(summary = "Get a blog comment by ID")
 
     @GetMapping("/comments/{id}")
-    public ResponseEntity<BlogCommentDto> getCommentById(@Parameter(description = "resource identifier") @PathVariable String id) {
-        return ResponseEntity.ok(blogCommentService.findById(id));
+    public ResponseEntity<BlogCommentDto> getCommentById(
+            @Parameter(description = "resource identifier") @PathVariable String id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(blogCommentService.findById(id, principal));
     }
 
     @Operation(summary = "Create a blog comment")

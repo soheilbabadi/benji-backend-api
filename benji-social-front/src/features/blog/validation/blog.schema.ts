@@ -8,24 +8,49 @@ export const BLOG_POST_STATUSES: BlogPostStatus[] = [
   "ARCHIVED",
 ];
 
-export const COMMENT_MODERATION_STATUSES = ["APPROVED", "SPAM", "DELETED"] as const;
-
 export const postFormSchema = z.object({
-  title: z.string().trim().min(1, "عنوان مقاله را وارد کنید."),
+  title: z
+    .string()
+    .trim()
+    .min(1, "عنوان مقاله را وارد کنید.")
+    .max(300, "عنوان باید حداکثر ۳۰۰ نویسه باشد."),
   content: z.string().trim().min(1, "متن مقاله را وارد کنید."),
-  tags: z.array(z.string().trim().min(1)).optional(),
-  categories: z.array(z.string().trim().min(1)).optional(),
+  tags: z
+    .array(z.string().trim().min(1).max(50, "هر برچسب باید حداکثر ۵۰ نویسه باشد."))
+    .max(20, "حداکثر ۲۰ برچسب مجاز است.")
+    .optional(),
+  categories: z
+    .array(z.string().trim().min(1).max(50, "هر دسته‌بندی باید حداکثر ۵۰ نویسه باشد."))
+    .max(10, "حداکثر ۱۰ دسته‌بندی مجاز است.")
+    .optional(),
   blogPostStatus: z.enum(BLOG_POST_STATUSES as [BlogPostStatus, ...BlogPostStatus[]]),
 });
 
 export type PostFormValues = z.infer<typeof postFormSchema>;
 
+/**
+ * Anonymous comment form. Mirrors the backend contract: `authorName` is required
+ * and capped at 120 characters, `authorEmail` is optional, `content` is required.
+ */
 export const commentFormSchema = z.object({
-  content: z.string().trim().min(1, "متن دیدگاه را وارد کنید."),
+  authorName: z
+    .string()
+    .trim()
+    .min(1, "نام خود را وارد کنید.")
+    .max(120, "نام باید حداکثر ۱۲۰ نویسه باشد."),
+  authorEmail: z
+    .string()
+    .trim()
+    .max(254, "ایمیل باید حداکثر ۲۵۴ نویسه باشد.")
+    .optional()
+    .or(z.literal("")),
+  content: z
+    .string()
+    .trim()
+    .min(1, "متن دیدگاه را وارد کنید.")
+    .max(5000, "متن دیدگاه باید حداکثر ۵۰۰۰ نویسه باشد."),
 });
 
 export type CommentFormValues = z.infer<typeof commentFormSchema>;
-
-export type CommentModerationStatus = (typeof COMMENT_MODERATION_STATUSES)[number];
 
 export type { CommentStatus };

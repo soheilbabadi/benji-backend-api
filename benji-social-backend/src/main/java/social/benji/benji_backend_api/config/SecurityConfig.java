@@ -68,9 +68,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/actuator/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
-                // Blog: reading posts/comments is public; every write requires a
-                // logged-in user (ownership is enforced inside the blog services).
+                // Blog: reading posts/comments is public, and anonymous visitors may
+                // submit comments. Every other blog write requires a logged-in user;
+                // the administrator-only rules are enforced inside the blog services.
                 .requestMatchers(HttpMethod.GET, "/api/blog/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/blog/comments").permitAll()
                 .requestMatchers("/api/blog/**").authenticated()
 
                 // Admin only endpoints

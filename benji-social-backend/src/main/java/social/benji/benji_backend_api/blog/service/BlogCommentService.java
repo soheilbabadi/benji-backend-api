@@ -10,27 +10,40 @@ import java.util.List;
 
 public interface BlogCommentService {
 
-    /** Paginated approved comments for a post, newest first. */
-    Page<BlogCommentDto> listByPost(String blogPostId, int page, int size);
+    /**
+     * Paginated comments for a post, newest first. ROLE_ADMIN receives every
+     * status (narrowed by {@code status} when supplied); any other caller only
+     * ever receives approved comments.
+     */
+    Page<BlogCommentDto> listByPost(String blogPostId, int page, int size,
+                                    CommentStatus status, UserPrincipal viewer);
 
-    /** All comments of a post in creation order (moderation view). */
-    List<BlogCommentDto> findAllByPost(String blogPostId);
+    /**
+     * Every comment of a post; ROLE_ADMIN sees all statuses (narrowed by
+     * {@code status} when supplied), others approved only.
+     */
+    List<BlogCommentDto> findAllByPost(String blogPostId, CommentStatus status, UserPrincipal viewer);
 
     /** Whole thread (root + replies) for a top-level comment. */
-    List<BlogCommentDto> findThread(String rootCommentId);
+    List<BlogCommentDto> findThread(String rootCommentId, UserPrincipal viewer);
 
-    BlogCommentDto findById(String id);
+    BlogCommentDto findById(String id, UserPrincipal viewer);
 
-    /** Creates a comment authored by {@code author}; payload identity fields are ignored. */
+    /**
+     * Creates a comment. Open to anonymous visitors: with no principal the
+     * display name comes from the payload and {@code authorId} stays null.
+     * Authenticated authors are identified by the verified principal. New
+     * comments always enter the moderation workflow as PENDING.
+     */
     BlogCommentDto create(CreateBlogCommentDto dto, UserPrincipal author);
 
     /** Moderation is restricted to ROLE_ADMIN. */
     void moderate(String id, CommentStatus status, UserPrincipal moderator, String note);
 
     /**
-     * Deletes a comment; rejected unless the caller authored it or has ROLE_ADMIN.
-     * Direct replies are reparented to the deleted comment's parent so other
-     * authors' comments stay reachable instead of being orphaned.
+     * Permanently deletes a comment; ROLE_ADMIN only. Direct replies are
+     * reparented to the deleted comment's parent so they stay reachable instead
+     * of being orphaned.
      */
     void deleteById(String id, UserPrincipal requester);
 }

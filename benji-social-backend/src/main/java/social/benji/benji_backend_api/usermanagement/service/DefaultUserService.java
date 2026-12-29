@@ -4,10 +4,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.domain.UserRole;
 import social.benji.benji_backend_api.usermanagement.domain.UserStatus;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
 
 @Service
@@ -26,7 +26,7 @@ public class DefaultUserService implements UserService {
     public User findById(java.util.UUID id) {
         return userRepository.findById(id)
                 .filter(UserService::isActive)
-                .orElseThrow(UserManagementErrors.accountUnavailable());
+                .orElseThrow(BenjiCustomException.AuthenticationFailedException::new);
     }
 
     @Override
@@ -54,7 +54,7 @@ public class DefaultUserService implements UserService {
             createdHere = true;
         } catch (DataIntegrityViolationException e) {
             user = userRepository.findLiveByEmail(normalizedEmail)
-                    .orElseThrow(UserManagementErrors::emailAlreadyInUse);
+                    .orElseThrow(BenjiCustomException.EmailAlreadyInUseException::new);
         }
         if (createdHere) {
             seedDefaultAvatar(user);
@@ -86,7 +86,7 @@ public class DefaultUserService implements UserService {
             createdHere = true;
         } catch (DataIntegrityViolationException e) {
             user = userRepository.findLiveByMobile(normalizedMobile)
-                    .orElseThrow(UserManagementErrors::authenticationFailed);
+                    .orElseThrow(BenjiCustomException.AuthenticationFailedException::new);
         }
         if (createdHere) {
             seedDefaultAvatar(user);
@@ -120,7 +120,7 @@ public class DefaultUserService implements UserService {
         }
         // Email is the login identifier and must not be changed through the profile.
         if (email != null && !email.isBlank()) {
-            throw UserManagementErrors.emailReadOnly();
+            throw new BenjiCustomException.EmailReadOnlyException();
         }
         return userRepository.save(user);
     }

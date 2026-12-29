@@ -18,18 +18,21 @@ public interface BlogPostService {
      */
     Page<BlogPostDto> list(BlogPostStatus status, int page, int size, UserPrincipal viewer);
 
-    BlogPostDto findById(String id);
+    /** Single post; ROLE_ADMIN sees any status, everyone else published only. */
+    BlogPostDto findById(String id, UserPrincipal viewer);
 
-    BlogPostDto findBySlug(String slug);
+    /** Single post by slug; ROLE_ADMIN sees any status, everyone else published only. */
+    BlogPostDto findBySlug(String slug, UserPrincipal viewer);
 
-    List<BlogPostDto> findByAuthorId(String authorId);
+    /** Posts by creator; ROLE_ADMIN sees any status, everyone else published only. */
+    List<BlogPostDto> findByAuthorId(String authorId, UserPrincipal viewer);
 
-    /** Creates a post owned by {@code creator}; only the caller may later update/delete it (unless ADMIN). */
+    /** Creates a post stamped with {@code creator} as author; ROLE_ADMIN only. */
     BlogPostDto create(CreateBlogPostDto dto, UserPrincipal creator);
 
-    /** Updates a post; rejected unless the caller owns it or has ROLE_ADMIN. */
+    /** Updates a post (including publish/unpublish); ROLE_ADMIN only. */
     BlogPostDto update(String id, UpdateBlogPostDto dto, UserPrincipal editor);
 
-    /** Deletes a post and its comments; rejected unless the caller owns it or has ROLE_ADMIN. */
+    /** Deletes a post and its comments; ROLE_ADMIN only. */
     void deleteById(String id, UserPrincipal requester);
 }

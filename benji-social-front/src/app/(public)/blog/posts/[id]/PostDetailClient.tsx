@@ -7,30 +7,33 @@ import Divider from "@mui/material/Divider";
 import CircularProgress from "@mui/material/CircularProgress";
 import Alert from "@mui/material/Alert";
 import { useToast } from "@/lib/toast-provider";
+import AppLink from "@/components/Link";
+import Button from "@mui/material/Button";
+import { ROUTES } from "@/config/navigation";
 import CommentsSection from "@/features/blog/components/CommentsSection";
-import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useBlogPost } from "@/features/blog/hooks/use-blog-posts";
 import {
-  useAllBlogCommentsByPost,
   useCreateBlogComment,
+  useInfiniteBlogCommentsByPost,
 } from "@/features/blog/hooks/use-blog-comments";
 import { formatDateTime, POST_STATUS_LABELS } from "@/features/blog/lib/format";
 import { getApiErrorMessage } from "@/features/blog/lib/blog-errors";
 
 export default function PostDetailClient({ id }: { id: string }) {
-  const { status } = useAuth();
-  const isAuthenticated = status === "authenticated";
   const { showToast } = useToast();
 
   const { data: post, isLoading, isError } = useBlogPost(id);
   const {
-    data: comments,
+    data: commentsPage,
     isLoading: commentsLoading,
     isError: commentsError,
-  } = useAllBlogCommentsByPost(id);
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteBlogCommentsByPost(id, 10);
   const createComment = useCreateBlogComment({
     onError: (error) => showToast(getApiErrorMessage(error), "error"),
-    onSuccess: () => showToast("دیدگاه شما ثبت شد.", "success"),
+    onSuccess: () => showToast("دیدگاه شما ثبت شد و پس از بررسی نمایش داده می‌شود.", "success"),
   });
 
   if (isLoading) {
@@ -44,6 +47,8 @@ export default function PostDetailClient({ id }: { id: string }) {
   if (isError || !post) {
     return <Alert severity="error">مقاله موردنظر یافت نشد یا در دسترس نیست.</Alert>;
   }
+
+  const comments = commentsPage?.pages.flatMap((page) => page.content) ?? [];
 
   return (
     <Box>
@@ -59,11 +64,28 @@ export default function PostDetailClient({ id }: { id: string }) {
           color={post.blogPostStatus === "PUBLISHED" ? "success" : "default"}
         />
         <Typography variant="caption" color="text.secondary">
-          نویسنده: {post.authorName || "—"}
+          نویسنده:{" "}
+          {post.authorId ? (
+            <Button
+              component={AppLink}
+              href={ROUTES.blogAuthor(post.authorId)}
+              size="small"
+              sx={{ color: "inherit", textDecoration: "underline", p: 0, minWidth: 0 }}
+            >
+              {post.authorName || "—"}
+            </Button>
+          ) : (
+            post.authorName || "—"
+          )}
         </Typography>
         <Typography variant="caption" color="text.secondary">
           {formatDateTime(post.createdAt)}
         </Typography>
+        {post.readingTimeMinutes ? (
+          <Typography variant="caption" color="text.secondary">
+            {post.readingTimeMinutes} دقیقه مطالعه
+          </Typography>
+        ) : null}
       </Box>
 
       {post.tags.length > 0 ? (
@@ -86,16 +108,31 @@ export default function PostDetailClient({ id }: { id: string }) {
       <Divider sx={{ my: 3 }} />
 
       <CommentsSection
-        isAuthenticated={isAuthenticated}
-        comments={comments ?? []}
+        comments={comments}
         isLoading={commentsLoading}
         isError={commentsError}
         isSubmitting={createComment.isPending}
-        onCreateComment={(content) =>
-          createComment.mutate({ blogPostId: post.id, content })
+        hasMoreComments={Boolean(hasNextPage)}
+        isLoadingMoreComments={isFetchingNextPage}
+        onLoadMoreComments={() => fetchNextPage()}
+        onCreateComment={(values, clientRequestId) =>
+          createComment.mutate({
+            blogPostId: post.id,
+            content: values.content,
+            authorName: values.authorName,
+            authorEmail: values.authorEmail || undefined,
+            clientRequestId,
+          })
         }
-        onReplyComment={(parentId, content) =>
-          createComment.mutate({ blogPostId: post.id, content, parentId })
+        onReplyComment={(parentId, values, clientRequestId) =>
+          createComment.mutate({
+            blogPostId: post.id,
+            content: values.content,
+            parentId,
+            authorName: values.authorName,
+            authorEmail: values.authorEmail || undefined,
+            clientRequestId,
+          })
         }
       />
     </Box>

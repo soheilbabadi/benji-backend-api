@@ -12,6 +12,10 @@ export interface BlogPostDto {
   id: string;
   title: string;
   slug: string;
+  /** Short SEO/social preview text; null until content is set. */
+  excerpt: string | null;
+  /** Cover/hero image URL; null when unset. */
+  coverImageUrl: string | null;
   content: string;
   authorId: string;
   authorName: string;
@@ -20,6 +24,20 @@ export interface BlogPostDto {
   attachmentIds: string[];
   blogPostStatus: BlogPostStatus;
   views: number;
+  /** Cached count of approved comments; null on legacy posts. */
+  commentsCount: number | null;
+  /** Cached count of likes/reactions; null on legacy posts. */
+  likesCount: number | null;
+  /** True when pinned/featured in feeds; null on legacy posts. */
+  featured: boolean | null;
+  /** True once the post has been published; null on legacy posts. */
+  published: boolean | null;
+  /** When the post actually went live; null while unpublished. */
+  publishedAt: string | null;
+  /** Optional future scheduling date; null when unscheduled. */
+  scheduledFor: string | null;
+  /** Estimated read time in minutes; 0 when content is empty. */
+  readingTimeMinutes: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -27,16 +45,31 @@ export interface BlogPostDto {
 export interface BlogCommentDto {
   id: string;
   blogPostId: string;
-  authorId: string;
+  /** Author user id; null for legacy anonymous comments. */
+  authorId: string | null;
   authorName: string;
+  /** Author email snapshot; rarely populated, may be null. */
+  authorEmail: string | null;
+  /** Author avatar URL snapshot; may be null. */
+  authorAvatarUrl: string | null;
   content: string;
   parentId: string | null;
   rootCommentId: string | null;
-  topLevel: boolean;
-  depth: number;
-  repliesCount: number;
+  /** True when this comment starts a thread; null on legacy comments. */
+  topLevel: boolean | null;
+  /** Nesting depth (0 = top level); null on legacy comments. */
+  depth: number | null;
+  /** Number of direct replies; null on legacy comments. */
+  repliesCount: number | null;
   status: CommentStatus;
-  edited: boolean;
+  /** Reason recorded by a moderator; null when not moderated. */
+  moderationNote: string | null;
+  /** Id of the moderator who last changed status; null when unmoderated. */
+  moderatedBy: string | null;
+  /** When the comment was last moderated; null when unmoderated. */
+  moderatedAt: string | null;
+  /** True when edited after posting; null on legacy comments. */
+  edited: boolean | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -52,13 +85,17 @@ export interface CreateBlogPostDto {
   authorName?: string;
 }
 
+/**
+ * Partial update payload: every field is optional and only the fields present
+ * in the payload are applied by the backend (null values are ignored).
+ */
 export interface UpdateBlogPostDto {
-  title: string;
-  content: string;
-  tags: string[];
-  categories: string[];
-  attachmentIds: string[];
-  blogPostStatus: BlogPostStatus;
+  title?: string;
+  content?: string;
+  tags?: string[];
+  categories?: string[];
+  attachmentIds?: string[];
+  blogPostStatus?: BlogPostStatus;
 }
 
 export interface CreateBlogCommentDto {
@@ -66,6 +103,13 @@ export interface CreateBlogCommentDto {
   content: string;
   /** Immediate parent comment id; null for top-level comments. */
   parentId?: string | null;
+  /**
+   * Display name for an anonymous submission. Required when the visitor is not
+   * authenticated; ignored by the backend for authenticated authors.
+   */
+  authorName?: string;
+  /** Optional contact address for an anonymous submission. */
+  authorEmail?: string;
   /** Client-generated id for idempotent submission. */
   clientRequestId?: string;
 }
@@ -91,6 +135,11 @@ export interface ListPostsParams {
 export interface ListCommentsParams {
   page?: number;
   size?: number;
+  /**
+   * Status filter, honored for administrators only. Omitted for everyone else,
+   * who always receives approved comments.
+   */
+  status?: CommentStatus;
 }
 
 export type ModerateStatus = Extract<CommentStatus, "APPROVED" | "SPAM" | "DELETED">;

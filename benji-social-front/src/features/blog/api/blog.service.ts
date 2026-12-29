@@ -2,6 +2,7 @@ import apiClient from "@/lib/axios";
 import type {
   BlogCommentDto,
   BlogPostDto,
+  CommentStatus,
   CreateBlogCommentDto,
   CreateBlogPostDto,
   ListCommentsParams,
@@ -60,9 +61,17 @@ export const blogService = {
     return response.data;
   },
 
-  listAllCommentsByPost: async (blogPostId: string): Promise<BlogCommentDto[]> => {
+  /**
+   * Full comment list for a post. Administrators receive every status; `status`
+   * narrows that view. Other callers always receive approved comments.
+   */
+  listAllCommentsByPost: async (
+    blogPostId: string,
+    status?: CommentStatus,
+  ): Promise<BlogCommentDto[]> => {
     const response = await apiClient.get<BlogCommentDto[]>(
       BLOG_ENDPOINTS.listAllCommentsByPost(blogPostId),
+      { params: { status: status || undefined } },
     );
     return response.data;
   },

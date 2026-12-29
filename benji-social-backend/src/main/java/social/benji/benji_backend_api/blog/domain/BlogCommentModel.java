@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -70,6 +71,7 @@ public class BlogCommentModel {
     /** IP address and user agent captured for abuse review. */
     private String ipAddress;
     private String userAgent;
+    @CreatedDate
     private Instant createdAt;
     @LastModifiedDate
     private Instant updatedAt;

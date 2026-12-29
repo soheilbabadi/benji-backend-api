@@ -14,9 +14,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.config.RefreshTokenProperties;
 import social.benji.benji_backend_api.usermanagement.domain.RefreshToken;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.RefreshTokenRepository;
 
 /**
@@ -66,16 +66,16 @@ public class TokenService {
     public RefreshResult refresh(String rawToken) {
         Instant now = clock.instant();
         RefreshToken stored = repository.findByTokenHash(hash(rawToken))
-                .orElseThrow(UserManagementErrors::invalidRefreshToken);
+                .orElseThrow(BenjiCustomException.InvalidRefreshTokenException::new);
 
         if (stored.getRevokedAt() != null) {
             // Reuse of a rotated/revoked token => assume theft, kill all live sessions.
             log.warn("Refresh token reuse detected for user={}, revoking all sessions", stored.getUserId());
             repository.revokeAllForUser(stored.getUserId(), now);
-            throw UserManagementErrors.invalidRefreshToken();
+            throw new BenjiCustomException.InvalidRefreshTokenException();
         }
         if (!isValid(stored, now)) {
-            throw UserManagementErrors.invalidRefreshToken();
+            throw new BenjiCustomException.InvalidRefreshTokenException();
         }
 
         UUID userId = stored.getUserId();

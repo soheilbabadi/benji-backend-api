@@ -7,9 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.domain.User;
 import social.benji.benji_backend_api.usermanagement.domain.UserRole;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
 import social.benji.benji_backend_api.usermanagement.web.dto.AssignRoleRequest;
 import social.benji.benji_backend_api.usermanagement.web.dto.UserRoleDto;
@@ -51,13 +51,13 @@ public class DefaultUserRoleService implements UserRoleService {
     @Transactional
     public UserRoleDto assignRole(UUID actorUserId, UUID targetUserId, AssignRoleRequest request) {
         if (request == null || request.role() == null || request.role().isBlank()) {
-            throw UserManagementErrors.invalidRole(request == null ? null : request.role());
+            throw new BenjiCustomException.InvalidRoleException(request == null ? null : request.role());
         }
         UserRole role;
         try {
             role = UserRole.valueOf(request.role().trim().toUpperCase(java.util.Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw UserManagementErrors.invalidRole(request.role());
+            throw new BenjiCustomException.InvalidRoleException(request.role());
         }
         return assignRole(actorUserId, targetUserId, role);
     }
@@ -66,10 +66,10 @@ public class DefaultUserRoleService implements UserRoleService {
     @Transactional
     public UserRoleDto assignRole(UUID actorUserId, UUID targetUserId, UserRole role) {
         if (role == null) {
-            throw UserManagementErrors.invalidRole(null);
+            throw new BenjiCustomException.InvalidRoleException(null);
         }
         if (actorUserId != null && actorUserId.equals(targetUserId)) {
-            throw UserManagementErrors.cannotChangeOwnRole();
+            throw new BenjiCustomException.CannotChangeOwnRoleException();
         }
         User target = findActiveUser(targetUserId);
         UserRole previous = target.getRole();
@@ -87,7 +87,7 @@ public class DefaultUserRoleService implements UserRoleService {
     private User findActiveUser(UUID userId) {
         return userRepository.findById(userId)
                 .filter(UserService::isActive)
-                .orElseThrow(UserManagementErrors::userNotFound);
+                .orElseThrow(BenjiCustomException.UserNotFoundException::new);
     }
 
     private static UserRoleDto toDto(User user) {

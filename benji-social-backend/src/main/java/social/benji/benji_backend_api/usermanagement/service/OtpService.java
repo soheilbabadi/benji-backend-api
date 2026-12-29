@@ -13,11 +13,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.notification.application.EmailService;
 import social.benji.benji_backend_api.usermanagement.config.OtpProperties;
 import social.benji.benji_backend_api.usermanagement.domain.OtpChallenge;
 import social.benji.benji_backend_api.usermanagement.domain.OtpChallengeStatus;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.OtpChallengeRepository;
 
 /**
@@ -60,13 +60,13 @@ public class OtpService {
     /** Normalizes an email to the canonical lowercase form used as the login key. */
     public static String normalizeEmail(String raw) {
         if (raw == null) {
-            throw UserManagementErrors.invalidEmail();
+            throw new BenjiCustomException.InvalidEmailException();
         }
         String value = raw.trim().toLowerCase(Locale.ROOT);
         // Pragmatic shape check; the DTO already applies @Email for the web edge.
         if (value.isEmpty() || value.length() > 254 || !value.contains("@")
                 || value.startsWith("@") || value.endsWith("@")) {
-            throw UserManagementErrors.invalidEmail();
+            throw new BenjiCustomException.InvalidEmailException();
         }
         return value;
     }
@@ -110,7 +110,7 @@ public class OtpService {
     @Transactional
     public OtpChallenge verifyEmailOtp(String normalizedEmail, String candidateCode) {
         OtpChallenge challenge = challengeRepository.findLatestActiveByEmail(normalizedEmail)
-                .orElseThrow(UserManagementErrors::otpInvalid);
+                .orElseThrow(BenjiCustomException.OtpInvalidException::new);
         verifyChallenge(challenge, candidateCode, maskEmail(normalizedEmail));
         return challenge;
     }
@@ -147,7 +147,7 @@ public class OtpService {
     @Transactional
     public void verifyOtp(String normalizedMobile, String candidateCode) {
         OtpChallenge challenge = challengeRepository.findLatestActiveByMobile(normalizedMobile)
-                .orElseThrow(UserManagementErrors::otpInvalid);
+                .orElseThrow(BenjiCustomException.OtpInvalidException::new);
         verifyChallenge(challenge, candidateCode, maskMobile(normalizedMobile));
     }
 
@@ -158,11 +158,11 @@ public class OtpService {
             Instant nextAllowedAt = lastRequestAt.plus(Duration.ofSeconds(properties.resendCooldownSeconds()));
             if (now.isBefore(nextAllowedAt)) {
                 long retryAfter = Math.max(1, Duration.between(now, nextAllowedAt).toSeconds());
-                throw UserManagementErrors.otpRateLimited(retryAfter);
+                throw new BenjiCustomException.OtpRateLimitedException(retryAfter);
             }
         }
         if (requestsLastHour >= properties.maxRequestsPerHour()) {
-            throw UserManagementErrors.otpRateLimited();
+            throw new BenjiCustomException.OtpRateLimitedException();
         }
     }
 
@@ -176,12 +176,12 @@ public class OtpService {
         if (isExpired(challenge, now)) {
             challenge.setStatus(OtpChallengeStatus.EXPIRED);
             challengeRepository.save(challenge);
-            throw UserManagementErrors.otpExpired();
+            throw new BenjiCustomException.OtpExpiredException();
         }
         if (!hasAttemptsLeft(challenge)) {
             challenge.setStatus(OtpChallengeStatus.BLOCKED);
             challengeRepository.save(challenge);
-            throw UserManagementErrors.otpTooManyAttempts();
+            throw new BenjiCustomException.OtpTooManyAttemptsException();
         }
 
         challenge.setAttempts(challenge.getAttempts() + 1);
@@ -193,7 +193,7 @@ public class OtpService {
                 log.warn("OTP mismatch for subject={} attempt={}", maskedSubject, challenge.getAttempts());
             }
             challengeRepository.save(challenge);
-            throw UserManagementErrors.otpInvalid();
+            throw new BenjiCustomException.OtpInvalidException();
         }
 
         challenge.setStatus(OtpChallengeStatus.VERIFIED);

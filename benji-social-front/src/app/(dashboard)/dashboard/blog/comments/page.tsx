@@ -10,10 +10,16 @@ import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
 import CheckIcon from "@mui/icons-material/Check";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import ReportIcon from "@mui/icons-material/Report";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import { useToast } from "@/lib/toast-provider";
@@ -25,17 +31,27 @@ import {
 } from "@/features/blog/hooks/use-blog-comments";
 import { COMMENT_STATUS_LABELS, formatDateTime } from "@/features/blog/lib/format";
 import { getApiErrorMessage } from "@/features/blog/lib/blog-errors";
+import type { CommentStatus, ModerateStatus } from "@/features/blog/types/blog.types";
+
+const COMMENT_STATUSES: CommentStatus[] = ["PENDING", "APPROVED", "SPAM", "DELETED"];
 
 export default function BlogAdminCommentsPage() {
   const { showToast } = useToast();
   const [postId, setPostId] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<CommentStatus | "">("");
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
-  const { data: postsData } = useBlogPosts({ page: 0, size: 100 });
+  const {
+    data: postsData,
+    isLoading: postsLoading,
+    isError: postsError,
+  } = useBlogPosts({ page: 0, size: 100 });
+  // Administrators receive every status by default; the filter narrows it.
   const {
     data: comments,
     isLoading: commentsLoading,
     isError: commentsError,
-  } = useAllBlogCommentsByPost(postId);
+  } = useAllBlogCommentsByPost(postId, statusFilter || undefined);
 
   const deleteComment = useDeleteBlogComment();
   const moderateComment = useModerateBlogComment();
@@ -47,7 +63,7 @@ export default function BlogAdminCommentsPage() {
     });
   };
 
-  const handleModerate = (id: string, status: "APPROVED" | "SPAM" | "DELETED") => {
+  const handleModerate = (id: string, status: ModerateStatus) => {
     moderateComment.mutate(
       { id, status },
       {
@@ -63,23 +79,49 @@ export default function BlogAdminCommentsPage() {
         دیدگاه‌ها
       </Typography>
 
-      <TextField
-        select
-        label="انتخاب مقاله"
-        size="small"
-        value={postId}
-        onChange={(e) => setPostId(e.target.value)}
-        sx={{ mb: 2, minWidth: 280 }}
-      >
-        <MenuItem value="" disabled>
-          انتخاب کنید…
-        </MenuItem>
-        {(postsData?.content ?? []).map((post) => (
-          <MenuItem key={post.id} value={post.id}>
-            {post.title}
+      <Box sx={{ display: "flex", gap: 2, mb: 2, flexWrap: "wrap" }}>
+        <TextField
+          select
+          label="انتخاب مقاله"
+          size="small"
+          value={postId}
+          onChange={(e) => setPostId(e.target.value)}
+          disabled={postsLoading}
+          sx={{ minWidth: 280 }}
+        >
+          <MenuItem value="" disabled>
+            {postsLoading ? "در حال بارگذاری…" : "انتخاب کنید…"}
           </MenuItem>
-        ))}
-      </TextField>
+          {(postsData?.content ?? []).map((post) => (
+            <MenuItem key={post.id} value={post.id}>
+              {post.title}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        <TextField
+          select
+          label="وضعیت"
+          size="small"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as CommentStatus | "")}
+          slotProps={{ select: { displayEmpty: true } }}
+          sx={{ minWidth: 180 }}
+        >
+          <MenuItem value="">همه</MenuItem>
+          {COMMENT_STATUSES.map((s) => (
+            <MenuItem key={s} value={s}>
+              {COMMENT_STATUS_LABELS[s]}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Box>
+
+      {postsError ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          خطا در دریافت مقالات. لطفاً دوباره تلاش کنید.
+        </Alert>
+      ) : null}
 
       {!postId ? (
         <Alert severity="info">برای مدیریت دیدگاه‌ها ابتدا یک مقاله انتخاب کنید.</Alert>
@@ -122,7 +164,7 @@ export default function BlogAdminCommentsPage() {
                       aria-label="حذف"
                       color="error"
                       size="small"
-                      onClick={() => handleDelete(comment.id)}
+                      onClick={() => setDeleteTarget(comment.id)}
                     >
                       <DeleteOutlinedIcon />
                     </IconButton>
@@ -154,6 +196,30 @@ export default function BlogAdminCommentsPage() {
           ))}
         </List>
       )}
+
+      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
+        <DialogTitle>حذف دیدگاه</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            آیا از حذف این دیدگاه مطمئن هستید؟ این عمل قابل بازگشت نیست.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteTarget(null)}>انصراف</Button>
+          <Button
+            color="error"
+            loading={deleteComment.isPending}
+            onClick={() => {
+              if (deleteTarget) {
+                handleDelete(deleteTarget);
+                setDeleteTarget(null);
+              }
+            }}
+          >
+            حذف
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

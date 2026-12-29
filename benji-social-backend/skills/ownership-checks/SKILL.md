@@ -41,8 +41,8 @@ convention for that endpoint.
 
 - No principal: `throw new BenjiCustomException.ResourceUnauthorizedException("Authentication is required");`
 - Not found: the module's existing not-found error, e.g.
-  `BenjiCustomException.ResourceNotFoundException` / `UserManagementErrors` / `MediaErrors` /
-  `PetErrors`.
+  `BenjiCustomException.ResourceNotFoundException` / `BenjiCustomException.ProfileNotFoundException` /
+  `MediaErrors` / `PetErrors`.
 - Not the owner: `throw new BenjiCustomException.AccessDeniedException("You do not have access to this resource");`
   or the module's established forbidden error (e.g. `ResourceForbiddenException`, petmedia
   `MediaErrors`). Use what the sibling endpoints of that module already use.

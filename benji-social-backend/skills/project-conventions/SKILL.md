@@ -47,10 +47,12 @@ PostgreSQL + Liquibase, Hibernate Envers, MongoDB, Redis, MapStruct 1.5.5, Lombo
 - Central errors: `exception/BenjiCustomException` with nested `ResourceNotFoundException`,
   `ResourceUnauthorizedException`, `AccessDeniedException`, `ResourceForbiddenException`,
   `DuplicateEntityException`, `ValidationException`, `ApplicationServerException`, ...
+  (user-management/auth codes such as `OtpInvalidException`, `OtpRateLimitedException`,
+  `UserBlockedException`, `ProfileNotFoundException`, ... are nested there too)
   plus `exception/BenjiExceptionHandler` (`@RestControllerAdvice`; handles
   `ConstraintViolationException`).
-- Module error factories: `usermanagement/domain/exception/UserManagementErrors`,
-  `petmedia/service/exception/MediaErrors`, `pet/domain/exception/PetErrors`.
+- Module error factories: `petmedia/service/exception/MediaErrors`,
+  `pet/domain/exception/PetErrors`.
 - Principal: `usermanagement.security.JwtAuthenticationFilter.UserPrincipal` (record, `UUID id()`),
   injected as `@AuthenticationPrincipal UserPrincipal principal`; controllers use a private
   `requireCallerId(principal)` / `requireUserId(principal)` helper. Server-side caller id also comes

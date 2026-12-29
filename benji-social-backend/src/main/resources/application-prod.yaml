@@ -1,0 +1,202 @@
+
+spring:
+  application:
+    name: benji-backend-api
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/benji_db}
+    username: ${SPRING_DATASOURCE_USERNAME:admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        "[org.hibernate.envers.audit_table_suffix]": _AUD
+        "[org.hibernate.envers.revision_field_name]": REV
+        "[org.hibernate.envers.revision_type_field_name]": REVTYPE
+
+  liquibase:
+    database-change-log-table: Z_LIQ_CHANGELOG
+    database-change-log-lock-table: Z_LIQ_CHANGELOG_LOCK
+    change-log: classpath:config/liquibase/master.xml
+    enabled: true
+    contexts: ${spring.profiles.active:dev}
+    clear-checksums: true
+    drop-first: false
+    parameters:
+      releaseLocksOnExit: true
+      shouldSnapshotRecycleBinObjects: false
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:babadishyl@gmail.com}
+    # Gmail App Password (16 chars, generated in the Google account's
+    # Security > App passwords). Not the account password.
+    password: ${MAIL_PASSWORD:zjjlibqadafbfega}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+    # Spring's MailSender auto-configuration is the single source of the
+    # JavaMailSender bean; it reads the block above.
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  mongodb:
+    host: ${SPRING_MONGODB_HOST:localhost}
+    port: ${SPRING_MONGODB_PORT:27017}
+    database: ${SPRING_MONGODB_DATABASE:benji_db}
+    username: ${SPRING_MONGODB_USERNAME:admin}
+    password: ${SPRING_MONGODB_PASSWORD:admin}
+    authentication-database: ${SPRING_MONGODB_AUTHENTICATION_DATABASE:admin}
+
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:admin}
+      timeout: 6000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+server:
+  port: 8080
+
+logging:
+  level:
+    social.benji: DEBUG
+    org.springframework.security: DEBUG
+
+benji:
+  mobile:
+    default-country-code: ${BENJI_MOBILE_DEFAULT_COUNTRY_CODE:98}
+  security:
+    jwt:
+      secret: ${BENJI_SECURITY_JWT_SECRET:benji-test-jwt-secret-key-12345678901234567890}
+      algorithm: ${BENJI_SECURITY_JWT_ALGORITHM:HS256}
+      access-token-ttl: ${BENJI_SECURITY_JWT_ACCESS_TOKEN_TTL:15m}
+    refresh-token:
+      # Long-lived on purpose: existing users should not have to re-request an
+      # email OTP to come back. The TTL is the *inactivity* window — rotation
+      # slides it forward on every refresh, so an active user's session lasts
+      # indefinitely and only lapses after `ttl` of no use.
+      ttl: ${BENJI_SECURITY_REFRESH_TOKEN_TTL:30d}
+      rotation-enabled: true
+
+    otp:
+      length: 6
+      ttl-seconds: 180
+      resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:180}
+      max-requests-per-hour: 5
+      max-attempts: 5
+
+  blog:
+    comments:
+      # Application-wide budget for anonymous comment submissions. There is no
+      # per-visitor key available (no identity, and IP/cookie keying is excluded),
+      # so this is a shared flood-protection limit, not a per-client quota.
+      max-anonymous-requests-per-window: ${BENJI_BLOG_COMMENT_MAX_PER_WINDOW:5}
+      window-seconds: ${BENJI_BLOG_COMMENT_WINDOW_SECONDS:600}
+
+app:
+  migration:
+    consultation-public-id:
+      enabled: false
+    consultation-assigned-expert:
+      enabled: false
+    expert-profile:
+      enabled: false
+
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://127.0.0.1:3000
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - PATCH
+      - OPTIONS
+    allowed-headers:
+      - Authorization
+      - Content-Type
+      - X-Requested-With
+      - Accept
+      - Origin
+      - Access-Control-Request-Method
+      - Access-Control-Request-Headers
+    exposed-headers:
+      - Access-Control-Allow-Origin
+      - Access-Control-Allow-Credentials
+      - Authorization
+    allow-credentials: true
+    max-age-seconds: 3600
+
+  payment:
+    gateway-request:
+      max-attempts: 3
+      initial-backoff-ms: 250
+
+    verify:
+      max-attempts: 3
+      initial-backoff-ms: 250
+      claim-lease-ms: 120000
+
+    outbox:
+      fixed-delay-ms: 5000
+      initial-backoff-ms: 5000
+      max-retries: 10
+
+  admin-bootstrap:
+    enabled: true
+    mobile-number: "+989120000000"
+    username: admin
+    first-name: Benji
+    last-name: Admin
+    email: admin@benji.social
+
+  object-storage:
+    endpoint: ${OBJECT_STORAGE_ENDPOINT:http://localhost:8333}
+    access-key: ${OBJECT_STORAGE_ACCESS_KEY:benji-access-key}
+    secret-key: ${OBJECT_STORAGE_SECRET_KEY:benji-secret-key}
+    region: ${OBJECT_STORAGE_REGION:us-east-1}
+    bucket-name: ${OBJECT_STORAGE_BUCKET_NAME:benji-bucket}
+    path-style-access-enabled: true
+    connection-timeout: 10s
+    request-timeout: 60s
+    presign-expiry-minutes: 5
+    max-file-size-bytes: 10485760
+    allowed-mime-types:
+      - image/jpeg
+      - image/png
+      - image/webp
+    allowed-extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+
+  zarinpal:
+    merchant-id: ""
+    sandbox: true
+    callback-url: http://localhost:8080/api/payments/callback
+    api-url: https://sandbox.zarinpal.com/pg/v4
+    payment-url: https://sandbox.zarinpal.com/pg/StartPay/

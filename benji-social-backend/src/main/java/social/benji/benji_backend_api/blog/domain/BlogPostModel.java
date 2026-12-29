@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -61,6 +62,7 @@ public class BlogPostModel {
     private Instant scheduledFor;
     /** Estimated read time in minutes, precomputed at save to avoid runtime cost. */
     private Integer readingTimeMinutes;
+    @CreatedDate
     private Instant createdAt;
     @LastModifiedDate
     private Instant updatedAt;

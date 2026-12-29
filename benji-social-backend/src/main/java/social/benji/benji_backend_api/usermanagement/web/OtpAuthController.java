@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
 import social.benji.benji_backend_api.usermanagement.service.AuthenticationService;
 import social.benji.benji_backend_api.usermanagement.web.dto.AuthResponse;
@@ -121,7 +121,7 @@ public class OtpAuthController {
     @PostMapping("/logout/all")
     public ResponseEntity<Void> logoutAll(@AuthenticationPrincipal UserPrincipal principal) {
         if (principal == null) {
-            throw UserManagementErrors.authenticationFailed();
+            throw new BenjiCustomException.AuthenticationFailedException();
         }
         authenticationService.logoutAll(principal.id());
         return ResponseEntity.noContent().build(); // 204

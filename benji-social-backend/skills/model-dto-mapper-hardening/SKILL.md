@@ -408,10 +408,11 @@ Baseline numbers, useful as a before/after check:
   `usermanagement.security.JwtAuthenticationFilter.UserPrincipal` (record, `UUID id()`)
 - exceptions: `exception/BenjiCustomException` (nested `ResourceNotFoundException`,
   `ResourceUnauthorizedException`, `AccessDeniedException`, `ResourceForbiddenException`,
-  `DuplicateEntityException`, `ValidationException`, ...) + `exception/BenjiExceptionHandler`
-  (`@RestControllerAdvice`, handles `ConstraintViolationException`)
-- per-module error factories also exist: `usermanagement/domain/exception/UserManagementErrors`,
-  `petmedia/service/exception/MediaErrors`, `pet/domain/exception/PetErrors`
+  `DuplicateEntityException`, `ValidationException`, ...; user-management/auth codes such as
+  `OtpInvalidException`, `OtpRateLimitedException`, `UserBlockedException` are nested there too)
+  + `exception/BenjiExceptionHandler` (`@RestControllerAdvice`, handles `ConstraintViolationException`)
+- per-module error factories also exist: `petmedia/service/exception/MediaErrors`,
+  `pet/domain/exception/PetErrors`
 - **`src/test` contains no test sources** (Testcontainers deps are declared but unused). "Run the
   tests" therefore means `./mvnw -o test` reporting `No tests to run`; do not claim tests passed -
   report that the suite is empty, and if you add tests, use Testcontainers as declared.

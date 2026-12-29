@@ -31,18 +31,19 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import { ROUTES } from "@/config/navigation";
 import { useToast } from "@/lib/toast-provider";
-import CommentCount from "@/features/blog/components/CommentCount";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useBlogPosts, useDeleteBlogPost } from "@/features/blog/hooks/use-blog-posts";
 import { formatDateTime, POST_STATUS_LABELS } from "@/features/blog/lib/format";
 import { getApiErrorMessage } from "@/features/blog/lib/blog-errors";
 import { BLOG_POST_STATUSES } from "@/features/blog/validation/blog.schema";
-import type { BlogPostStatus } from "@/features/blog/types/blog.types";
+import type { BlogPostDto, BlogPostStatus } from "@/features/blog/types/blog.types";
 
 const PAGE_SIZE = 10;
 
 export default function BlogAdminPostsPage() {
   const router = useRouter();
   const { showToast } = useToast();
+  const { userId } = useAuth();
   const [page, setPage] = useState(0);
   const [statusFilter, setStatusFilter] = useState<BlogPostStatus | "">("");
   const [search, setSearch] = useState("");
@@ -55,6 +56,12 @@ export default function BlogAdminPostsPage() {
     status: statusFilter || undefined,
   });
   const deletePost = useDeleteBlogPost();
+
+  // Ownership-filtered actions: edit/delete are only offered for the current
+  // user's own posts. The backend remains authoritative (author-or-admin);
+  // this is a UI hint, not a security boundary.
+  const canManage = (post: BlogPostDto): boolean =>
+    userId != null && post.authorId === userId;
 
   // Local search filter over the current page (the API has no search param).
   const filtered = (data?.content ?? []).filter(
@@ -175,22 +182,30 @@ export default function BlogAdminPostsPage() {
                   </TableCell>
                   <TableCell>{formatDateTime(post.createdAt)}</TableCell>
                   <TableCell align="center">
-                    <CommentCount postId={post.id} />
+                    {post.commentsCount ?? 0}
                   </TableCell>
                   <TableCell align="center">
-                    <IconButton
-                      aria-label="ویرایش"
-                      onClick={() => router.push(`${ROUTES.blogAdmin}/posts/${post.id}/edit`)}
-                    >
-                      <EditOutlinedIcon />
-                    </IconButton>
-                    <IconButton
-                      aria-label="حذف"
-                      color="error"
-                      onClick={() => setDeleteTarget(post.id)}
-                    >
-                      <DeleteOutlinedIcon />
-                    </IconButton>
+                    {canManage(post) ? (
+                      <>
+                        <IconButton
+                          aria-label="ویرایش"
+                          onClick={() => router.push(`${ROUTES.blogAdmin}/posts/${post.id}/edit`)}
+                        >
+                          <EditOutlinedIcon />
+                        </IconButton>
+                        <IconButton
+                          aria-label="حذف"
+                          color="error"
+                          onClick={() => setDeleteTarget(post.id)}
+                        >
+                          <DeleteOutlinedIcon />
+                        </IconButton>
+                      </>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary">
+                        —
+                      </Typography>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

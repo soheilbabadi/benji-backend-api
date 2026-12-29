@@ -1,6 +1,6 @@
 package social.benji.benji_backend_api.usermanagement.service;
 
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 
 /**
  * Normalizes arbitrary user input into a canonical E.164 string so that
@@ -23,7 +23,7 @@ public final class MobileNumberNormalizer {
 
     public String normalize(String raw) {
         if (raw == null || raw.isBlank()) {
-            throw UserManagementErrors.invalidMobileNumber();
+            throw new BenjiCustomException.InvalidMobileNumberException();
         }
         boolean hadPlus = false;
         StringBuilder digits = new StringBuilder(raw.length());
@@ -31,19 +31,19 @@ public final class MobileNumberNormalizer {
             char ch = raw.charAt(i);
             if (ch == '+') {
                 if (!digits.isEmpty() || hadPlus) {
-                    throw UserManagementErrors.invalidMobileNumber();
+                    throw new BenjiCustomException.InvalidMobileNumberException();
                 }
                 hadPlus = true;
             } else if (Character.isDigit(ch)) {
                 digits.append(ch);
             } else if (!isIgnorableSeparator(ch)) {
-                throw UserManagementErrors.invalidMobileNumber();
+                throw new BenjiCustomException.InvalidMobileNumberException();
             }
         }
 
         String number = digits.toString();
         if (number.isEmpty()) {
-            throw UserManagementErrors.invalidMobileNumber();
+            throw new BenjiCustomException.InvalidMobileNumberException();
         }
 
         if (hadPlus) {
@@ -67,7 +67,7 @@ public final class MobileNumberNormalizer {
     private String validate(String e164) {
         int digitCount = e164.length() - 1;
         if (digitCount > MAX_E164_DIGITS || digitCount - defaultCountryCode.length() < MIN_NATIONAL_DIGITS) {
-            throw UserManagementErrors.invalidMobileNumber();
+            throw new BenjiCustomException.InvalidMobileNumberException();
         }
         return e164;
     }

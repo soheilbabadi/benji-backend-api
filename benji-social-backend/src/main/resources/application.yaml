@@ -107,6 +107,14 @@ benji:
       max-requests-per-hour: 5
       max-attempts: 5
 
+  blog:
+    comments:
+      # Application-wide budget for anonymous comment submissions. There is no
+      # per-visitor key available (no identity, and IP/cookie keying is excluded),
+      # so this is a shared flood-protection limit, not a per-client quota.
+      max-anonymous-requests-per-window: ${BENJI_BLOG_COMMENT_MAX_PER_WINDOW:5}
+      window-seconds: ${BENJI_BLOG_COMMENT_WINDOW_SECONDS:600}
+
 app:
   migration:
     consultation-public-id:

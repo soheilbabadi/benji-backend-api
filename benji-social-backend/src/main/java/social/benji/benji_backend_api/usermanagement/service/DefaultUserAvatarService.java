@@ -14,10 +14,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 import social.benji.benji_backend_api.usermanagement.domain.User;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
 
 /**
@@ -66,12 +66,12 @@ public class DefaultUserAvatarService implements UserAvatarService {
     public AvatarDto upload(UUID userId, String contentType, byte[] bytes) {
         User user = findActiveUser(userId);
         if (bytes == null || bytes.length == 0 || bytes.length > MAX_AVATAR_BYTES) {
-            throw UserManagementErrors.avatarTooLarge();
+            throw new BenjiCustomException.AvatarTooLargeException();
         }
         String mime = detectMime(bytes);
         // Declared type must agree with the sniffed one — reject spoofed uploads.
         if (mime == null || !mime.equalsIgnoreCase(contentType == null ? "" : contentType.trim())) {
-            throw UserManagementErrors.invalidAvatar();
+            throw new BenjiCustomException.InvalidAvatarException();
         }
         String ext = ALLOWED.get(mime);
         UUID avatarId = UUID.randomUUID();
@@ -81,7 +81,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
             storage.put(storageProperties.bucketName(), key,
                     new ByteArrayInputStream(bytes), bytes.length, mime);
         } catch (RuntimeException e) {
-            throw UserManagementErrors.avatarStorageUnavailable();
+            throw new BenjiCustomException.AvatarStorageUnavailableException();
         }
 
         String previousKey = user.getAvatarObjectKey();
@@ -109,7 +109,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
     public AvatarDto getByUsername(String username) {
         User user = userRepository.findByUsernameIgnoreCaseAndDeletedAtIsNull(username)
                 .filter(UserService::isActive)
-                .orElseThrow(UserManagementErrors::profileNotFound);
+                .orElseThrow(BenjiCustomException.ProfileNotFoundException::new);
         return toDto(user);
     }
 
@@ -208,7 +208,7 @@ public class DefaultUserAvatarService implements UserAvatarService {
     private User findActiveUser(UUID userId) {
         return userRepository.findById(userId)
                 .filter(UserService::isActive)
-                .orElseThrow(UserManagementErrors::profileNotFound);
+                .orElseThrow(BenjiCustomException.ProfileNotFoundException::new);
     }
 
     static String objectKeyFor(UUID userId, UUID avatarId, String ext) {

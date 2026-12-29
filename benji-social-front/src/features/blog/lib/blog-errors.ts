@@ -5,6 +5,8 @@ interface ErrorBody {
   detail?: string;
   error?: string;
   title?: string;
+  /** Seconds until the next submission is allowed, sent with a 429. */
+  retryAfterSeconds?: number;
 }
 
 /**
@@ -14,6 +16,23 @@ interface ErrorBody {
 export function getApiErrorMessage(error: unknown): string {
   const err = error as AxiosError<ErrorBody>;
   const body = err?.response?.data;
+
+  if (!err?.response) {
+    return "اتصال به سرور برقرار نشد. اتصال اینترنت خود را بررسی کنید.";
+  }
+
+  // Rate limit: build the waiting hint from the server's own retry values so the
+  // visitor is told precisely how long to wait.
+  if (err.response.status === 429) {
+    const retryAfter =
+      body?.retryAfterSeconds ??
+      Number(err.response.headers?.["retry-after"] ?? NaN);
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+      return `حد مجاز ارسال دیدگاه پر شده است. لطفاً ${Math.ceil(retryAfter)} ثانیه دیگر دوباره تلاش کنید.`;
+    }
+    return "حد مجاز ارسال دیدگاه پر شده است. لطفاً چند دقیقه دیگر دوباره تلاش کنید.";
+  }
+
   if (body?.detail) {
     return body.detail;
   }
@@ -22,9 +41,6 @@ export function getApiErrorMessage(error: unknown): string {
   }
   if (body?.title) {
     return body.title;
-  }
-  if (!err?.response) {
-    return "اتصال به سرور برقرار نشد. اتصال اینترنت خود را بررسی کنید.";
   }
   if (err.response.status === 401) {
     return "برای این عملیات ابتدا وارد شوید.";

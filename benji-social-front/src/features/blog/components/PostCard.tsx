@@ -8,7 +8,7 @@ import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import AppLink from "@/components/Link";
 import type { BlogPostDto } from "../types/blog.types";
-import { excerpt, formatDateTime, POST_STATUS_LABELS } from "../lib/format";
+import { formatDateTime, POST_STATUS_LABELS } from "../lib/format";
 
 interface PostCardProps {
   post: BlogPostDto;
@@ -19,6 +19,14 @@ export default function PostCard({ post, href }: PostCardProps) {
   return (
     <Card elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
       <CardActionArea component={AppLink} href={href}>
+        {post.coverImageUrl ? (
+          <Box
+            component="img"
+            src={post.coverImageUrl}
+            alt=""
+            sx={{ width: "100%", height: 160, objectFit: "cover" }}
+          />
+        ) : null}
         <CardContent sx={{ p: 3 }}>
           <Box
             sx={{
@@ -43,7 +51,7 @@ export default function PostCard({ post, href }: PostCardProps) {
             {post.title}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            {excerpt(post.content)}
+            {post.excerpt || post.content}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             نویسنده: {post.authorName || "—"}

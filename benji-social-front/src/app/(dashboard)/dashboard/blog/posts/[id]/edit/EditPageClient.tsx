@@ -27,12 +27,13 @@ export default function EditPageClient({ id }: { id: string }) {
     categories?: string[];
     blogPostStatus: UpdateBlogPostDto["blogPostStatus"];
   }) => {
+    // UpdateBlogPostDto is a partial update: only the edited fields are sent,
+    // so server-managed fields (attachments, author) are never overwritten.
     const dto: UpdateBlogPostDto = {
       title: values.title,
       content: values.content,
       tags: values.tags ?? [],
       categories: values.categories ?? [],
-      attachmentIds: [],
       blogPostStatus: values.blogPostStatus,
     };
     updatePost.mutate(dto, {

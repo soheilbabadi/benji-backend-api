@@ -1,25 +1,30 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import Button from "@mui/material/Button";
-import AppLink from "@/components/Link";
-import { ROUTES } from "@/config/navigation";
 import type { BlogCommentDto } from "../types/blog.types";
+import type { CommentFormValues } from "../validation/blog.schema";
 import CommentItem from "./CommentItem";
 import CommentForm from "./CommentForm";
 
 interface CommentsSectionProps {
-  isAuthenticated: boolean;
   comments: BlogCommentDto[];
   isLoading: boolean;
   isError: boolean;
   isSubmitting: boolean;
-  onCreateComment: (content: string) => void;
-  onReplyComment: (parentId: string, content: string) => void;
+  hasMoreComments: boolean;
+  isLoadingMoreComments: boolean;
+  onLoadMoreComments: () => void;
+  onCreateComment: (values: CommentFormValues, clientRequestId: string) => void;
+  onReplyComment: (
+    parentId: string,
+    values: CommentFormValues,
+    clientRequestId: string,
+  ) => void;
 }
 
 function buildTree(comments: BlogCommentDto[]): BlogCommentDto[] {
@@ -36,8 +41,12 @@ function buildTree(comments: BlogCommentDto[]): BlogCommentDto[] {
 function renderComments(
   comments: BlogCommentDto[],
   byId: Map<string, BlogCommentDto>,
-  canReply: boolean,
-  onReply: (parentId: string, content: string) => void,
+  isSubmitting: boolean,
+  onReply: (
+    parentId: string,
+    values: CommentFormValues,
+    clientRequestId: string,
+  ) => void,
 ): React.ReactNode[] {
   return comments.map((comment) => {
     const children = Array.from(byId.values()).filter(
@@ -45,9 +54,13 @@ function renderComments(
     );
     return (
       <Box key={comment.id} sx={{ pl: { xs: 0, sm: 3 } }}>
-        <CommentItem comment={comment} canReply={canReply} onReply={onReply} />
+        <CommentItem
+          comment={comment}
+          isSubmitting={isSubmitting}
+          onReply={onReply}
+        />
         {children.length > 0
-          ? renderComments(children, byId, canReply, onReply)
+          ? renderComments(children, byId, isSubmitting, onReply)
           : null}
       </Box>
     );
@@ -55,16 +68,21 @@ function renderComments(
 }
 
 export default function CommentsSection({
-  isAuthenticated,
   comments,
   isLoading,
   isError,
   isSubmitting,
+  hasMoreComments,
+  isLoadingMoreComments,
+  onLoadMoreComments,
   onCreateComment,
   onReplyComment,
 }: CommentsSectionProps) {
   const byId = useMemo(() => new Map(comments.map((c) => [c.id, c])), [comments]);
   const roots = useMemo(() => buildTree(comments), [comments]);
+  // Latches the top-level form after a successful send so the same comment
+  // cannot be submitted twice from this instance.
+  const [submitted, setSubmitted] = useState(false);
 
   return (
     <Box sx={{ mt: 4 }}>
@@ -72,18 +90,16 @@ export default function CommentsSection({
         دیدگاه‌ها ({comments.length})
       </Typography>
 
-      {isAuthenticated ? (
-        <Box sx={{ mb: 3 }}>
-          <CommentForm isSubmitting={isSubmitting} onSubmit={onCreateComment} />
-        </Box>
-      ) : (
-        <Alert severity="info" sx={{ mb: 3 }}>
-          برای ثبت دیدگاه باید وارد شوید.{" "}
-          <Button component={AppLink} href={ROUTES.login} size="small" sx={{ verticalAlign: "middle" }}>
-            ورود / ثبت‌نام
-          </Button>
-        </Alert>
-      )}
+      <Box sx={{ mb: 3 }}>
+        <CommentForm
+          isSubmitting={isSubmitting}
+          isSubmitted={submitted}
+          onSubmit={(values, clientRequestId) => {
+            onCreateComment(values, clientRequestId);
+            setSubmitted(true);
+          }}
+        />
+      </Box>
 
       {isLoading ? (
         <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
@@ -96,7 +112,20 @@ export default function CommentsSection({
           هنوز دیدگاهی ثبت نشده است.
         </Typography>
       ) : (
-        <Box>{renderComments(roots, byId, isAuthenticated, onReplyComment)}</Box>
+        <Box>
+          {renderComments(roots, byId, isSubmitting, onReplyComment)}
+          {hasMoreComments ? (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+              <Button
+                variant="outlined"
+                onClick={onLoadMoreComments}
+                loading={isLoadingMoreComments}
+              >
+                دیدگاه‌های بیشتر
+              </Button>
+            </Box>
+          ) : null}
+        </Box>
       )}
     </Box>
   );

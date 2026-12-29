@@ -8,10 +8,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.storage.ObjectStorageProperties;
 import social.benji.benji_backend_api.storage.ObjectStorage;
 import social.benji.benji_backend_api.usermanagement.domain.User;
-import social.benji.benji_backend_api.usermanagement.domain.exception.UserManagementErrors;
 import social.benji.benji_backend_api.usermanagement.repository.UserRepository;
 import social.benji.benji_backend_api.usermanagement.web.dto.UpdateUserProfileRequest;
 import social.benji.benji_backend_api.usermanagement.web.dto.UserProfileDto;
@@ -45,7 +45,7 @@ public class DefaultUserProfileService implements UserProfileService {
     public UserProfileDto getByUsername(String username) {
         User user = userRepository.findByUsernameIgnoreCaseAndDeletedAtIsNull(username)
                 .filter(UserService::isActive)
-                .orElseThrow(UserManagementErrors::profileNotFound);
+                .orElseThrow(BenjiCustomException.ProfileNotFoundException::new);
         return toPublicDto(user);
     }
 
@@ -59,7 +59,7 @@ public class DefaultUserProfileService implements UserProfileService {
         if (request.name() != null) {
             String trimmed = request.name().trim();
             if (trimmed.isEmpty()) {
-                throw UserManagementErrors.nameRequired();
+                throw new BenjiCustomException.NameRequiredException();
             }
             applyName(user, trimmed);
         }
@@ -67,7 +67,7 @@ public class DefaultUserProfileService implements UserProfileService {
             String candidate = normalizeUsername(request.username());
             if (!candidate.equalsIgnoreCase(user.getUsername())
                     && userRepository.usernameTakenByAnother(candidate, user.getId())) {
-                throw UserManagementErrors.usernameAlreadyInUse();
+                throw new BenjiCustomException.UsernameAlreadyInUseException();
             }
             user.setUsername(candidate);
         }
@@ -98,14 +98,14 @@ public class DefaultUserProfileService implements UserProfileService {
             return toDto(userRepository.saveAndFlush(user));
         } catch (DataIntegrityViolationException e) {
             // Concurrent claim of the same handle settles on the DB unique index.
-            throw UserManagementErrors.usernameAlreadyInUse();
+            throw new BenjiCustomException.UsernameAlreadyInUseException();
         }
     }
 
     private User findActiveUser(UUID userId) {
         return userRepository.findById(userId)
                 .filter(UserService::isActive)
-                .orElseThrow(UserManagementErrors::profileNotFound);
+                .orElseThrow(BenjiCustomException.ProfileNotFoundException::new);
     }
 
     private void applyName(User user, String fullName) {
@@ -121,7 +121,7 @@ public class DefaultUserProfileService implements UserProfileService {
     private String normalizeUsername(String raw) {
         String value = raw.trim().toLowerCase();
         if (value.length() < 3 || value.length() > 30 || !value.matches("^[a-z0-9._]+$")) {
-            throw UserManagementErrors.invalidUsername();
+            throw new BenjiCustomException.InvalidUsernameException();
         }
         return value;
     }

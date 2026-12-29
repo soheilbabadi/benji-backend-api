@@ -1,9 +1,9 @@
 import type { AxiosError } from "axios";
 
 /**
- * Backend error codes for the OTP/auth flow, as produced by
- * `UserManagementErrors` (rendered as RFC 7807 ProblemDetail with a `code`
- * property). Mapped here to stable Persian user-facing messages.
+ * Backend error codes for the OTP/auth flow, as produced by the
+ * `BenjiCustomException` auth error types (rendered as RFC 7807 ProblemDetail
+ * with a `code` property). Mapped here to stable Persian user-facing messages.
  */
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   INVALID_MOBILE_NUMBER: "شماره موبایل معتبر نیست.",

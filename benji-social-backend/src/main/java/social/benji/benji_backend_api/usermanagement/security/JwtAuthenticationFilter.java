@@ -20,10 +20,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Validates the bearer access token and rebuilds a fresh principal from the
- * current database row, so status changes (BLOCKED/DELETED) take effect without
- * waiting for the short-lived JWT to expire. Never trusts stale JWT claims for
- * authorization decisions.
+ * Validates the bearer access token and builds the principal from it. Authorities
+ * come from the token's {@code roles} claim; the database row is still loaded for
+ * every request so account status (BLOCKED/DELETED) is re-checked and takes
+ * effect without waiting for the short-lived JWT to expire.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -43,9 +43,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     @NonNull HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, java.io.IOException {
         extractToken(request).ifPresent(token -> {
-            String subject = tokenProvider.verify(token);
-            if (subject != null) {
-                resolvePrincipal(subject).ifPresent(principal -> SecurityContextHolder.getContext()
+            JwtTokenProvider.ValidatedToken validated = tokenProvider.verifyClaims(token);
+            if (validated != null) {
+                resolvePrincipal(validated).ifPresent(principal -> SecurityContextHolder.getContext()
                         .setAuthentication(new UsernamePasswordAuthenticationToken(
                                 principal, null, principal.authorities())));
             }
@@ -53,15 +53,36 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private Optional<UserPrincipal> resolvePrincipal(String subject) {
+    /**
+     * Loads the account for status validation, then attaches the authorities
+     * asserted by the token. A token whose roles claim is missing or unusable
+     * yields no authorities, so it authenticates the subject without granting
+     * any privilege.
+     */
+    private Optional<UserPrincipal> resolvePrincipal(JwtTokenProvider.ValidatedToken validated) {
         try {
-            UUID userId = UUID.fromString(subject);
+            UUID userId = UUID.fromString(validated.subject());
             return userRepository.findById(userId)
                     .filter(UserService::isActive)
-                    .map(UserPrincipal::of);
+                    .map(user -> UserPrincipal.of(user, toAuthorities(validated.roles())));
         } catch (IllegalArgumentException e) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * Maps validated role claim values to authorities. {@code JwtTokenProvider}
+     * only forwards values that resolved to a declared {@code UserRole} in their
+     * canonical {@code ROLE_<ENUM>} form, so no prefixing or case-folding happens
+     * here — an unexpected value can never become an administrator authority.
+     */
+    private List<SimpleGrantedAuthority> toAuthorities(List<String> roles) {
+        if (roles.isEmpty()) {
+            return List.of();
+        }
+        return roles.stream()
+                .map(SimpleGrantedAuthority::new)
+                .toList();
     }
 
     private Optional<String> extractToken(HttpServletRequest request) {
@@ -81,14 +102,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public record UserPrincipal(UUID id, String maskedMobile,
                                 List<SimpleGrantedAuthority> authorities) {
 
-        public static UserPrincipal of(User user) {
+        public static UserPrincipal of(User user, List<SimpleGrantedAuthority> authorities) {
             String maskedMobile = user.getMobileNumber() == null
                     ? null
                     : MobileNumberNormalizer.mask(user.getMobileNumber());
-            return new UserPrincipal(
-                    user.getId(),
-                    maskedMobile,
-                    List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
+            return new UserPrincipal(user.getId(), maskedMobile, authorities);
         }
     }
 }
