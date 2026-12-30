@@ -11,9 +11,9 @@ import AppLink from "@/components/Link";
 import { FOOTER_NAV_ITEMS } from "@/config/navigation";
 
 const CONTACT_INFO = [
-  { icon: <EmailOutlinedIcon fontSize="small" />, label: "ایمیل", value: "info@benji.social", href: "mailto:info@benji.social" },
-  { icon: <PhoneOutlinedIcon fontSize="small" />, label: "تلفن", value: "۰۲۱-۱۲۳۴۵۶۷۸", href: "tel:+982112345678" },
-  { icon: <PlaceOutlinedIcon fontSize="small" />, label: "نشانی", value: "تهران، خیابان ولیعصر" },
+  { icon: <EmailOutlinedIcon fontSize="small" />, label: "ایمیل", value: "barzigan.co@gmail.com", href: "mailto:barzigan.co@gmail.com" },
+  { icon: <PhoneOutlinedIcon fontSize="small" />, label: "تلفن", value: "۰۹۰۳۱۳۷۸۱۰۳", href: "tel:+989031378103" },
+  { icon: <PlaceOutlinedIcon fontSize="small" />, label: "نشانی", value: "تهران، خیابان شهید رحیمی-کوچه سیار" },
 ];
 
 export default function AppFooter() {

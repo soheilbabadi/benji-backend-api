@@ -11,24 +11,33 @@ import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import AppLink from "@/components/Link";
 
+/** Office location, from the Google Maps share link below. */
+const OFFICE_LOCATION = {
+  lat: 35.7212255,
+  lng: 51.3386981,
+  mapsUrl: "https://maps.app.goo.gl/s4HpL5aH2HfHzZxYA",
+};
+
+const MAP_EMBED_URL = `https://www.google.com/maps?q=${OFFICE_LOCATION.lat},${OFFICE_LOCATION.lng}&z=17&output=embed`;
+
 const CONTACT_CHANNELS = [
   {
     icon: <EmailOutlinedIcon />,
     title: "ایمیل",
-    value: "info@benji.social",
-    href: "mailto:info@benji.social",
+    value: "barzigan.co@gmail.com",
+    href: "mailto:barzigan.co@gmail.com",
   },
   {
     icon: <PhoneOutlinedIcon />,
     title: "تلفن",
-    value: "۰۲۱-۱۲۳۴۵۶۷۸",
-    href: "tel:+982112345678",
+    value: "۰۹۰۳۱۳۷۸۱۰۳",
+    href: "tel:+989031378103",
   },
   {
     icon: <ChatOutlinedIcon />,
     title: "واتس‌اپ",
-    value: "۰۹۱۲۳۴۵۶۷۸۹",
-    href: "https://wa.me/989123456789",
+    value: "۰۹۰۳۱۳۷۸۱۰۳",
+    href: "https://wa.me/989031378103",
   },
   {
     icon: <SendOutlinedIcon />,
@@ -120,15 +129,27 @@ export default function ContactPage() {
               </Typography>
             </Box>
             <Typography variant="body2" component="p" color="text.secondary" sx={{ mb: 2 }}>
-              تهران، خیابان ولیعصر، بالاتر از میدان ونک، برج تجاری، طبقه ۴، واحد ۱۲
+              تهران، تهران، خیابان شهید رحیمی-کوچه سیار
+            </Typography>
+            <Typography variant="body2" component="p" color="text.secondary" sx={{ mb: 2 }}>
+              کد پستی: ۱۴۵۱۷۸۴۱۵۱
             </Typography>
             <Typography variant="body2" component="p" color="text.secondary" sx={{ mb: 2 }}>
               ساعات کاری: شنبه تا پنجشنبه، ۹ صبح تا ۶ عصر
             </Typography>
-            <Typography variant="body2" component="p" color="text.secondary">
+            <Typography variant="body2" component="p" color="text.secondary" sx={{ mb: 2 }}>
               در صورت نیاز به پشتیبانی فوری، از طریق واتس‌اپ یا تلگرام با ما در
               ارتباط باشید.
             </Typography>
+            <Link
+              href={OFFICE_LOCATION.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="hover"
+              sx={{ fontSize: "0.875rem", fontWeight: 600 }}
+            >
+              مسیریابی در گوگل مپ
+            </Link>
           </Paper>
         </Grid>
 
@@ -147,7 +168,7 @@ export default function ContactPage() {
           >
             <iframe
               title="موقعیت بنجی روی نقشه"
-              src="https://www.google.com/maps?q=Vanak%20Square%20Tehran&output=embed"
+              src={MAP_EMBED_URL}
               width="100%"
               height="100%"
               style={{ border: 0, display: "block", minHeight: 400 }}

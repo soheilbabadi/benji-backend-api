@@ -8,9 +8,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="65591c8b-f354-4706-aa80-459c223a369b" name="Changes" comment="first blog post">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/config/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/exception/BenjiExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/exception/BenjiExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(public)/contact/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(public)/contact/page.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
