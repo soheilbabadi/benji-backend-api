@@ -64,6 +64,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/lookups/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/lookups/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/lookups/**").hasRole("ADMIN")
+                // Error dispatches run without the JWT filter, so /error must be
+                // public or every forwarded error (403, 404, 500) turns into a 401.
+                .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/health").permitAll()
                 .requestMatchers("/api/actuator/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()

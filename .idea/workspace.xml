@@ -7,16 +7,10 @@
     <option name="selectedModelId" value="auto" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="65591c8b-f354-4706-aa80-459c223a369b" name="Changes" comment="add frontend branch">
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+    <list default="true" id="65591c8b-f354-4706-aa80-459c223a369b" name="Changes" comment="first blog post">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/domain/exception/PetErrors.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/domain/exception/PetErrors.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingProperties.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingProperties.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/PetPhotoService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/PetPhotoService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application-dev.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application-dev.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/exception/BenjiExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/exception/BenjiExceptionHandler.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -88,7 +82,6 @@
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "Spring Boot.BenjiBackendApiApplication.executor": "Debug",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "copilot.chat.legacySessionMetadata.migrated": "true",
@@ -265,6 +258,7 @@
     <MESSAGE value="add minio" />
     <MESSAGE value="finalize blog post" />
     <MESSAGE value="add frontend branch" />
-    <option name="LAST_COMMIT_MESSAGE" value="add frontend branch" />
+    <MESSAGE value="first blog post" />
+    <option name="LAST_COMMIT_MESSAGE" value="first blog post" />
   </component>
 </project>

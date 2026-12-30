@@ -38,8 +38,17 @@ public class BenjiExceptionHandler {
 
     private final MessageSource messageSource;
 
+    /**
+     * Resolves a localized message, falling back to the first argument (usually
+     * the exception message) when no bundle defines the key. Without the
+     * fallback a missing key throws inside the handler, the error is re-routed
+     * to /error, and the client gets an unrelated 401 instead of the real error.
+     */
     private String getMessage(String code, Object... args) {
-        return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
+        String fallback = args.length > 0 && args[0] != null
+                ? String.valueOf(args[0])
+                : "Internal server error";
+        return messageSource.getMessage(code, args, fallback, LocaleContextHolder.getLocale());
     }
 
     /**
@@ -173,6 +182,21 @@ public class BenjiExceptionHandler {
             BenjiCustomException.AccessDeniedException ex, HttpServletRequest request) {
         String localizedMessage = getMessage("exception.access_denied", ex.getMessage());
         return build(HttpStatus.FORBIDDEN, localizedMessage, request);
+    }
+
+    /** Thrown by service-level role checks (e.g. blog admin rules); a 403, not a 500. */
+    @ExceptionHandler(BenjiCustomException.ResourceForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleResourceForbiddenException(
+            BenjiCustomException.ResourceForbiddenException ex, HttpServletRequest request) {
+        String localizedMessage = getMessage("exception.access_denied", ex.getMessage());
+        return build(HttpStatus.FORBIDDEN, localizedMessage, request);
+    }
+
+    /** Unknown routes are a 404, not a 500. */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFound(
+            org.springframework.web.servlet.resource.NoResourceFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "Resource not found", request);
     }
 
     @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
