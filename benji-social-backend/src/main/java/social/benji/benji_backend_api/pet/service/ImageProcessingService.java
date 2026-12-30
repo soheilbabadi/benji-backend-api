@@ -67,6 +67,48 @@ public class ImageProcessingService {
     }
 
     /**
+     * Decompression-bomb guard: a small file can decode to a huge image (e.g.
+     * a few-MB PNG expanding to tens of thousands of pixels per side would
+     * need gigabytes of heap). Read dimensions from the image header first and
+     * reject anything above the cap before allocating the full raster.
+     */
+    public void requireDimensionsWithinCap(byte[] input, int maxDimension) {
+        try {
+            var stream = new javax.imageio.stream.MemoryCacheImageInputStream(
+                    new ByteArrayInputStream(input));
+            try {
+                var readers = ImageIO.getImageReaders(stream);
+                if (!readers.hasNext()) {
+                    throw new IllegalArgumentException("Unsupported or corrupt image data");
+                }
+                javax.imageio.ImageReader reader = readers.next();
+                try {
+                    reader.setInput(stream);
+                    int w = reader.getWidth(0);
+                    int h = reader.getHeight(0);
+                    if (w > maxDimension || h > maxDimension) {
+                        throw new DimensionsTooLargeException(w, h, maxDimension);
+                    }
+                } finally {
+                    reader.dispose();
+                }
+            } finally {
+                stream.close();
+            }
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Could not decode uploaded image", e);
+        }
+    }
+
+    /** Raised by {@link #requireDimensionsWithinCap} when either side exceeds the cap. */
+    public static class DimensionsTooLargeException extends IllegalArgumentException {
+        public DimensionsTooLargeException(int width, int height, int maxDimension) {
+            super("Image dimensions %dx%d exceed the maximum of %d px per side"
+                    .formatted(width, height, maxDimension));
+        }
+    }
+
+    /**
      * Decodes the input, applies EXIF orientation, and produces the three
      * variants. Throws {@link IllegalArgumentException} when the bytes cannot
      * be decoded as an image — callers validate content type before this.
@@ -79,6 +121,10 @@ public class ImageProcessingService {
             log.debug("WebP upload passed through without processing");
             return new ProcessedPhoto(null, null, null, true);
         }
+
+        // Defensive re-check: callers must invoke requireDimensionsWithinCap
+        // first so a decompression bomb never reaches the full decode below.
+        requireDimensionsWithinCap(input, properties.maxSourceDimension());
 
         BufferedImage source = decode(input);
         BufferedImage oriented = applyOrientation(source, readExifOrientation(input));

@@ -8,52 +8,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="65591c8b-f354-4706-aa80-459c223a369b" name="Changes" comment="add frontend branch">
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/skills/model-dto-mapper-hardening/SKILL.md" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/skills/model-dto-mapper-hardening/SKILL.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/skills/ownership-checks/SKILL.md" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/skills/ownership-checks/SKILL.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/skills/project-conventions/SKILL.md" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/skills/project-conventions/SKILL.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/BenjiBackendApiApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/BenjiBackendApiApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/domain/BlogCommentModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/domain/BlogCommentModel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/domain/BlogPostModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/domain/BlogPostModel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/BlogCommentDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/BlogCommentDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/BlogCommentMapper.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/BlogPostDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/BlogPostDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/BlogPostMapper.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/CreateBlogCommentDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/CreateBlogCommentDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/CreateBlogPostDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/CreateBlogPostDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/UpdateBlogPostDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/dto/UpdateBlogPostDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/service/impl/BlogCommentServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/service/impl/BlogCommentServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/service/impl/BlogPostServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/blog/service/impl/BlogPostServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/exception/BenjiCustomException.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/exception/BenjiCustomException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/domain/exception/UserManagementErrors.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/AuthenticationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/AuthenticationService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserAvatarService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserAvatarService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserProfileService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserProfileService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserRoleService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserRoleService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/DefaultUserService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/MobileNumberNormalizer.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/MobileNumberNormalizer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/OtpService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/OtpService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/TokenService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/service/TokenService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/web/OtpAuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/usermanagement/web/OtpAuthController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/API_MAP.md" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/API_MAP.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/comments/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/comments/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/layout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/moderation/page.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/posts/[id]/edit/EditPageClient.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/blog/posts/[id]/edit/EditPageClient.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(public)/blog/posts/[id]/PostDetailClient.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(public)/blog/posts/[id]/PostDetailClient.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/config/navigation.ts" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/config/navigation.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/auth/lib/auth-errors.ts" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/auth/lib/auth-errors.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/CommentCount.tsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/CommentForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/CommentForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/CommentItem.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/CommentItem.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/CommentsSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/CommentsSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/PostCard.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/PostCard.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/PostForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/components/PostForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/hooks/use-blog-comments.ts" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/hooks/use-blog-comments.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/hooks/use-blog-posts.ts" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/hooks/use-blog-posts.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/lib/format.ts" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/lib/format.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/types/blog.types.ts" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/types/blog.types.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/benji-social-front/src/features/blog/validation/blog.schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/features/blog/validation/blog.schema.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/domain/exception/PetErrors.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/domain/exception/PetErrors.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingProperties.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingProperties.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/ImageProcessingService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/PetPhotoService.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/pet/service/PetPhotoService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application-dev.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application-dev.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,6 +28,11 @@
       <entry key="_/home/soheil/Documents/github/benji-backend-api" value="3JzH2TIYsWHFlNo1dgCR77XDwl4" />
     </persistenceIdMap>
   </component>
+  <component name="DatabaseLocalColorSettings">
+    <colors>
+      <entry key="648f7813-e3e5-414b-993c-c4536e3c1b7f" value="" />
+    </colors>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
@@ -74,12 +42,12 @@
     &quot;assignee&quot;: &quot;soheilbabadi&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/soheilbabadi/benji-backend-api.git&quot;,
-    &quot;accountId&quot;: &quot;9842c62b-7de6-413f-9ad7-5a44a5e676d2&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/soheilbabadi/benji-backend-api.git",
+    "accountId": "e4edb75d-918f-477d-b80c-99861f1420c9"
   }
-}</component>
+}]]></component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
@@ -112,6 +80,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "Maven.benji-backend-api [clean,compile].executor": "Run",
     "Maven.benji-backend-api [package].executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
@@ -119,11 +88,16 @@
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "Spring Boot.BenjiBackendApiApplication.executor": "Debug",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
     "copilot.chat.legacySessionMetadata.migrated": "true",
     "copilot.sensitive.folder.allow.file_read./home/soheil/Documents/github/benji-backenapi/src/main/java/social/benji/benji_backend_api/blog/domain": "true",
     "git-widget-placeholder": "dev",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/home/soheil/Documents/github/benji-backend-api",
+    "last_opened_file_path": "/home/soheil/Desktop/benji-backend-api",
+    "node.js.detected.package.eslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "project.structure.last.edited": "Project",
     "project.structure.proportion": "0.15",
@@ -131,6 +105,11 @@
     "settings.editor.selected.configurable": "preferences.pluginManager",
     "ts.external.directory.path": "/home/soheil/Develop/ideaIU-2025.3/idea-IU-253.28294.334/plugins/javascript-plugin/jsLanguageServicesImpl/external",
     "vue.rearranger.settings.migration": "true"
+  },
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "postgresql"
+    ]
   }
 }]]></component>
   <component name="RecentsManager">
@@ -151,8 +130,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-cffe25b9f5b3-intellij.indexing.shared.core-IU-253.28294.334" />
-        <option value="bundled-js-predefined-d6986cc7102b-c7e53b3be11b-JavaScript-IU-253.28294.334" />
+        <option value="bundled-jdk-30f59d01ecdd-63390994e64e-intellij.indexing.shared.core-IU-262.8665.258" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.8665.258" />
       </set>
     </attachedChunks>
   </component>

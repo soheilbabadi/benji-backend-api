@@ -11,6 +11,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import lombok.extern.slf4j.Slf4j;
@@ -99,8 +101,15 @@ public class PetPhotoService {
 
             ImageProcessingService.ProcessedPhoto processed;
             try {
+                // Header-only dimension check first: a small file can still
+                // decode to a huge raster (decompression bomb), so the cap is
+                // enforced before any pixel data is allocated.
+                imageProcessing.requireDimensionsWithinCap(bytes,
+                        imageProperties.maxSourceDimension());
                 processed = imageProcessing.process(bytes, contentType);
-            } catch (RuntimeException e) {
+            } catch (ImageProcessingService.DimensionsTooLargeException e) {
+                throw PetErrors.photoDimensionsTooLarge(imageProperties.maxSourceDimension());
+            } catch (IllegalArgumentException e) {
                 throw PetErrors.unsupportedPhotoContentType(contentType);
             }
 
@@ -151,11 +160,45 @@ public class PetPhotoService {
     private PetPhoto commitWithCompensation(UUID petId, PetPhoto photo, List<String> uploadedKeys) {
         try {
             PetPhoto saved = photoRepository.saveAndFlush(photo);
-            removePreviousPhotos(petId, photo.getId());
+            // Collect the superseded rows now, but delete their storage
+            // objects only after the transaction commits: a commit-time
+            // rollback must not leave DB rows pointing at deleted objects.
+            List<String> supersededKeys = collectPreviousPhotoKeys(petId, photo.getId());
+            afterCommit(() -> deleteObjects(supersededKeys));
             return saved;
         } catch (RuntimeException e) {
             compensate(uploadedKeys, petId);
             throw e;
+        }
+    }
+
+    /**
+     * Runs {@code action} after the current transaction commits successfully;
+     * when there is no active transaction it runs immediately. Storage
+     * cleanup is deliberately deferred this way so a rollback never deletes
+     * objects the database still references.
+     */
+    private void afterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    action.run();
+                }
+            });
+        } else {
+            action.run();
+        }
+    }
+
+    /** Best-effort object deletion for a set of keys; failures are logged, not thrown. */
+    private void deleteObjects(List<String> keys) {
+        for (String key : keys) {
+            try {
+                storage.delete(storageProperties.bucketName(), key);
+            } catch (RuntimeException e) {
+                log.warn("Could not delete superseded pet photo object {} (orphan cleanup needed)", key, e);
+            }
         }
     }
 
@@ -185,16 +228,23 @@ public class PetPhotoService {
     public void deletePhoto(UUID petId, UUID ownerId) {
         pets.requireOwnedPet(petId, ownerId);
         // Idempotent: a pet without a photo is not an error; nothing to remove.
+        List<String> keys = new ArrayList<>();
         for (PetPhoto photo : photoRepository.findByPetId(petId)) {
             photoRepository.delete(photo);
-            for (String key : allObjectKeys(photo)) {
+            keys.addAll(allObjectKeys(photo));
+        }
+        // Delete objects only after commit: if the transaction rolls back the
+        // rows survive and their bytes must still exist.
+        List<String> keysToDelete = keys;
+        afterCommit(() -> {
+            for (String key : keysToDelete) {
                 try {
                     storage.delete(storageProperties.bucketName(), key);
                 } catch (RuntimeException e) {
-                    throw PetErrors.photoStorageFailure();
+                    log.warn("Could not delete pet photo object {} after delete (orphan cleanup needed)", key, e);
                 }
             }
-        }
+        });
     }
 
     /**
@@ -246,15 +296,16 @@ public class PetPhotoService {
         return photo.getObjectKey().equals(objectKey) ? photo.getFileSizeBytes() : -1;
     }
 
-    private void removePreviousPhotos(UUID petId, UUID keepId) {
+    /** Deletes the superseded rows; their storage keys are returned for deferred cleanup. */
+    private List<String> collectPreviousPhotoKeys(UUID petId, UUID keepId) {
+        List<String> keys = new ArrayList<>();
         photoRepository.findByPetId(petId).stream()
                 .filter(p -> !p.getId().equals(keepId))
                 .forEach(p -> {
                     photoRepository.delete(p);
-                    for (String key : allObjectKeys(p)) {
-                        storage.delete(storageProperties.bucketName(), key);
-                    }
+                    keys.addAll(allObjectKeys(p));
                 });
+        return keys;
     }
 
     private static List<String> allObjectKeys(PetPhoto photo) {
@@ -297,7 +348,7 @@ public class PetPhotoService {
     }
 
     private void validateMagicBytes(byte[] bytes, String contentType) {
-        if (bytes.length < 3) {
+        if (bytes.length < 4) {
             throw PetErrors.emptyPhoto();
         }
         boolean matches = switch (contentType.toLowerCase()) {

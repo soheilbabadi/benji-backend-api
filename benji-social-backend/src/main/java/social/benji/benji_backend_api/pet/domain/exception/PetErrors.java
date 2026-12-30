@@ -117,6 +117,13 @@ public final class PetErrors {
                 HttpStatus.BAD_REQUEST, 0, BenjiCustomException.ErrorFormat.PET_API);
     }
 
+    public static BenjiCustomException photoDimensionsTooLarge(int maxDimension) {
+        return new BenjiCustomException(
+                "PHOTO_DIMENSIONS_TOO_LARGE",
+                "The photo resolution exceeds the maximum allowed " + maxDimension + " px per side.",
+                HttpStatus.BAD_REQUEST, 0, BenjiCustomException.ErrorFormat.PET_API);
+    }
+
     public static BenjiCustomException emptyPhoto() {
         return new BenjiCustomException(
                 "EMPTY_PHOTO",

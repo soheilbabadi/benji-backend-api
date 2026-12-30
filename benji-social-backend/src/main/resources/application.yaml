@@ -180,6 +180,9 @@ app:
     full-size-max-dimension: 2000
     standard-max-dimension: 800
     thumbnail-max-dimension: 300
+    # Decompression-bomb guard: reject uploads whose decoded dimensions exceed
+    # this before allocating the full raster (checked from the image header).
+    max-source-dimension: 20000
     # JPEG output quality (0..1). The JDK has no WebP encoder, so variants are
     # always JPEG; WebP uploads pass through unprocessed.
     jpeg-quality: 0.82

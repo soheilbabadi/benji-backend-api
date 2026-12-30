@@ -187,6 +187,7 @@ app:
     full-size-max-dimension: 2000
     standard-max-dimension: 800
     thumbnail-max-dimension: 300
+    max-source-dimension: 20000
     jpeg-quality: 0.82
     keep-original: true
 

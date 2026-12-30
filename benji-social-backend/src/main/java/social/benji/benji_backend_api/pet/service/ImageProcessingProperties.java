@@ -12,6 +12,7 @@ public record ImageProcessingProperties(
         int fullSizeMaxDimension,
         int standardMaxDimension,
         int thumbnailMaxDimension,
+        int maxSourceDimension,
         float jpegQuality,
         boolean keepOriginal) {
 
@@ -24,6 +25,11 @@ public record ImageProcessingProperties(
         }
         if (thumbnailMaxDimension <= 0) {
             thumbnailMaxDimension = 300;
+        }
+        if (maxSourceDimension <= 0) {
+            // Decompression-bomb guard: well above any real camera output,
+            // far below what a crafted image could expand to in memory.
+            maxSourceDimension = 20000;
         }
         if (jpegQuality <= 0 || jpegQuality > 1f) {
             jpegQuality = 0.82f;
