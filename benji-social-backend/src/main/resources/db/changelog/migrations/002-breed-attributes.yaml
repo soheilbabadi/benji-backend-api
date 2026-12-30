@@ -1,0 +1,70 @@
+databaseChangeLog:
+  # ---------------------------------------------------------------------------
+  # Extend `breeds` with the descriptive attributes carried by the dog-breed
+  # source data (category, demeanour/energy/grooming/shedding/trainability
+  # category+value pairs, size and lifespan ranges, popularity, temperament).
+  #
+  # Every new column is nullable: the existing rows, and the MIXED/UNKNOWN
+  # sentinel rows, have no source data for them.
+  #
+  # `breeds_aud` mirrors the entity because Breed is @Audited — Envers requires
+  # the audit table to carry the same columns, so both are altered here.
+  #
+  # Idempotent via preConditions (onFail: MARK_RAN), so re-running is a no-op.
+  # ---------------------------------------------------------------------------
+
+  - changeSet:
+      id: breed-attributes-001-add-columns
+      author: benji
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                columnName: category
+                schemaName: public
+                tableName: breeds
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS category VARCHAR(100);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS demeanor_category VARCHAR(50);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS demeanor_value NUMERIC(3,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS description TEXT;
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS energy_level_category VARCHAR(50);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS energy_level_value NUMERIC(3,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS grooming_frequency_category VARCHAR(50);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS grooming_frequency_value NUMERIC(3,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS max_expectancy INTEGER;
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS max_height NUMERIC(6,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS max_weight NUMERIC(6,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS min_expectancy INTEGER;
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS min_height NUMERIC(6,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS min_weight NUMERIC(6,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS popularity INTEGER;
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS shedding_category VARCHAR(50);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS shedding_value NUMERIC(3,2);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS temperament VARCHAR(500);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS trainability_category VARCHAR(50);
+              ALTER TABLE breeds ADD COLUMN IF NOT EXISTS trainability_value NUMERIC(3,2);
+
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS category VARCHAR(100);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS demeanor_category VARCHAR(50);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS demeanor_value NUMERIC(3,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS description TEXT;
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS energy_level_category VARCHAR(50);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS energy_level_value NUMERIC(3,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS grooming_frequency_category VARCHAR(50);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS grooming_frequency_value NUMERIC(3,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS max_expectancy INTEGER;
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS max_height NUMERIC(6,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS max_weight NUMERIC(6,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS min_expectancy INTEGER;
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS min_height NUMERIC(6,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS min_weight NUMERIC(6,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS popularity INTEGER;
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS shedding_category VARCHAR(50);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS shedding_value NUMERIC(3,2);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS temperament VARCHAR(500);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS trainability_category VARCHAR(50);
+              ALTER TABLE breeds_aud ADD COLUMN IF NOT EXISTS trainability_value NUMERIC(3,2);

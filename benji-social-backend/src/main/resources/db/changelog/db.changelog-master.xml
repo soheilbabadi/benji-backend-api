@@ -6,6 +6,8 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd">
 
     <include file="db/changelog/baseline/001-hibernate-baseline.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/migrations/002-breed-attributes.yaml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/migrations/003-pet-photo-variants.yaml" relativeToChangelogFile="false"/>
     <include file="db/changelog/seed/001-seed-admin-user-and-otp.yaml" relativeToChangelogFile="false"/>
-    
+    <include file="db/changelog/seed/002-seed-breeds.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

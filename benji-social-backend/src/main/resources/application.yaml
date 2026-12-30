@@ -173,6 +173,20 @@ app:
     last-name: Admin
     email: admin@benji.social
 
+  # Image processing for pet photo variants (full-size / standard / thumbnail).
+  image-processing:
+    # Longest-side cap in px for each variant. Aspect ratio is always kept and
+    # images are never upscaled.
+    full-size-max-dimension: 2000
+    standard-max-dimension: 800
+    thumbnail-max-dimension: 300
+    # JPEG output quality (0..1). The JDK has no WebP encoder, so variants are
+    # always JPEG; WebP uploads pass through unprocessed.
+    jpeg-quality: 0.82
+    # true = object_key keeps the untouched original upload; the processed
+    # full-size (capped) variant is stored only when false.
+    keep-original: true
+
   object-storage:
     endpoint: ${OBJECT_STORAGE_ENDPOINT:http://localhost:8333}
     access-key: ${OBJECT_STORAGE_ACCESS_KEY:benji-access-key}

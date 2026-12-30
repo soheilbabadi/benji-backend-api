@@ -35,3 +35,13 @@ export interface UpdateUserProfileDto {
   birthDate?: string;
   gender?: string;
 }
+
+/**
+ * Mirrors the backend `UserAvatarService.AvatarDto` returned by the avatar
+ * endpoints. `objectKey` is the backend-generated storage key and `url` is a
+ * short-lived presigned GET URL (null when no avatar is set).
+ */
+export interface UserAvatarDto {
+  objectKey: string | null;
+  url: string | null;
+}

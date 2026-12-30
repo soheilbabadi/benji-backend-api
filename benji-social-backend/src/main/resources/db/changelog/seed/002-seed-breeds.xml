@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-5.0.xsd">
+
+    <!--
+      Seed the breeds lookup table.
+
+      Two groups of rows:
+
+      1. The MIXED and UNKNOWN sentinels for DOG and CAT. Breed.java documents
+         these as seeded special rows so the pet form always has an honest option
+         without nullable-column semantics. They carry no attribute data, so the
+         new columns stay null. Fixed UUIDs keep them stable across environments.
+
+      2. The dog breeds from the source dataset, loaded from dogBreed-seed.csv via
+         loadData. loadData is used rather than explicit INSERTs: ~278 rows with
+         long free-text descriptions would be thousands of lines of unreadable SQL.
+
+      Row ids are UUID v5 derived from the breed name (DNS namespace), so they are
+      deterministic and stable - the source file's own `id` column has gaps and is
+      not used. Breed names are unique in the source, so the derived ids are too.
+
+      Idempotency: loadData cannot express ON CONFLICT, so each changeSet is
+      guarded by a preCondition that skips it once its rows already exist.
+      Liquibase additionally records every changeSet once in the changelog table.
+
+      Not context-gated: breeds are reference data backing a public endpoint
+      (GET /api/v1/pets/breeds) in every environment, unlike the dev-only admin
+      seed.
+    -->
+
+    <changeSet id="breed-seed-001-special-rows" author="benji">
+        <!-- Run only while the sentinels are absent; skip once they exist. -->
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT count(*) FROM breeds WHERE is_mixed OR is_unknown
+            </sqlCheck>
+        </preConditions>
+        <comment>Seed the MIXED and UNKNOWN sentinel breeds for DOG and CAT.</comment>
+        <sql splitStatements="true"><![CDATA[
+INSERT INTO breeds (id, species, name, is_mixed, is_unknown, created_at)
+VALUES
+    ('0f8a1b2c-3d4e-5f60-7182-93a4b5c6d7e8', 'DOG', 'Mixed',   TRUE,  FALSE, (now() AT TIME ZONE 'UTC')),
+    ('1e9b2c3d-4f50-6a71-8293-a4b5c6d7e8f9', 'DOG', 'Unknown', FALSE, TRUE,  (now() AT TIME ZONE 'UTC')),
+    ('2fac3d4e-5a61-7b82-93a4-b5c6d7e8f90a', 'CAT', 'Mixed',   TRUE,  FALSE, (now() AT TIME ZONE 'UTC')),
+    ('3ebd4e5f-6b72-8c93-a4b5-c6d7e8f90a1b', 'CAT', 'Unknown', FALSE, TRUE,  (now() AT TIME ZONE 'UTC'))
+ON CONFLICT (id) DO NOTHING;
+        ]]></sql>
+    </changeSet>
+
+    <changeSet id="breed-seed-002-dog-breeds" author="benji">
+        <!-- Run only while no CSV-sourced dog breeds are present. -->
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT count(*) FROM breeds WHERE species = 'DOG' AND NOT is_mixed AND NOT is_unknown
+            </sqlCheck>
+        </preConditions>
+        <comment>Load the dog breeds from the source CSV.</comment>
+        <loadData
+                file="db/changelog/seed/dogBreed-seed.csv"
+                relativeToChangelogFile="false"
+                encoding="UTF-8"
+                tableName="breeds"
+                separator=","
+                quotchar="&quot;"
+                usePreparedStatements="true">
+            <column name="id"                       type="UUID"/>
+            <column name="species"                  type="STRING"/>
+            <column name="name"                     type="STRING"/>
+            <column name="is_mixed"                 type="BOOLEAN"/>
+            <column name="is_unknown"               type="BOOLEAN"/>
+            <column name="category"                 type="STRING"/>
+            <column name="demeanor_category"        type="STRING"/>
+            <column name="demeanor_value"           type="NUMERIC"/>
+            <column name="description"              type="STRING"/>
+            <column name="energy_level_category"    type="STRING"/>
+            <column name="energy_level_value"       type="NUMERIC"/>
+            <column name="grooming_frequency_category" type="STRING"/>
+            <column name="grooming_frequency_value" type="NUMERIC"/>
+            <column name="max_expectancy"           type="NUMERIC"/>
+            <column name="max_height"               type="NUMERIC"/>
+            <column name="max_weight"               type="NUMERIC"/>
+            <column name="min_expectancy"           type="NUMERIC"/>
+            <column name="min_height"               type="NUMERIC"/>
+            <column name="min_weight"               type="NUMERIC"/>
+            <column name="popularity"               type="NUMERIC"/>
+            <column name="shedding_category"        type="STRING"/>
+            <column name="shedding_value"           type="NUMERIC"/>
+            <column name="temperament"              type="STRING"/>
+            <column name="trainability_category"    type="STRING"/>
+            <column name="trainability_value"       type="NUMERIC"/>
+            <!-- Fixed seed date: breeds.created_at is NOT NULL and the source file
+                 carries no creation time. PostgreSQL casts the date literal to
+                 timestamptz on insert. -->
+            <column name="created_at" type="DATE"/>
+        </loadData>
+    </changeSet>
+
+</databaseChangeLog>

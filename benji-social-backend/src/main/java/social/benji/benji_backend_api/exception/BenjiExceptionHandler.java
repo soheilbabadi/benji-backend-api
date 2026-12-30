@@ -15,10 +15,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.net.URI;
 import java.time.Instant;
@@ -36,6 +40,15 @@ public class BenjiExceptionHandler {
 
     private String getMessage(String code, Object... args) {
         return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
+    }
+
+    /**
+     * Resolves a localized message for {@code code}, falling back to
+     * {@code fallback} when no message bundle defines the key. Keeps upload
+     * validation errors client-readable even without a messages file.
+     */
+    private String getMessageOrDefault(String code, String fallback, Object... args) {
+        return messageSource.getMessage(code, args, fallback, LocaleContextHolder.getLocale());
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, HttpServletRequest request) {
@@ -90,6 +103,40 @@ public class BenjiExceptionHandler {
             MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
         String message = "'" + ex.getValue() + "' is not a valid value for parameter '" + ex.getName() + "'";
         log.warn("Bad request parameter at {} — {}", request.getRequestURI(), message);
+        return build(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    /**
+     * A multipart body that exceeds the servlet container limit is rejected
+     * before any controller runs; without this handler it would surface as a
+     * generic 500 instead of a client error.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(
+            MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        String message = getMessageOrDefault("exception.upload_too_large",
+                "Uploaded file is too large.");
+        log.warn("Upload rejected at {} — {}", request.getRequestURI(), message);
+        return build(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    /** Malformed multipart bodies (missing boundary, truncated parts) are client errors. */
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ErrorResponse> handleMultipartException(
+            MultipartException ex, HttpServletRequest request) {
+        String message = getMessageOrDefault("exception.multipart_invalid",
+                "Request must be a valid multipart/form-data upload.");
+        log.warn("Invalid multipart request at {} — {}", request.getRequestURI(), message);
+        return build(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    /** A required upload field or request parameter was omitted by the client. */
+    @ExceptionHandler({MissingServletRequestPartException.class, MissingServletRequestParameterException.class})
+    public ResponseEntity<ErrorResponse> handleMissingUploadPart(
+            Exception ex, HttpServletRequest request) {
+        String message = getMessageOrDefault("exception.upload_part_missing",
+                "A required file field is missing from the request.");
+        log.warn("Missing upload part at {} — {}", request.getRequestURI(), message);
         return build(HttpStatus.BAD_REQUEST, message, request);
     }
 

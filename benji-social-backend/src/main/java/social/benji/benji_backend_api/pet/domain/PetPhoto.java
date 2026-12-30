@@ -36,9 +36,21 @@ public class PetPhoto {
     @Column(name = "pet_id", nullable = false, updatable = false)
     private UUID petId;
 
-    /** Backend-generated object key, e.g. pets/{petId}/photos/{uuid}.jpg */
+    /**
+     * Backend-generated object key, e.g. pets/{petId}/photos/{uuid}.jpg. When
+     * the keep-original policy is on this is the untouched upload; otherwise
+     * it is the processed full-size (capped) variant.
+     */
     @Column(name = "object_key", nullable = false, unique = true, length = 255)
     private String objectKey;
+
+    /** Object key of the standard (default served) variant, e.g. ...-{uuid}-std.jpg */
+    @Column(name = "standard_object_key", length = 255)
+    private String standardObjectKey;
+
+    /** Object key of the thumbnail variant, e.g. ...-{uuid}-thumb.jpg */
+    @Column(name = "thumbnail_object_key", length = 255)
+    private String thumbnailObjectKey;
 
     @Column(name = "content_type", nullable = false, length = 50)
     private String contentType;

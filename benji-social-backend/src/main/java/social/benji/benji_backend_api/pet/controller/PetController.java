@@ -36,6 +36,7 @@ import social.benji.benji_backend_api.pet.domain.Pet;
 import social.benji.benji_backend_api.pet.valueobject.PetSpecies;
 import social.benji.benji_backend_api.pet.repository.BreedRepository;
 import social.benji.benji_backend_api.pet.repository.PetPhotoRepository;
+import social.benji.benji_backend_api.pet.service.PhotoSize;
 import social.benji.benji_backend_api.pet.service.PetPhotoService;
 import social.benji.benji_backend_api.pet.service.PetProfileService;
 import social.benji.benji_backend_api.pet.service.PetService;
@@ -315,25 +316,31 @@ public class PetController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Get a short-lived pet profile photo URL")
+    @Operation(summary = "Get a short-lived pet profile photo URL", description = "size selects the variant: original | standard | thumb. Default: standard.")
 
     @GetMapping("/{petId}/photo-url")
     public Map<String, String> photoUrl(@Parameter(description = "pet identifier") @PathVariable UUID petId,
+                                        @Parameter(description = "size variant: original, standard or thumb (default standard)")
+                                        @RequestParam(name = "size", defaultValue = "standard") String size,
                                         @AuthenticationPrincipal UserPrincipal principal) {
-        return Map.of("url", petPhotoService.getPhotoAccessUrl(petId, principal.id()));
+        return Map.of("url", petPhotoService.getPhotoAccessUrl(petId, principal.id(), PhotoSize.from(size)));
     }
 
     /** Streams the profile photo bytes; ownership enforced, storage details hidden. */
-    @Operation(summary = "Stream an owned pet’s profile photo", description = "Streams raw bytes with the stored content type; internal storage paths are never exposed.")
+    @Operation(summary = "Stream an owned pet’s profile photo", description = "size selects the variant: original | standard | thumb. Default: standard. Streams raw bytes with the stored content type; internal storage paths are never exposed.")
 
     @GetMapping("/{petId}/photo")
     ResponseEntity<org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody> getPhoto(
             @Parameter(description = "pet identifier") @PathVariable UUID petId,
+            @Parameter(description = "size variant: original, standard or thumb (default standard)")
+            @RequestParam(name = "size", defaultValue = "standard") String size,
             @AuthenticationPrincipal UserPrincipal principal) {
-        PetPhotoService.PhotoContent photo = petPhotoService.getPhotoContent(petId, principal.id());
+        PetPhotoService.PhotoContent photo = petPhotoService.getPhotoContent(petId, principal.id(), PhotoSize.from(size));
         org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
         headers.setContentType(org.springframework.http.MediaType.parseMediaType(photo.contentType()));
-        headers.setContentLength(photo.sizeBytes());
+        if (photo.sizeBytes() > 0) {
+            headers.setContentLength(photo.sizeBytes());
+        }
         headers.setCacheControl("private, max-age=300");
         return new ResponseEntity<>(out -> {
             try (java.io.InputStream in = photo.content()) {

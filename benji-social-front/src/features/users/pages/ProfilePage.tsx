@@ -1,25 +1,34 @@
 "use client";
 
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import Alert from "@mui/material/Alert";
-import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
+import { useToast } from "@/lib/toast-provider";
+import AvatarUpload from "../components/AvatarUpload";
+import { useUploadAvatar } from "../hooks/use-avatar-mutation";
 import { useProfile } from "../hooks/use-profile";
+import { getUserErrorMessage } from "../lib/user-errors";
 
 function displayName(name?: string, username?: string): string {
   return name?.trim() || username?.trim() || "کاربر بنجی";
 }
 
 /**
- * Read-only view of the signed-in user's profile. Editing lives elsewhere; this
- * page only presents what `GET /api/users/profile/me` returns.
+ * View of the signed-in user's profile. General profile editing lives
+ * elsewhere; the profile picture can be uploaded/replaced here through the
+ * backend avatar endpoint (`POST /api/users/profile/me/avatar`), which persists
+ * the new picture on the user row itself.
  */
 export default function ProfilePage() {
   const { data: profile, isLoading, isError } = useProfile();
+  const uploadAvatar = useUploadAvatar();
+  const { showToast } = useToast();
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   if (isLoading) {
     return (
@@ -34,6 +43,18 @@ export default function ProfilePage() {
   }
 
   const name = displayName(profile.name, profile.username);
+
+  const handleUpload = async (file: File): Promise<boolean> => {
+    setUploadError(null);
+    try {
+      await uploadAvatar.mutateAsync(file);
+      showToast("تصویر پروفایل با موفقیت به‌روزرسانی شد.", "success");
+      return true;
+    } catch (error) {
+      setUploadError(getUserErrorMessage(error));
+      return false;
+    }
+  };
 
   const rows: Array<{ label: string; value?: string }> = [
     { label: "نام", value: profile.name },
@@ -52,11 +73,26 @@ export default function ProfilePage() {
 
       <Card elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
         <CardContent sx={{ p: 3 }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-            <Avatar src={profile.avatarUrl} alt={name} sx={{ width: 64, height: 64 }}>
-              {name.slice(0, 1)}
-            </Avatar>
-            <Box>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 3,
+              flexWrap: "wrap",
+              mb: 3,
+            }}
+          >
+            <Box sx={{ flex: "1 1 320px", maxWidth: 420 }}>
+              <AvatarUpload
+                currentAvatarUrl={profile.avatarUrl}
+                displayName={name}
+                isUploading={uploadAvatar.isPending}
+                uploadError={uploadError}
+                onUpload={handleUpload}
+                onFileSelected={() => setUploadError(null)}
+              />
+            </Box>
+            <Box sx={{ minWidth: 160 }}>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 {name}
               </Typography>

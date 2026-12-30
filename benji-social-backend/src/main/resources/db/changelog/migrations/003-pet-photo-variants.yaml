@@ -1,0 +1,36 @@
+databaseChangeLog:
+  # ---------------------------------------------------------------------------
+  # Extend `pet_photos` with the object keys of the processed photo variants
+  # (standard served size + thumbnail). `object_key` keeps pointing at the
+  # full-size object — the untouched original upload when the keep-original
+  # policy is on, otherwise the capped full-size variant.
+  #
+  # New columns are nullable: photos uploaded before this change have no
+  # variants; serving falls back to `object_key` for those rows.
+  #
+  # `pet_photos_aud` mirrors the entity because PetPhoto is @Audited — Envers
+  # requires the audit table to carry the same columns, so both are altered.
+  #
+  # Idempotent via preConditions (onFail: MARK_RAN), same convention as
+  # 002-breed-attributes.yaml.
+  # ---------------------------------------------------------------------------
+
+  - changeSet:
+      id: pet-photo-variants-001-add-columns
+      author: benji
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                columnName: standard_object_key
+                schemaName: public
+                tableName: pet_photos
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE pet_photos ADD COLUMN IF NOT EXISTS standard_object_key VARCHAR(255);
+              ALTER TABLE pet_photos ADD COLUMN IF NOT EXISTS thumbnail_object_key VARCHAR(255);
+
+              ALTER TABLE pet_photos_aud ADD COLUMN IF NOT EXISTS standard_object_key VARCHAR(255);
+              ALTER TABLE pet_photos_aud ADD COLUMN IF NOT EXISTS thumbnail_object_key VARCHAR(255);
