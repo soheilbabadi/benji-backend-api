@@ -42,8 +42,8 @@ const CONTACT_CHANNELS = [
   {
     icon: <SendOutlinedIcon />,
     title: "تلگرام",
-    value: "@benji_support",
-    href: "https://t.me/benji_support",
+    value: "@benjisocial",
+    href: "https://t.me/benjisocial",
   },
 ];
 

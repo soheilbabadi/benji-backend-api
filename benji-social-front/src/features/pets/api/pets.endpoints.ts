@@ -1,0 +1,23 @@
+export const PETS_ENDPOINTS = {
+  list: "/api/v1/pets",
+  create: "/api/v1/pets",
+  detail: (petId: string) => `/api/v1/pets/${petId}`,
+  update: (petId: string) => `/api/v1/pets/${petId}`,
+  archive: (petId: string) => `/api/v1/pets/${petId}`,
+  restore: (petId: string) => `/api/v1/pets/${petId}/restore`,
+  markDeceased: (petId: string) => `/api/v1/pets/${petId}/deceased`,
+  markLost: (petId: string) => `/api/v1/pets/${petId}/status/lost`,
+  markFound: (petId: string) => `/api/v1/pets/${petId}/status/found`,
+  markRecovered: (petId: string) => `/api/v1/pets/${petId}/status/recovered`,
+  markRehomed: (petId: string) => `/api/v1/pets/${petId}/status/rehomed`,
+  updateBasicInfo: (petId: string) => `/api/v1/pets/${petId}/basic-info`,
+  updatePhysical: (petId: string) => `/api/v1/pets/${petId}/physical`,
+  updateIdentification: (petId: string) => `/api/v1/pets/${petId}/identification`,
+  updateBehavior: (petId: string) => `/api/v1/pets/${petId}/behavior`,
+  updateNutrition: (petId: string) => `/api/v1/pets/${petId}/nutrition`,
+  uploadPhoto: (petId: string) => `/api/v1/pets/${petId}/photo`,
+  photoUrl: (petId: string, size?: "original" | "standard" | "thumb") =>
+    `/api/v1/pets/${petId}/photo-url${size ? `?size=${size}` : ""}`,
+  deletePhoto: (petId: string) => `/api/v1/pets/${petId}/photo`,
+  breeds: "/api/v1/pets/breeds",
+} as const;

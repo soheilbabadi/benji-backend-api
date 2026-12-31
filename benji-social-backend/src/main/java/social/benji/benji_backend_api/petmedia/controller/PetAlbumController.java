@@ -42,7 +42,7 @@ public class PetAlbumController {
     public ResponseEntity<AlbumResponse> create(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                                 @Valid @RequestBody CreateAlbumRequest request,
                                                 @AuthenticationPrincipal UserPrincipal principal) {
-        PetAlbum album = albumService.createAlbum(principal.id(), petId, request.name(), request.description());
+        PetAlbum album = albumService.createAlbum(petId, principal.id(), request.name(), request.description());
         return ResponseEntity.status(HttpStatus.CREATED).body(AlbumResponse.from(album));
     }
 

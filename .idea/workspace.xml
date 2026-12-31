@@ -7,8 +7,14 @@
     <option name="selectedModelId" value="auto" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="65591c8b-f354-4706-aa80-459c223a369b" name="Changes" comment="first blog post">
+    <list default="true" id="65591c8b-f354-4706-aa80-459c223a369b" name="Changes" comment="fix adreess">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/petmedia/controller/PetAlbumController.java" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-backend/src/main/java/social/benji/benji_backend_api/petmedia/controller/PetAlbumController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-front/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-front/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/pets/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(dashboard)/dashboard/pets/page.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(public)/contact/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(public)/contact/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/benji-social-front/src/app/(public)/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/benji-social-front/src/app/(public)/page.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -94,7 +100,7 @@
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.0",
     "settings.editor.selected.configurable": "preferences.pluginManager",
-    "ts.external.directory.path": "/home/soheil/Develop/ideaIU-2025.3/idea-IU-253.28294.334/plugins/javascript-plugin/jsLanguageServicesImpl/external",
+    "ts.external.directory.path": "/home/soheil/Desktop/benji-backend-api/benji-social-front/node_modules/typescript/lib",
     "vue.rearranger.settings.migration": "true"
   },
   "keyToStringList": {
@@ -257,6 +263,7 @@
     <MESSAGE value="finalize blog post" />
     <MESSAGE value="add frontend branch" />
     <MESSAGE value="first blog post" />
-    <option name="LAST_COMMIT_MESSAGE" value="first blog post" />
+    <MESSAGE value="fix adreess" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix adreess" />
   </component>
 </project>
