@@ -39,6 +39,7 @@ public class BlogPostModel {
     private String excerpt;
     /** Cover/hero image URL or attachment id for cards and social share previews. */
     private String coverImageUrl;
+    /** Full post body; HTML markup is rendered as HTML on the public post page. */
     private String content;
     @Indexed
     private String authorId;

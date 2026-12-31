@@ -17,6 +17,7 @@ import social.benji.benji_backend_api.blog.mapper.BlogPostMapper;
 import social.benji.benji_backend_api.blog.repository.BlogCommentRepository;
 import social.benji.benji_backend_api.blog.repository.BlogPostRepository;
 import social.benji.benji_backend_api.blog.security.BlogAuthorizationService;
+import social.benji.benji_backend_api.blog.service.BlogHtmlSanitizer;
 import social.benji.benji_backend_api.blog.service.BlogPostService;
 import social.benji.benji_backend_api.exception.BenjiCustomException;
 import social.benji.benji_backend_api.usermanagement.security.JwtAuthenticationFilter.UserPrincipal;
@@ -54,6 +55,7 @@ public class BlogPostServiceImpl implements BlogPostService {
     private final BlogCommentRepository blogCommentRepository;
     private final BlogPostMapper blogPostMapper;
     private final BlogAuthorizationService blogAuthorization;
+    private final BlogHtmlSanitizer blogHtmlSanitizer;
 
     @Override
     public Page<BlogPostDto> list(BlogPostStatus status, int page, int size, UserPrincipal viewer) {
@@ -120,9 +122,15 @@ public class BlogPostServiceImpl implements BlogPostService {
         if (model.getBlogPostStatus() == null) {
             model.setBlogPostStatus(BlogPostStatus.DRAFT);
         }
+        String safeContent = blogHtmlSanitizer.sanitize(dto.getContent());
+        if (safeContent == null || safeContent.isBlank()) {
+            throw new BenjiCustomException.ValidationException(
+                    "Blog post content must contain visible text after HTML sanitization");
+        }
+        model.setContent(safeContent);
         model.setSlug(buildUniqueSlug(dto.getTitle()));
-        model.setExcerpt(buildExcerpt(dto.getContent()));
-        model.setReadingTimeMinutes(estimateReadingTimeMinutes(dto.getContent()));
+        model.setExcerpt(buildExcerpt(safeContent));
+        model.setReadingTimeMinutes(estimateReadingTimeMinutes(safeContent));
         model.setPublished(BlogPostStatus.PUBLISHED == model.getBlogPostStatus());
         if (Boolean.TRUE.equals(model.getPublished())) {
             model.setPublishedAt(Instant.now());
@@ -156,8 +164,14 @@ public class BlogPostServiceImpl implements BlogPostService {
             model.setPublishedAt(null);
         }
         if (dto != null && dto.getContent() != null) {
-            model.setExcerpt(buildExcerpt(dto.getContent()));
-            model.setReadingTimeMinutes(estimateReadingTimeMinutes(dto.getContent()));
+            String safeContent = blogHtmlSanitizer.sanitize(dto.getContent());
+            if (safeContent == null || safeContent.isBlank()) {
+                throw new BenjiCustomException.ValidationException(
+                        "Blog post content must contain visible text after HTML sanitization");
+            }
+            model.setContent(safeContent);
+            model.setExcerpt(buildExcerpt(safeContent));
+            model.setReadingTimeMinutes(estimateReadingTimeMinutes(safeContent));
         }
 
         return blogPostMapper.toDto(blogPostRepository.save(model));
@@ -236,15 +250,21 @@ public class BlogPostServiceImpl implements BlogPostService {
         if (content == null || content.isBlank()) {
             return null;
         }
-        String plain = content.replaceAll("[#*_>`\\[\\]]", " ").trim();
+        // Content may be HTML; excerpts are plain text shown in cards and search previews.
+        String plain = stripMarkup(blogHtmlSanitizer.toPlainText(content));
         return plain.length() <= 200 ? plain : plain.substring(0, 200).trim() + "...";
     }
 
     private Integer estimateReadingTimeMinutes(String content) {
-        if (content == null || content.isBlank()) {
+        String plain = blogHtmlSanitizer.toPlainText(content);
+        if (plain.isBlank()) {
             return 0;
         }
-        long words = content.trim().split("\\s+").length;
+        long words = plain.trim().split("\\s+").length;
         return Math.max(1, (int) Math.ceil((double) words / WORDS_PER_MINUTE));
+    }
+
+    private String stripMarkup(String plain) {
+        return plain.replaceAll("[#*_>`\\[\\]]", " ").replaceAll("\\s+", " ").trim();
     }
 }

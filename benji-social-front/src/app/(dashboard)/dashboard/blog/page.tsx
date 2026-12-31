@@ -132,7 +132,11 @@ export default function BlogAdminPostsPage() {
             setStatusFilter(e.target.value as BlogPostStatus | "");
             setPage(0);
           }}
-          slotProps={{ select: { displayEmpty: true } }}
+          // `displayEmpty` prints the selected "همه" item as the field text —
+          // without it an empty-string value renders nothing in the box.
+          // `inputLabel.shrink` keeps the label permanently in the notched
+          // position so it can never overlap that text on blur.
+          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
           sx={{ minWidth: 160 }}
         >
           <MenuItem value="">همه</MenuItem>

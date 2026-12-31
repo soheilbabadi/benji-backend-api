@@ -30,7 +30,7 @@ public class CreateBlogPostDto {
     @Size(max = 300, message = "Blog post title must be at most 300 characters")
     private String title;
 
-    @Schema(description = "Full post body (markdown allowed)", example = "## Why year-round prevention matters\n...",
+    @Schema(description = "Full post body (HTML allowed; rendered as HTML on the public post page)", example = "<h2>Why year-round prevention matters</h2><p>...</p>",
             requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "Blog post content is required")
     private String content;

@@ -9,6 +9,7 @@ import Chip from "@mui/material/Chip";
 import AppLink from "@/components/Link";
 import type { BlogPostDto } from "../types/blog.types";
 import { formatDateTime, POST_STATUS_LABELS } from "../lib/format";
+import { hasHtmlTags, stripPostHtml } from "../lib/html";
 
 interface PostCardProps {
   post: BlogPostDto;
@@ -51,7 +52,8 @@ export default function PostCard({ post, href }: PostCardProps) {
             {post.title}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            {post.excerpt || post.content}
+            {post.excerpt ||
+              (hasHtmlTags(post.content) ? stripPostHtml(post.content) : post.content)}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             نویسنده: {post.authorName || "—"}

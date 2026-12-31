@@ -16,6 +16,7 @@ import {
   type PostFormValues,
 } from "../validation/blog.schema";
 import { POST_STATUS_LABELS } from "../lib/format";
+import RichTextEditor from "./RichTextEditor";
 
 interface PostFormProps {
   initial?: BlogPostDto;
@@ -113,17 +114,20 @@ export default function PostForm({
         name="content"
         control={control}
         render={({ field, fieldState }) => (
-          <TextField
-            {...field}
-            label="محتوا"
-            variant="outlined"
-            fullWidth
-            multiline
-            minRows={8}
-            error={!!fieldState.error}
-            helperText={fieldState.error?.message}
-            onChange={(e) => setValue("content", e.target.value, { shouldValidate: true })}
-          />
+          <Box>
+            <RichTextEditor value={field.value} onChange={field.onChange} />
+            <Box
+              sx={{
+                mt: 0.5,
+                px: 1.75,
+                color: fieldState.error ? "error.main" : "text.secondary",
+                typography: "caption",
+              }}
+            >
+              {fieldState.error?.message ??
+                "متن مقاله با قالب‌بندی دلخواه نوشته و ذخیره میشود."}
+            </Box>
+          </Box>
         )}
       />
 
@@ -170,7 +174,9 @@ export default function PostForm({
             onChange={(e) =>
               setValue("blogPostStatus", e.target.value as PostFormValues["blogPostStatus"])
             }
-            slotProps={{ select: { displayEmpty: true } }}
+            // Label stays in the shrunk (notched) position at all times so it
+            // can never drop back down onto the selected value on blur.
+            slotProps={{ inputLabel: { shrink: true } }}
           >
             {BLOG_POST_STATUSES.map((s) => (
               <MenuItem key={s} value={s}>

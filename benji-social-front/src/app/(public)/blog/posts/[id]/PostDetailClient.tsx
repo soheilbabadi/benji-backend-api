@@ -11,6 +11,7 @@ import AppLink from "@/components/Link";
 import Button from "@mui/material/Button";
 import { ROUTES } from "@/config/navigation";
 import CommentsSection from "@/features/blog/components/CommentsSection";
+import PostContent from "@/features/blog/components/PostContent";
 import { useBlogPost } from "@/features/blog/hooks/use-blog-posts";
 import {
   useCreateBlogComment,
@@ -96,14 +97,9 @@ export default function PostDetailClient({ id }: { id: string }) {
         </Box>
       ) : null}
 
-      <Typography
-        variant="body1"
-        component="article"
-        color="text.primary"
-        sx={{ whiteSpace: "pre-wrap", lineHeight: 1.9, mb: 2 }}
-      >
-        {post.content}
-      </Typography>
+      <Box sx={{ mb: 2 }}>
+        <PostContent content={post.content} />
+      </Box>
 
       <Divider sx={{ my: 3 }} />
 

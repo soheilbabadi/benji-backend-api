@@ -105,7 +105,9 @@ export default function BlogAdminCommentsPage() {
           size="small"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as CommentStatus | "")}
-          slotProps={{ select: { displayEmpty: true } }}
+          // `displayEmpty` renders the selected "همه" item as the field text;
+          // `inputLabel.shrink` keeps the label notched so it never overlaps it.
+          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
           sx={{ minWidth: 180 }}
         >
           <MenuItem value="">همه</MenuItem>

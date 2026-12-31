@@ -39,7 +39,7 @@ public class BlogPostDto {
     @Schema(description = "Cover/hero image URL used by cards and social share previews", example = "https://cdn.benji.social/blog/covers/heartworm.jpg")
     private String coverImageUrl;
 
-    @Schema(description = "Full post body (markdown allowed)", example = "## Why year-round prevention matters\n...")
+    @Schema(description = "Full post body (HTML allowed; rendered as HTML on the public post page)", example = "<h2>Why year-round prevention matters</h2><p>...</p>")
     private String content;
 
     @Schema(description = "Author user id", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
