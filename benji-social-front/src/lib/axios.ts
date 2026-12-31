@@ -21,11 +21,11 @@ declare module "axios" {
 
 export const AUTH_EXPIRED_EVENT = "benji:auth-expired";
 
-const BASE_URL =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
 
 const apiClient = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -55,7 +55,7 @@ async function refreshAccessToken(): Promise<StoredAuthTokens | null> {
 
   try {
     const response = await axios.post<AuthResponseDto>(
-      `${BASE_URL}${AUTH_ENDPOINTS.refresh}`,
+      `${API_BASE_URL}${AUTH_ENDPOINTS.refresh}`,
       { refreshToken: tokens.refreshToken },
       { headers: { "Content-Type": "application/json" } },
     );

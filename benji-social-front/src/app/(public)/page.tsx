@@ -10,6 +10,7 @@ import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import AppLink from "@/components/Link";
 import HomeSlideshow from "@/features/home/components/HomeSlideshow";
+import HomeLostAdsSection from "@/features/lost-found/components/HomeLostAdsSection";
 
 const FEATURES = [
   {
@@ -38,6 +39,8 @@ export default function HomePage() {
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <HomeSlideshow />
+
+      <HomeLostAdsSection />
 
       <Box sx={{ mt: 6 }}>
         <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 3 }}>

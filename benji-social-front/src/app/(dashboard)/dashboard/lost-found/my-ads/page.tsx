@@ -1,8 +1,9 @@
-import Typography from "@mui/material/Typography";
+import MyAdvertisementsPage from "@/features/lost-found/pages/MyAdvertisementsPage";
 
 // Dashboard pages are gated client-side by AuthGuard; allow navigation to block.
 export const instant = false;
 
 export default function MyAdsPage() {
-  return <Typography variant="h5">آگهی‌های من</Typography>;
+  return <MyAdvertisementsPage />;
 }
+
