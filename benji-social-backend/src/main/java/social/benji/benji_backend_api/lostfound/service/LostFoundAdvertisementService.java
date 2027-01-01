@@ -85,6 +85,58 @@ public class LostFoundAdvertisementService {
         return advertisements.save(draft);
     }
 
+    /**
+     * Automatic LOST advertisement creation triggered by the Pet LOST lifecycle
+     * transition. Runs inside the caller's transaction so a failure rolls the pet
+     * status back with it. Duplicate prevention happens on the pet side: the caller
+     * holds a pessimistic lock on the pet row and has already verified that no live
+     * advertisement exists for it, so concurrent markLost calls serialize there.
+     * Re-checking here keeps the invariant visible at the creation boundary.
+     */
+    @Transactional
+    public LostFoundAdvertisementEntity createLostForPet(UUID advertiserId, LostFoundAdvertisementEntity draft) {
+        if (advertisements.findByPetIdOrderByCreatedAtDesc(draft.getPetId()).stream()
+                .anyMatch(LostFoundAdvertisementService::isActiveLostAdvertisement)) {
+            throw new BenjiCustomException.DuplicateEntityException(
+                    "An active lost advertisement already exists for this pet");
+        }
+        draft.setAutoCreated(true);
+        return createLost(advertiserId, draft);
+    }
+
+    /** A LOST advertisement that still occupies the pet's "one active ad" slot. */
+    private static boolean isActiveLostAdvertisement(LostFoundAdvertisementEntity ad) {
+        return ad.getAdvertisementType() == AdvertisementType.LOST
+                && (ad.getStatus() == AdvertisementStatus.UNDER_REVIEW
+                        || ad.getStatus() == AdvertisementStatus.PAYMENT_PENDING
+                        || ad.getStatus() == AdvertisementStatus.PUBLISHED);
+    }
+
+    /**
+     * Pet recovery: deactivate the automatically created LOST advertisement for a
+     * pet whose profile just left the LOST state. Only auto-created advertisements
+     * are touched — manual advertisements keep their own lifecycle. Runs inside the
+     * caller's (pet recovery) transaction, which holds the pet-row lock.
+     * Advertisements not currently PUBLISHED need no deactivation.
+     */
+    @Transactional
+    public void deactivateAutoCreatedLostAdvertisement(UUID petId, UUID actingUserId) {
+        List<LostFoundAdvertisementEntity> candidates =
+                advertisements.findByPetIdOrderByCreatedAtDesc(petId);
+        for (LostFoundAdvertisementEntity ad : candidates) {
+            if (!ad.isAutoCreated()
+                    || ad.getAdvertisementType() != AdvertisementType.LOST
+                    || ad.getStatus() != AdvertisementStatus.PUBLISHED) {
+                continue;
+            }
+            if (!lifecycle.isOwnedBy(ad, actingUserId)) {
+                continue; // never touch another owner's advertisement
+            }
+            lifecycle.deactivate(ad, actingUserId, "Pet recovered", Instant.now());
+            advertisements.save(ad);
+        }
+    }
+
     /** FOUND: never references a pet and enters independent moderation without Payment. */
     @Transactional
     public LostFoundAdvertisementEntity createFound(UUID finderId, LostFoundAdvertisementEntity draft) {

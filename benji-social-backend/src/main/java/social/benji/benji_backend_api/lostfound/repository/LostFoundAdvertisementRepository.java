@@ -36,6 +36,13 @@ public interface LostFoundAdvertisementRepository extends JpaRepository<LostFoun
     boolean existsByPetIdAndStatus(UUID petId, AdvertisementStatus status);
 
     /**
+     * All advertisements referencing a pet, newest first. Used by the pet LOST
+     * lifecycle to enforce one-active-advertisement-per-pet and by pet recovery
+     * to find the auto-created advertisement to deactivate.
+     */
+    List<LostFoundAdvertisementEntity> findByPetIdOrderByCreatedAtDesc(UUID petId);
+
+    /**
      * Public search over currently PUBLISHED advertisements only.
      * All filters are optional; text search uses case-insensitive LIKE on public fields — justified
      * for MVP volumes without introducing Elasticsearch. city is matched case-insensitively and

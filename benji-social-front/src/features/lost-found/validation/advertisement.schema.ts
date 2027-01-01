@@ -92,8 +92,6 @@ export const advertisementFiltersSchema = z.object({
   sex: z.enum(["MALE", "FEMALE", "UNKNOWN"]).optional().or(z.literal("")),
   city: z.string().trim().max(100, "نام شهر باید حداکثر ۱۰۰ نویسه باشد."),
   area: z.string().trim().max(150, "نام محله باید حداکثر ۱۵۰ نویسه باشد."),
-  from: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "تاریخ شروع معتبر نیست."),
-  to: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "تاریخ پایان معتبر نیست."),
 });
 
 

@@ -7,10 +7,6 @@ export interface AdvertisementFilterValues {
   sex: AnimalSex | "";
   city: string;
   area: string;
-  /** ISO date string (`YYYY-MM-DD`) for the incident `from` bound. */
-  from: string;
-  /** ISO date string (`YYYY-MM-DD`) for the incident `to` bound. */
-  to: string;
 }
 
 export const EMPTY_ADVERTISEMENT_FILTERS: AdvertisementFilterValues = {
@@ -19,8 +15,6 @@ export const EMPTY_ADVERTISEMENT_FILTERS: AdvertisementFilterValues = {
   sex: "",
   city: "",
   area: "",
-  from: "",
-  to: "",
 };
 
 /** Backend-supported sort expressions offered in the Lost advertisements page. */
@@ -30,16 +24,6 @@ export const ADVERTISEMENT_SORT_OPTIONS = [
 ] as const;
 
 export type AdvertisementSortValue = (typeof ADVERTISEMENT_SORT_OPTIONS)[number]["value"];
-
-/** Converts a `YYYY-MM-DD` filter date to the instant at the start of that local day. */
-function startOfDayInstant(date: string): string {
-  return new Date(`${date}T00:00:00`).toISOString();
-}
-
-/** Converts a `YYYY-MM-DD` filter date to the instant at the end of that local day. */
-function endOfDayInstant(date: string): string {
-  return new Date(`${date}T23:59:59.999`).toISOString();
-}
 
 /**
  * Builds the public search query from the filter form. Only backend-supported
@@ -75,12 +59,6 @@ export function toPublicListParams(
   const area = filters.area.trim();
   if (area) {
     params.area = area;
-  }
-  if (filters.from) {
-    params.from = startOfDayInstant(filters.from);
-  }
-  if (filters.to) {
-    params.to = endOfDayInstant(filters.to);
   }
   return params;
 }

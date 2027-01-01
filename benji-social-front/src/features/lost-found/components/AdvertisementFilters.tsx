@@ -18,7 +18,6 @@ import {
   EMPTY_ADVERTISEMENT_FILTERS,
   type AdvertisementFilterValues,
 } from "../lib/advertisement-query";
-import { AdvertisementDateField } from "./AdvertisementDateFields";
 
 export { EMPTY_ADVERTISEMENT_FILTERS };
 export type { AdvertisementFilterValues };
@@ -54,8 +53,6 @@ export default function AdvertisementFilters({
       sex: values.sex ?? "",
       city: values.city ?? "",
       area: values.area ?? "",
-      from: values.from ?? "",
-      to: values.to ?? "",
     });
   };
 
@@ -76,8 +73,8 @@ export default function AdvertisementFilters({
         gridTemplateColumns: {
           xs: "1fr",
           sm: "1fr 1fr",
-          md: "2fr repeat(4, 1fr)",
-          lg: "2fr repeat(6, 1fr)",
+          md: "2fr repeat(3, 1fr)",
+          lg: "2fr repeat(4, 1fr)",
         },
         p: 2,
         mb: 3,
@@ -173,32 +170,6 @@ export default function AdvertisementFilters({
             {...field}
             label="محله"
             size="small"
-            error={!!fieldState.error}
-            helperText={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        name="from"
-        control={control}
-        render={({ field, fieldState }) => (
-          <AdvertisementDateField
-            label="از تاریخ"
-            value={field.value ?? ""}
-            onChange={field.onChange}
-            error={!!fieldState.error}
-            helperText={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        name="to"
-        control={control}
-        render={({ field, fieldState }) => (
-          <AdvertisementDateField
-            label="تا تاریخ"
-            value={field.value ?? ""}
-            onChange={field.onChange}
             error={!!fieldState.error}
             helperText={fieldState.error?.message}
           />
