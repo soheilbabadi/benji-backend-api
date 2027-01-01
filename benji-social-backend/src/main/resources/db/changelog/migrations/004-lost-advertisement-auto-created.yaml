@@ -1,0 +1,35 @@
+databaseChangeLog:
+  # ---------------------------------------------------------------------------
+  # Track whether a Lost & Found advertisement was created automatically by the
+  # Pet LOST lifecycle transition (pet profile -> lost report) or manually
+  # through the lost-advertisement endpoint. Pet recovery deactivates only the
+  # automatic advertisement; manual ones keep their own lifecycle.
+  #
+  # Existing rows are manual (the automatic workflow did not exist before this
+  # change), so the column defaults to false.
+  #
+  # `lost_found_advertisement_aud` mirrors the entity because
+  # LostFoundAdvertisementEntity is @Audited — Envers requires the audit table
+  # to carry the same columns, so both are altered.
+  #
+  # Idempotent via preConditions (onFail: MARK_RAN), same convention as
+  # 003-pet-photo-variants.yaml.
+  # ---------------------------------------------------------------------------
+
+  - changeSet:
+      id: lost-advertisement-auto-created-001-add-column
+      author: benji
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                columnName: auto_created
+                schemaName: public
+                tableName: lost_found_advertisement
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE lost_found_advertisement ADD COLUMN IF NOT EXISTS auto_created BOOLEAN NOT NULL DEFAULT FALSE;
+
+              ALTER TABLE lost_found_advertisement_aud ADD COLUMN IF NOT EXISTS auto_created BOOLEAN;

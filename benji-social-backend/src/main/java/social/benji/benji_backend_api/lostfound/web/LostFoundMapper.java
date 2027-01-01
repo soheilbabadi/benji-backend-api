@@ -25,7 +25,7 @@ class LostFoundMapper {
                 a.getLatitude(), a.getLongitude(), a.getLocationPrecision(), a.getContactMethod(),
                 maskedContactPhone(a), a.getRewardAmountIrr(),
                 a.getPublishedAt(), a.getExpiresAt(), a.getResolvedAt(),
-                imageDtos(a.getId()));
+                imageDtos(a.getPublicId()));
     }
 
     ManagedAdvertisementDto toManaged(LostFoundAdvertisementEntity a) {
@@ -37,7 +37,7 @@ class LostFoundMapper {
                 a.getLocationPrecision(), a.getContactMethod(), a.getContactPhoneE164(),
                 a.getRewardAmountIrr(), a.isIncludeInSearch(), a.getPublishedAt(), a.getExpiresAt(),
                 a.getResolvedAt(), a.getClosedAt(), a.getCreatedAt(), a.getUpdatedAt(), a.getVersion(),
-                imageDtos(a.getId()));
+                imageDtos(a.getPublicId()));
     }
 
     /** "+98912••••12" style mask used on ALL public DTOs. Never leaks the full number. */
@@ -49,8 +49,13 @@ class LostFoundMapper {
         return p.substring(0, Math.min(5, p.length() - 6)) + "•••" + p.substring(p.length() - 3);
     }
 
-    private List<ImageDto> imageDtos(java.util.UUID advertisementId) {
-        return images.findByAdvertisementIdOrderBySortOrderAsc(advertisementId).stream()
+    /**
+     * Image metadata rows are keyed by the advertisement's PUBLIC id: that is what
+     * {@code AdvertisementImageService.upload()} persists and what the public image URL /
+     * deletion paths look up. The internal PK is never stored in this column.
+     */
+    private List<ImageDto> imageDtos(java.util.UUID advertisementPublicId) {
+        return images.findByAdvertisementIdOrderBySortOrderAsc(advertisementPublicId).stream()
                 .map(i -> new ImageDto(i.getId(), i.getContentType(), i.getSizeBytes(), i.getSortOrder()))
                 .toList();
     }

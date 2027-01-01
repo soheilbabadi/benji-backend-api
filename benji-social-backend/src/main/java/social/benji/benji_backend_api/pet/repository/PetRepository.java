@@ -5,7 +5,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import jakarta.persistence.LockModeType;
 import social.benji.benji_backend_api.pet.domain.Pet;
 import social.benji.benji_backend_api.pet.valueobject.PetStatus;
 
@@ -21,4 +25,15 @@ public interface PetRepository extends JpaRepository<Pet, UUID> {
      * enumeration).
      */
     Optional<Pet> findByIdAndOwnerId(UUID id, UUID ownerId);
+
+    /**
+     * Same ownership-scoped lookup with a pessimistic write lock. Used by the pet
+     * LOST lifecycle integration: locking the pet row serializes concurrent
+     * markLost/markRecovered transitions before the Lost &amp; Found advertisement
+     * existence check runs, so repeated/concurrent requests cannot create
+     * duplicate advertisements.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Pet p where p.id = :id and p.ownerId = :ownerId")
+    Optional<Pet> findByIdAndOwnerIdForUpdate(@Param("id") UUID id, @Param("ownerId") UUID ownerId);
 }

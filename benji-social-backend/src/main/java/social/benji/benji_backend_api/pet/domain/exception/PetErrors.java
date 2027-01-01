@@ -96,6 +96,14 @@ public final class PetErrors {
                 HttpStatus.CONFLICT, 0, BenjiCustomException.ErrorFormat.PET_API);
     }
 
+    public static BenjiCustomException lostAdvertisementDataIncomplete() {
+        return new BenjiCustomException(
+                "LOST_ADVERTISEMENT_DATA_INCOMPLETE",
+                "The pet profile is missing information required to create a lost advertisement "
+                        + "(city and a verified mobile number). Complete your profile first.",
+                HttpStatus.CONFLICT, 0, BenjiCustomException.ErrorFormat.PET_API);
+    }
+
     public static BenjiCustomException photoNotFound() {
         return new BenjiCustomException(
                 "PET_PHOTO_NOT_FOUND",

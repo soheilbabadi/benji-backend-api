@@ -37,6 +37,7 @@ import social.benji.benji_backend_api.pet.valueobject.PetSpecies;
 import social.benji.benji_backend_api.pet.repository.BreedRepository;
 import social.benji.benji_backend_api.pet.repository.PetPhotoRepository;
 import social.benji.benji_backend_api.pet.service.PhotoSize;
+import social.benji.benji_backend_api.pet.service.PetLostProfileService;
 import social.benji.benji_backend_api.pet.service.PetPhotoService;
 import social.benji.benji_backend_api.pet.service.PetProfileService;
 import social.benji.benji_backend_api.pet.service.PetService;
@@ -71,6 +72,7 @@ public class PetController {
 
     private final PetService petService;
     private final PetProfileService petProfileService;
+    private final PetLostProfileService petLostProfileService;
     private final PetPhotoService petPhotoService;
     private final BreedRepository breedRepository;
     private final PetPhotoRepository petPhotoRepository;
@@ -78,12 +80,14 @@ public class PetController {
 
     public PetController(PetService petService,
                          PetProfileService petProfileService,
+                         PetLostProfileService petLostProfileService,
                          PetPhotoService petPhotoService,
                          BreedRepository breedRepository,
                          PetPhotoRepository petPhotoRepository,
                          PetLifeRecordService petLifeRecordService) {
         this.petService = petService;
         this.petProfileService = petProfileService;
+        this.petLostProfileService = petLostProfileService;
         this.petPhotoService = petPhotoService;
         this.breedRepository = breedRepository;
         this.petPhotoRepository = petPhotoRepository;
@@ -269,12 +273,12 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Mark an owned pet as lost", description = "Profile marker only (ACTIVE or FOUND -> LOST). It does NOT create or modify any Lost & Found advertisement, which has its own independent state machine.")
+    @Operation(summary = "Mark an owned pet as lost", description = "ACTIVE or FOUND -> LOST. Automatically creates the matching Lost & Found advertisement (normal moderation/payment rules apply); repeated requests never duplicate it.")
 
     @PostMapping("/{petId}/status/lost")
     public PetResponse markLost(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                 @AuthenticationPrincipal UserPrincipal principal) {
-        petProfileService.markLost(petId, principal.id());
+        petLostProfileService.markLostAndCreateAdvertisement(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
@@ -287,12 +291,12 @@ public class PetController {
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 
-    @Operation(summary = "Return a lost or found pet profile to active status", description = "LOST or FOUND -> ACTIVE.")
+    @Operation(summary = "Return a lost or found pet profile to active status", description = "LOST or FOUND -> ACTIVE. Recovering a lost pet also deactivates its automatically created Lost & Found advertisement; manual advertisements are untouched.")
 
     @PostMapping("/{petId}/status/recovered")
     public PetResponse markRecovered(@Parameter(description = "pet identifier") @PathVariable UUID petId,
                                      @AuthenticationPrincipal UserPrincipal principal) {
-        petProfileService.markRecovered(petId, principal.id());
+        petLostProfileService.markRecoveredAndDeactivateAdvertisement(petId, principal.id());
         return toResponse(petService.getOwnedPet(petId, principal.id()));
     }
 

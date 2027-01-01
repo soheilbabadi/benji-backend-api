@@ -86,6 +86,16 @@ public class LostFoundAdvertisementEntity {
     @Column(name = "pet_id")
     private UUID petId;
 
+    /**
+     * True when this advertisement was created automatically by the Pet LOST
+     * lifecycle transition (pet profile -> lost report), not through the manual
+     * lost-advertisement endpoint. Only auto-created advertisements are
+     * deactivated when the pet is recovered.
+     */
+    @Column(name = "auto_created", nullable = false)
+    @Builder.Default
+    private boolean autoCreated = false;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "species", nullable = false, length = 10)
     private Species species;

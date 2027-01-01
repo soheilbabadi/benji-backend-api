@@ -36,6 +36,13 @@ public interface LostFoundAdvertisementRepository extends JpaRepository<LostFoun
     boolean existsByPetIdAndStatus(UUID petId, AdvertisementStatus status);
 
     /**
+     * All advertisements referencing a pet, newest first. Used by the pet LOST
+     * lifecycle to enforce one-active-advertisement-per-pet and by pet recovery
+     * to find the auto-created advertisement to deactivate.
+     */
+    List<LostFoundAdvertisementEntity> findByPetIdOrderByCreatedAtDesc(UUID petId);
+
+    /**
      * Public search over currently PUBLISHED advertisements only.
      * All filters are optional; text search uses case-insensitive LIKE on public fields — justified
      * for MVP volumes without introducing Elasticsearch. city is matched case-insensitively and
@@ -49,16 +56,17 @@ public interface LostFoundAdvertisementRepository extends JpaRepository<LostFoun
                and a.expiresAt > :now
               and (:type is null or a.advertisementType = :type)
               and (:species is null or a.species = :species)
-              and (:city is null or lower(a.city) like concat(lower(:city), '%'))
-              and (:area is null or lower(coalesce(a.area,'')) like concat('%', lower(coalesce(:area,'')), '%'))
+              and (cast(:city as string) is null or lower(a.city) like concat(lower(cast(:city as string)), '%'))
+              and (cast(:area as string) is null or lower(coalesce(a.area,'')) like concat('%', lower(cast(:area as string)), '%'))
               and (:breedId is null or a.breedId = :breedId)
               and (:sex is null or a.sex = :sex)
-              and (:from is null or a.incidentAt >= :from)
-              and (:to is null or a.incidentAt <= :to)
-              and (:text is null or lower(a.description) like concat('%', lower(:text), '%')
-                                or lower(coalesce(a.animalName,'')) like concat('%', lower(:text), '%')
-                                or lower(coalesce(a.color,'')) like concat('%', lower(:text), '%')
-                                or lower(coalesce(a.distinguishingCharacteristics,'')) like concat('%', lower(:text), '%'))
+              and a.incidentAt >= coalesce(:from, a.incidentAt)
+              and a.incidentAt <= coalesce(:to, a.incidentAt)
+              and (cast(:text as string) is null
+                   or lower(a.description) like concat('%', lower(cast(:text as string)), '%')
+                   or lower(coalesce(a.animalName,'')) like concat('%', lower(cast(:text as string)), '%')
+                   or lower(coalesce(a.color,'')) like concat('%', lower(cast(:text as string)), '%')
+                   or lower(coalesce(a.distinguishingCharacteristics,'')) like concat('%', lower(cast(:text as string)), '%'))
            """)
     Page<LostFoundAdvertisementEntity> searchPublic(
             @Param("visibleStatuses") List<AdvertisementStatus> visibleStatuses,

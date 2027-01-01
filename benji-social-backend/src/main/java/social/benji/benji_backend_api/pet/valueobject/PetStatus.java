@@ -6,11 +6,12 @@ import lombok.Getter;
  * Pet lifecycle. Physical deletion is intentionally not supported so future
  * Pet Life Record data can never be orphaned by a casual delete.
  *
- * <p>LOST and FOUND are profile-state markers only. The Lost &amp; Found
- * advertisement module owns its own independent state machine
- * ({@code AdvertisementStatus}); these statuses must never be conflated with
- * ad publication/resolution, and setting them does not create or modify any
- * advertisement.</p>
+ * <p>LOST and FOUND are profile-state markers, but marking a pet LOST also
+ * automatically creates its Lost &amp; Found advertisement (see
+ * {@code PetLostProfileService}); the advertisement module owns its own
+ * independent state machine ({@code AdvertisementStatus}) and these statuses
+ * must never be conflated with ad publication/resolution. FOUND does not
+ * create or modify any advertisement.</p>
  */
 @Getter
 public enum PetStatus {
